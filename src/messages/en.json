@@ -1797,7 +1797,9 @@
       "loyalty": "Automatic",
       "appointment": "Appointment",
       "recurring": "Monthly",
-      "manual": "Manual"
+      "manual": "Manual",
+      "sale": "Sale",
+      "purchase": "Stock purchase"
     },
     "viewInvoice": "View invoice",
     "edit": "Edit",
@@ -1861,7 +1863,9 @@
     "tabs": {
       "label": "Accounting",
       "overview": "Overview",
-      "staff": "Staff & salaries"
+      "staff": "Staff & salaries",
+      "sales": "Sales & stock",
+      "equipment": "Equipment"
     },
     "staff": {
       "subtitle": "Your staff, their salaries, advances and this month's payments.",
@@ -1924,6 +1928,137 @@
         "not_employed": "This employee wasn't working that month.",
         "nothing_to_pay": "Nothing to pay.",
         "forbidden": "Not allowed."
+      }
+    },
+    "sales": {
+      "subtitle": "Your products, stock and sales (separate from the loyalty card).",
+      "view": {
+        "sales": "Sales",
+        "products": "Products & stock"
+      },
+      "addProduct": "New product",
+      "newSale": "New sale",
+      "lowStock": "Low stock:",
+      "emptySales": "No sales",
+      "emptySalesDesc": "Record your first sale: stock goes down and the income is added to your books.",
+      "emptyProductsFirst": "Add your products first.",
+      "canceled": "Canceled",
+      "invoice": "Invoice",
+      "cancel": "Cancel sale",
+      "cancelConfirm": "Cancel this sale? Stock is put back and the income removed.",
+      "canceledToast": "Sale canceled",
+      "emptyProducts": "No products",
+      "emptyProductsDesc": "Add the products you sell: purchase price, selling price and quantity in stock.",
+      "stockValue": "Stock value (purchase price): {value} TND",
+      "prices": "Buy {buy} · Sell {sell}",
+      "margin": "margin {value}",
+      "inStock": "{count} in stock",
+      "restock": "Restock",
+      "adjust": "Correct stock",
+      "edit": "Edit",
+      "restockTitle": "Restock: {name}",
+      "adjustTitle": "Correct stock: {name}",
+      "unitPrice": "Unit price {name}",
+      "less": "Fewer {name}",
+      "more": "More {name}",
+      "customerPhone": "Customer phone",
+      "customerPhoneHint": "Optional: links the sale to their customer profile.",
+      "customerName": "Name on the invoice",
+      "method": "Payment",
+      "total": "Total",
+      "confirmSale": "Confirm sale",
+      "saleToast": "Sale {number} recorded",
+      "saved": "Saved",
+      "restockToast": "Stock updated, expense added",
+      "archive": "Archive",
+      "unarchive": "Reactivate",
+      "restockHint": "Stock goes up and the purchase is added to expenses (Suppliers).",
+      "adjustHint": "For a stock count, breakage or mistake: enter the real quantity. No expense is created.",
+      "form": {
+        "name": "Product name",
+        "reference": "Reference",
+        "buy": "Purchase price",
+        "sell": "Selling price",
+        "low": "Low stock alert",
+        "lowHint": "Warn from this quantity.",
+        "initial": "Current stock",
+        "initialHint": "What you already have in the shop (no expense created).",
+        "save": "Save",
+        "qty": "Quantity",
+        "unitCost": "Unit purchase price",
+        "method": "Payment",
+        "supplier": "Supplier",
+        "unpaid": "Not paid yet",
+        "due": "Pay before",
+        "realQty": "Real quantity",
+        "reason": "Reason",
+        "reasonPlaceholder": "Stock count, breakage…"
+      },
+      "errors": {
+        "generic": "Something went wrong.",
+        "validation": "Check the fields.",
+        "insufficient_stock": "Not enough stock for {product} ({stock} available).",
+        "customer_not_found": "No customer with this number.",
+        "invalid_phone": "Invalid number.",
+        "empty": "Add at least one product."
+      }
+    },
+    "equipment": {
+      "subtitle": "Inventory of your equipment: purchase, warranty, condition.",
+      "add": "Add equipment",
+      "total": "{count} items in use · {value} TND",
+      "emptyTitle": "No equipment",
+      "emptyDesc": "Chairs, hair dryers, machines… keep track of purchases and warranties.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Remove from inventory? The purchase expense stays in the books.",
+      "status": {
+        "in_use": "In use",
+        "repair": "Under repair",
+        "retired": "Retired"
+      },
+      "boughtOn": "Bought on {date}",
+      "warrantyUntil": "Warranty until {date}",
+      "warrantyEnded": "Warranty ended",
+      "booked": "Purchase included in expenses",
+      "saved": "Equipment saved",
+      "form": {
+        "name": "Name",
+        "namePlaceholder": "Salon chair",
+        "price": "Purchase price (TND)",
+        "date": "Purchase date",
+        "status": "Condition",
+        "supplier": "Supplier",
+        "serial": "Serial number",
+        "warranty": "Warranty until",
+        "notes": "Notes",
+        "book": "Add this purchase to expenses",
+        "save": "Save"
+      },
+      "errors": {
+        "validation": "Check the fields."
+      }
+    },
+    "invoice": {
+      "print": "Print / PDF",
+      "title": "Invoice",
+      "date": "Date",
+      "sale": "Sale",
+      "taxId": "Tax ID",
+      "billedTo": "Billed to",
+      "item": "Description",
+      "qty": "Qty",
+      "unit": "Unit price",
+      "amount": "Amount",
+      "total": "Total",
+      "paidBy": "Paid by {method}.",
+      "footer": "Thank you for your business.",
+      "method": {
+        "cash": "cash",
+        "card": "card",
+        "cheque": "cheque",
+        "transfer": "bank transfer",
+        "other": "other means"
       }
     }
   }

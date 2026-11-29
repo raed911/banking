@@ -928,6 +928,69 @@ export type Database = {
           },
         ]
       }
+      equipment: {
+        Row: {
+          created_at: string
+          expense_entry_id: string | null
+          id: string
+          merchant_id: string
+          name: string
+          notes: string | null
+          purchase_price_millimes: number
+          purchased_on: string | null
+          serial_number: string | null
+          status: string
+          supplier: string | null
+          updated_at: string
+          warranty_until: string | null
+        }
+        Insert: {
+          created_at?: string
+          expense_entry_id?: string | null
+          id?: string
+          merchant_id: string
+          name: string
+          notes?: string | null
+          purchase_price_millimes?: number
+          purchased_on?: string | null
+          serial_number?: string | null
+          status?: string
+          supplier?: string | null
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Update: {
+          created_at?: string
+          expense_entry_id?: string | null
+          id?: string
+          merchant_id?: string
+          name?: string
+          notes?: string | null
+          purchase_price_millimes?: number
+          purchased_on?: string | null
+          serial_number?: string | null
+          status?: string
+          supplier?: string | null
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_expense_entry_id_fkey"
+            columns: ["expense_entry_id"]
+            isOneToOne: false
+            referencedRelation: "finance_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_entries: {
         Row: {
           amount_millimes: number
@@ -2193,6 +2256,56 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          active: boolean
+          buy_price_millimes: number
+          created_at: string
+          id: string
+          low_stock_threshold: number
+          merchant_id: string
+          name: string
+          reference: string | null
+          sell_price_millimes: number
+          stock_qty: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          buy_price_millimes?: number
+          created_at?: string
+          id?: string
+          low_stock_threshold?: number
+          merchant_id: string
+          name: string
+          reference?: string | null
+          sell_price_millimes?: number
+          stock_qty?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          buy_price_millimes?: number
+          created_at?: string
+          id?: string
+          low_stock_threshold?: number
+          merchant_id?: string
+          name?: string
+          reference?: string | null
+          sell_price_millimes?: number
+          stock_qty?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -2517,6 +2630,178 @@ export type Database = {
           },
         ]
       }
+      sale_items: {
+        Row: {
+          id: string
+          name: string
+          product_id: string | null
+          qty: number
+          sale_id: string
+          unit_cost_millimes: number
+          unit_price_millimes: number
+        }
+        Insert: {
+          id?: string
+          name: string
+          product_id?: string | null
+          qty: number
+          sale_id: string
+          unit_cost_millimes?: number
+          unit_price_millimes: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          product_id?: string | null
+          qty?: number
+          sale_id?: string
+          unit_cost_millimes?: number
+          unit_price_millimes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          customer_name: string | null
+          id: string
+          invoice_number: string | null
+          invoiced_at: string | null
+          merchant_id: string
+          method: string
+          note: string | null
+          number: string
+          sold_on: string
+          status: string
+          total_millimes: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoiced_at?: string | null
+          merchant_id: string
+          method?: string
+          note?: string | null
+          number: string
+          sold_on: string
+          status?: string
+          total_millimes: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoiced_at?: string | null
+          merchant_id?: string
+          method?: string
+          note?: string | null
+          number?: string
+          sold_on?: string
+          status?: string
+          total_millimes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          merchant_id: string
+          note: string | null
+          product_id: string
+          qty: number
+          sale_id: string | null
+          unit_price_millimes: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          merchant_id: string
+          note?: string | null
+          product_id: string
+          qty: number
+          sale_id?: string | null
+          unit_price_millimes?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          merchant_id?: string
+          note?: string | null
+          product_id?: string
+          qty?: number
+          sale_id?: string | null
+          unit_price_millimes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -2736,6 +3021,10 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_token_hash: string }; Returns: string }
+      adjust_stock: {
+        Args: { p_new_qty: number; p_note?: string; p_product_id: string }
+        Returns: Json
+      }
       admin_extend_trial: {
         Args: { p_days: number; p_merchant_id: string }
         Returns: undefined
@@ -2843,6 +3132,7 @@ export type Database = {
         Args: { p_appointment_id: string; p_card_token: string }
         Returns: Json
       }
+      cancel_sale: { Args: { p_sale_id: string }; Returns: Json }
       card_announcement: { Args: { p_card_id: string }; Returns: Json }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
@@ -2918,6 +3208,7 @@ export type Database = {
         Returns: boolean
       }
       invitation_preview: { Args: { p_token_hash: string }; Returns: Json }
+      invoice_sale: { Args: { p_sale_id: string }; Returns: Json }
       is_merchant_member: { Args: { mid: string }; Returns: boolean }
       is_platform_admin: { Args: never; Returns: boolean }
       is_platform_admin_account: { Args: never; Returns: boolean }
@@ -2962,6 +3253,31 @@ export type Database = {
         Returns: Json
       }
       platform_overview: { Args: { p_days?: number }; Returns: Json }
+      record_purchase: {
+        Args: {
+          p_due_on?: string
+          p_method?: string
+          p_on?: string
+          p_paid?: boolean
+          p_product_id: string
+          p_qty: number
+          p_supplier?: string
+          p_unit_cost_millimes: number
+        }
+        Returns: Json
+      }
+      record_sale: {
+        Args: {
+          p_customer_id?: string
+          p_customer_name?: string
+          p_items: Json
+          p_merchant_id: string
+          p_method?: string
+          p_note?: string
+          p_sold_on?: string
+        }
+        Returns: Json
+      }
       redeem_coupon: {
         Args: {
           p_card_id: string

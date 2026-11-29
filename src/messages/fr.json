@@ -1797,7 +1797,9 @@
       "loyalty": "Automatique",
       "appointment": "Rendez-vous",
       "recurring": "Mensuelle",
-      "manual": "Manuel"
+      "manual": "Manuel",
+      "sale": "Vente",
+      "purchase": "Achat stock"
     },
     "viewInvoice": "Voir la facture",
     "edit": "Modifier",
@@ -1861,7 +1863,9 @@
     "tabs": {
       "label": "Comptabilité",
       "overview": "Vue d'ensemble",
-      "staff": "Employés & salaires"
+      "staff": "Employés & salaires",
+      "sales": "Ventes & stock",
+      "equipment": "Matériel"
     },
     "staff": {
       "subtitle": "Vos employés, leurs salaires, les avances et les paiements du mois.",
@@ -1924,6 +1928,137 @@
         "not_employed": "Cet employé ne travaillait pas ce mois-là.",
         "nothing_to_pay": "Rien à payer.",
         "forbidden": "Action non autorisée."
+      }
+    },
+    "sales": {
+      "subtitle": "Vos produits, le stock et les ventes (séparées de la carte de fidélité).",
+      "view": {
+        "sales": "Ventes",
+        "products": "Produits & stock"
+      },
+      "addProduct": "Nouveau produit",
+      "newSale": "Nouvelle vente",
+      "lowStock": "Stock bas :",
+      "emptySales": "Aucune vente",
+      "emptySalesDesc": "Enregistrez votre première vente : le stock baisse et la recette s'ajoute à la comptabilité.",
+      "emptyProductsFirst": "Ajoutez d'abord vos produits.",
+      "canceled": "Annulée",
+      "invoice": "Facture",
+      "cancel": "Annuler la vente",
+      "cancelConfirm": "Annuler cette vente ? Le stock est remis et la recette retirée.",
+      "canceledToast": "Vente annulée",
+      "emptyProducts": "Aucun produit",
+      "emptyProductsDesc": "Ajoutez les produits que vous vendez : prix d'achat, prix de vente et quantité en stock.",
+      "stockValue": "Valeur du stock (prix d'achat) : {value} TND",
+      "prices": "Achat {buy} · Vente {sell}",
+      "margin": "marge {value}",
+      "inStock": "{count} en stock",
+      "restock": "Réappro",
+      "adjust": "Corriger le stock",
+      "edit": "Modifier",
+      "restockTitle": "Réapprovisionner : {name}",
+      "adjustTitle": "Corriger le stock : {name}",
+      "unitPrice": "Prix unitaire {name}",
+      "less": "Moins de {name}",
+      "more": "Plus de {name}",
+      "customerPhone": "Téléphone du client",
+      "customerPhoneHint": "Facultatif : lie la vente à sa fiche client.",
+      "customerName": "Nom sur la facture",
+      "method": "Paiement",
+      "total": "Total",
+      "confirmSale": "Valider la vente",
+      "saleToast": "Vente {number} enregistrée",
+      "saved": "Enregistré",
+      "restockToast": "Stock mis à jour, dépense ajoutée",
+      "archive": "Archiver",
+      "unarchive": "Réactiver",
+      "restockHint": "Le stock augmente et l'achat est ajouté aux dépenses (Fournisseurs).",
+      "adjustHint": "Pour un inventaire, une casse ou une erreur : indiquez la quantité réelle. Aucune dépense n'est créée.",
+      "form": {
+        "name": "Nom du produit",
+        "reference": "Référence",
+        "buy": "Prix d'achat",
+        "sell": "Prix de vente",
+        "low": "Alerte stock bas",
+        "lowHint": "Prévenir à partir de cette quantité.",
+        "initial": "Stock actuel",
+        "initialHint": "Ce que vous avez déjà en boutique (aucune dépense créée).",
+        "save": "Enregistrer",
+        "qty": "Quantité",
+        "unitCost": "Prix d'achat unitaire",
+        "method": "Paiement",
+        "supplier": "Fournisseur",
+        "unpaid": "Pas encore payé",
+        "due": "À payer avant le",
+        "realQty": "Quantité réelle",
+        "reason": "Raison",
+        "reasonPlaceholder": "Inventaire, casse…"
+      },
+      "errors": {
+        "generic": "Une erreur est survenue.",
+        "validation": "Vérifiez les champs.",
+        "insufficient_stock": "Stock insuffisant pour {product} ({stock} disponible).",
+        "customer_not_found": "Aucun client avec ce numéro.",
+        "invalid_phone": "Numéro invalide.",
+        "empty": "Ajoutez au moins un produit."
+      }
+    },
+    "equipment": {
+      "subtitle": "Inventaire de votre matériel : achat, garantie, état.",
+      "add": "Ajouter du matériel",
+      "total": "{count} équipements en service · {value} TND",
+      "emptyTitle": "Aucun matériel",
+      "emptyDesc": "Fauteuils, sèche-cheveux, machines… gardez la trace des achats et des garanties.",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Retirer de l'inventaire ? La dépense d'achat reste dans la comptabilité.",
+      "status": {
+        "in_use": "En service",
+        "repair": "En réparation",
+        "retired": "Hors service"
+      },
+      "boughtOn": "Acheté le {date}",
+      "warrantyUntil": "Garantie jusqu'au {date}",
+      "warrantyEnded": "Garantie terminée",
+      "booked": "Achat inclus dans les dépenses",
+      "saved": "Matériel enregistré",
+      "form": {
+        "name": "Nom",
+        "namePlaceholder": "Fauteuil de coiffure",
+        "price": "Prix d'achat (TND)",
+        "date": "Date d'achat",
+        "status": "État",
+        "supplier": "Fournisseur",
+        "serial": "N° de série",
+        "warranty": "Garantie jusqu'au",
+        "notes": "Notes",
+        "book": "Ajouter cet achat aux dépenses",
+        "save": "Enregistrer"
+      },
+      "errors": {
+        "validation": "Vérifiez les champs."
+      }
+    },
+    "invoice": {
+      "print": "Imprimer / PDF",
+      "title": "Facture",
+      "date": "Date",
+      "sale": "Vente",
+      "taxId": "Matricule fiscal",
+      "billedTo": "Facturé à",
+      "item": "Désignation",
+      "qty": "Qté",
+      "unit": "Prix unitaire",
+      "amount": "Montant",
+      "total": "Total",
+      "paidBy": "Réglé par {method}.",
+      "footer": "Merci de votre confiance.",
+      "method": {
+        "cash": "espèces",
+        "card": "carte",
+        "cheque": "chèque",
+        "transfer": "virement",
+        "other": "autre moyen"
       }
     }
   }

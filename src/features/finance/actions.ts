@@ -145,3 +145,126 @@ export async function paySalary(staffId: string, month: string, _: ActionState, 
   revalidatePath("/dashboard/finance", "layout");
   return { ok: true };
 }
+
+// ───────── products & stock ─────────
+export async function saveProduct(productId: string | null, _: ActionState, form: FormData): Promise<ActionState> {
+  const { merchantId } = await requireOwner();
+  const money0 = z.string().trim().transform((s) => (s === "" ? 0 : Number(s.replace(/\s/g, "").replace(",", ".")))).pipe(z.number().min(0).max(100_000_000));
+  const p = z.object({ name: z.string().trim().min(1).max(120), reference: opt(60), buy: money0, sell: money0, low: z.coerce.number().int().min(0).max(100000), initial: z.coerce.number().int().min(0).max(1000000).optional() }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "validation" };
+  const v = p.data;
+  const row = { name: v.name, reference: v.reference || null, buy_price_millimes: Math.round(v.buy * 1000), sell_price_millimes: Math.round(v.sell * 1000), low_stock_threshold: v.low };
+  const supabase = await createClient();
+  if (productId) {
+    const { error } = await supabase.from("products").update(row).eq("id", z.uuid().parse(productId));
+    if (error) return { error: "generic" };
+  } else {
+    const { data, error } = await supabase.from("products").insert({ ...row, merchant_id: merchantId }).select("id").single();
+    if (error || !data) return { error: "generic" };
+    if (v.initial) await supabase.rpc("adjust_stock", { p_product_id: data.id, p_new_qty: v.initial, p_note: "Stock initial" });
+  }
+  revalidatePath("/dashboard/finance/sales");
+  return { ok: true };
+}
+
+export async function setProductActive(productId: string, active: boolean) {
+  await requireOwner();
+  const supabase = await createClient();
+  await supabase.from("products").update({ active }).eq("id", z.uuid().parse(productId));
+  revalidatePath("/dashboard/finance/sales");
+}
+
+export async function restock(productId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireOwner();
+  const p = z.object({ qty: z.coerce.number().int().min(1).max(100000), cost: tnd.or(z.literal("0").transform(() => 0)), supplier: opt(120), unpaid: z.string().optional(), due_on: day.optional().or(z.literal("")), method: z.enum(METHODS).optional().or(z.literal("")) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("record_purchase", { p_product_id: z.uuid().parse(productId), p_qty: p.data.qty, p_unit_cost_millimes: Math.round(p.data.cost * 1000), p_supplier: p.data.supplier || undefined,
+    p_paid: p.data.unpaid !== "on", p_due_on: p.data.due_on || undefined, p_method: p.data.method || "cash" });
+  if (error || !(data as { ok: boolean }).ok) return { error: "generic" };
+  revalidatePath("/dashboard/finance", "layout");
+  return { ok: true };
+}
+
+export async function setStock(productId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireOwner();
+  const p = z.object({ qty: z.coerce.number().int().min(0).max(1000000), note: opt(200) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("adjust_stock", { p_product_id: z.uuid().parse(productId), p_new_qty: p.data.qty, p_note: p.data.note || undefined });
+  if (error) return { error: "generic" };
+  revalidatePath("/dashboard/finance/sales");
+  return { ok: true };
+}
+
+export async function recordSale(input: { items: { productId: string; qty: number; price: number }[]; method: string; phone?: string; customerName?: string; note?: string }) {
+  const { merchantId } = await requireOwner();
+  const p = z.object({
+    items: z.array(z.object({ productId: z.uuid(), qty: z.number().int().min(1).max(10000), price: z.number().min(0).max(100_000_000) })).min(1).max(50),
+    method: z.enum(METHODS), phone: z.string().trim().max(30).optional(), customerName: z.string().trim().max(120).optional(), note: z.string().trim().max(300).optional(),
+  }).safeParse(input);
+  if (!p.success) return { ok: false as const, error: "validation" };
+  const supabase = await createClient();
+  let customerId: string | undefined;
+  let customerName = p.data.customerName || undefined;
+  if (p.data.phone) {
+    const { normalizePhone } = await import("@/lib/phone");
+    const phone = normalizePhone(p.data.phone);
+    if (!phone) return { ok: false as const, error: "invalid_phone" };
+    const { data: c } = await supabase.from("customers").select("id, first_name, last_name").eq("merchant_id", merchantId).eq("phone", phone).is("deleted_at", null).maybeSingle();
+    if (!c) return { ok: false as const, error: "customer_not_found" };
+    customerId = c.id;
+    customerName ??= `${c.first_name} ${c.last_name ?? ""}`.trim();
+  }
+  const { data, error } = await supabase.rpc("record_sale", {
+    p_merchant_id: merchantId, p_items: p.data.items.map((i) => ({ product_id: i.productId, qty: i.qty, unit_price_millimes: Math.round(i.price * 1000) })),
+    p_method: p.data.method, p_customer_id: customerId, p_customer_name: customerName, p_note: p.data.note || undefined,
+  });
+  if (error) return { ok: false as const, error: "generic" };
+  const r = data as { ok: boolean; error?: string; product?: string; stock?: number; number?: string; sale_id?: string };
+  if (!r.ok) return { ok: false as const, error: r.error ?? "generic", product: r.product, stock: r.stock };
+  revalidatePath("/dashboard/finance", "layout");
+  return { ok: true as const, number: r.number!, saleId: r.sale_id! };
+}
+
+export async function cancelSale(saleId: string) {
+  await requireOwner();
+  const supabase = await createClient();
+  await supabase.rpc("cancel_sale", { p_sale_id: z.uuid().parse(saleId) });
+  revalidatePath("/dashboard/finance", "layout");
+}
+
+// ───────── equipment ─────────
+export async function saveEquipment(equipmentId: string | null, _: ActionState, form: FormData): Promise<ActionState> {
+  const { merchantId, user } = await requireOwner();
+  const money0 = z.string().trim().transform((s) => (s === "" ? 0 : Number(s.replace(/\s/g, "").replace(",", ".")))).pipe(z.number().min(0).max(100_000_000));
+  const p = z.object({ name: z.string().trim().min(1).max(120), price: money0, purchased_on: day.optional().or(z.literal("")), supplier: opt(120), serial_number: opt(80),
+    warranty_until: day.optional().or(z.literal("")), status: z.enum(["in_use", "repair", "retired"]), notes: opt(500), book: z.string().optional() }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "validation" };
+  const v = p.data;
+  const row = { name: v.name, purchase_price_millimes: Math.round(v.price * 1000), purchased_on: v.purchased_on || null, supplier: v.supplier || null, serial_number: v.serial_number || null,
+    warranty_until: v.warranty_until || null, status: v.status, notes: v.notes || null };
+  const supabase = await createClient();
+  if (equipmentId) {
+    const { error } = await supabase.from("equipment").update(row).eq("id", z.uuid().parse(equipmentId));
+    if (error) return { error: "generic" };
+  } else {
+    let expenseId: string | null = null;
+    if (v.book === "on" && row.purchase_price_millimes > 0) {
+      const { data: e } = await supabase.from("finance_entries").insert({ merchant_id: merchantId, kind: "expense", category: "equipment", amount_millimes: row.purchase_price_millimes,
+        occurred_on: row.purchased_on ?? new Date().toISOString().slice(0, 10), paid_on: row.purchased_on ?? new Date().toISOString().slice(0, 10), label: `Matériel · ${v.name}`.slice(0, 120), created_by: user.id }).select("id").single();
+      expenseId = e?.id ?? null;
+    }
+    const { error } = await supabase.from("equipment").insert({ ...row, merchant_id: merchantId, expense_entry_id: expenseId });
+    if (error) return { error: "generic" };
+  }
+  revalidatePath("/dashboard/finance", "layout");
+  return { ok: true };
+}
+
+export async function deleteEquipment(equipmentId: string) {
+  await requireOwner();
+  const supabase = await createClient();
+  await supabase.from("equipment").delete().eq("id", z.uuid().parse(equipmentId)); // the purchase expense stays in the books
+  revalidatePath("/dashboard/finance/equipment");
+}

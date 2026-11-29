@@ -24,11 +24,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const access = accessState(membership.merchant.status, sub);
   return (
     <div className="min-h-dvh">
-      <Sidebar {...shell} />
-      <MobileNav {...shell} />
-      <div className="lg:ps-[264px]">
-        <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
-          <div className="mb-6 empty:hidden"><AccessBanner state={access.state} daysLeft={access.daysLeft} canBill={can(permissions, "billing.manage")} /></div>
+      <div className="print:hidden"><Sidebar {...shell} /><MobileNav {...shell} /></div>
+      <div className="lg:ps-[264px] print:ps-0">
+        <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8 print:p-0">
+          <div className="mb-6 empty:hidden print:hidden"><AccessBanner state={access.state} daysLeft={access.daysLeft} canBill={can(permissions, "billing.manage")} /></div>
           {children}
         </main>
       </div>

@@ -100,3 +100,70 @@ test("staff & salaries: add an employee, give an advance, pay the rest of the mo
     await deleteUserAndMerchants(owner.id);
   }
 });
+
+test("sales & stock: product, sale with stock check, printable invoice, restock to pay, equipment", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one run is enough");
+  test.setTimeout(120_000);
+  page.on("dialog", (d) => d.accept());
+  const owner = await signInWithBusiness(page, "Salon Produits");
+  try {
+    await page.goto("/dashboard/finance/sales?view=products");
+    await page.getByRole("button", { name: /nouveau produit|new product/i }).click();
+    await page.locator("#pr-name").fill("Shampoing kératine");
+    await page.locator("#pr-buy").fill("12");
+    await page.locator("#pr-sell").fill("25");
+    await page.locator("#pr-low").fill("2");
+    await page.locator("#pr-initial").fill("4");
+    await page.locator("[role=dialog] button[type=submit]").click();
+    await expect(page.getByTestId("products-list")).toContainText("Shampoing kératine");
+    await expect(page.getByTestId("stock").first()).toContainText("4");
+
+    // sale of 3 → stock 1 (low stock warning), income in the books
+    await page.getByRole("button", { name: /nouvelle vente|new sale/i }).click();
+    const plus = page.getByRole("button", { name: /plus de shampoing|more shampoing/i });
+    await plus.click(); await plus.click(); await plus.click();
+    await expect(plus).toBeEnabled();
+    await plus.click();
+    await expect(plus).toBeDisabled(); // can't add more than the 4 in stock
+    await page.getByRole("button", { name: /moins de shampoing|fewer shampoing/i }).click();
+    await page.locator("#sale-name").fill("Mme Ben Salah");
+    await expect(page.getByTestId("sale-total")).toContainText(/75[.,]000/);
+    await page.getByRole("button", { name: /valider la vente|confirm sale/i }).click();
+    await expect(page.getByText(/vente V-\d{4}-0001 enregistrée|sale V-\d{4}-0001 recorded/i)).toBeVisible();
+    await page.goto("/dashboard/finance/sales?view=products");
+    await expect(page.getByTestId("stock").first()).toContainText("1");
+    await expect(page.getByTestId("low-stock")).toContainText("Shampoing kératine");
+
+    // printable invoice with its own number
+    await page.goto("/dashboard/finance/sales");
+    const invoiceHref = await page.getByTestId("sales-list").getByRole("link", { name: /facture|invoice/i }).getAttribute("href");
+    await page.goto(invoiceHref!);
+    await expect(page.getByTestId("invoice-number")).toHaveText(/^F-\d{4}-0001$/);
+    await expect(page.getByTestId("invoice-total")).toContainText(/75[.,]000/);
+    await expect(page.getByText("Mme Ben Salah")).toBeVisible();
+
+    // restock 10 at 11 TND, not paid yet → stock 11 and an unpaid supplier bill of 110
+    await page.goto("/dashboard/finance/sales?view=products");
+    await page.getByRole("button", { name: /^(\+?\s*)?(réappro|restock)$/i }).click();
+    await page.locator("#rs-qty").fill("10");
+    await page.locator("#rs-cost").fill("11");
+    await page.getByLabel(/pas encore payé|not paid yet/i).check();
+    await page.locator("[role=dialog] button[type=submit]").click();
+    await expect(page.getByTestId("stock").first()).toContainText("11");
+    await page.goto("/dashboard/finance");
+    await expect(page.getByTestId("kpi-income")).toContainText(/75[.,]000/);
+    await expect(page.getByTestId("kpi-unpaid")).toContainText(/110[.,]000/);
+
+    // equipment booked as an expense
+    await page.goto("/dashboard/finance/equipment");
+    await page.getByRole("button", { name: /ajouter du matériel|add equipment/i }).first().click();
+    await page.locator("#eq-name").fill("Fauteuil de coiffure");
+    await page.locator("#eq-price").fill("450");
+    await page.locator("[role=dialog] button[type=submit]").click();
+    await expect(page.getByTestId("equipment-list")).toContainText("Fauteuil de coiffure");
+    await page.goto("/dashboard/finance");
+    await expect(page.getByTestId("kpi-expense")).toContainText(/560[.,]000/);
+  } finally {
+    await deleteUserAndMerchants(owner.id);
+  }
+});
