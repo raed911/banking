@@ -1766,8 +1766,6 @@
   "fin": {
     "title": "Accounting",
     "subtitle": "Income, expenses and profit of your business. Visible to the owner only.",
-    "prevMonth": "Previous month",
-    "nextMonth": "Next month",
     "export": "Export (Excel)",
     "addIncome": "Income",
     "addExpense": "Expense",
@@ -1777,21 +1775,17 @@
       "profit": "Profit",
       "unpaid": "To pay"
     },
-    "chart": "Last 6 months",
     "whereMoneyGoes": "Where the money goes",
-    "noExpenses": "No expenses this month.",
     "unpaidTitle": "{count, plural, one {# bill to pay} other {# bills to pay}}",
     "dueOn": "Due: {date}",
     "noDue": "No due date",
     "markPaid": "Paid",
     "paidToast": "Bill marked as paid",
-    "entries": "This month's entries",
     "filter": {
       "all": "All",
       "income": "Income",
       "expense": "Expenses"
     },
-    "empty": "No entries this month.",
     "unpaid": "To pay",
     "source": {
       "loyalty": "Automatic",
@@ -2060,6 +2054,34 @@
         "transfer": "bank transfer",
         "other": "other means"
       }
+    },
+    "period": {
+      "label": "Period",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "prev": "Previous",
+    "next": "Next",
+    "chart": {
+      "day": "Last 7 days",
+      "week": "Days of the week",
+      "month": "Last 6 months"
+    },
+    "entries": {
+      "day": "Today's entries",
+      "week": "This week's entries",
+      "month": "This month's entries"
+    },
+    "empty": {
+      "day": "No entries that day.",
+      "week": "No entries this week.",
+      "month": "No entries this month."
+    },
+    "noExpenses": {
+      "day": "No expenses that day.",
+      "week": "No expenses this week.",
+      "month": "No expenses this month."
     }
   }
 }

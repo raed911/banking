@@ -1766,8 +1766,6 @@
   "fin": {
     "title": "Comptabilité",
     "subtitle": "Recettes, dépenses et bénéfice de votre commerce. Visible uniquement par le propriétaire.",
-    "prevMonth": "Mois précédent",
-    "nextMonth": "Mois suivant",
     "export": "Exporter (Excel)",
     "addIncome": "Recette",
     "addExpense": "Dépense",
@@ -1777,21 +1775,17 @@
       "profit": "Bénéfice",
       "unpaid": "À payer"
     },
-    "chart": "6 derniers mois",
     "whereMoneyGoes": "Où va l'argent",
-    "noExpenses": "Aucune dépense ce mois-ci.",
     "unpaidTitle": "{count, plural, one {# facture à payer} other {# factures à payer}}",
     "dueOn": "Échéance : {date}",
     "noDue": "Sans échéance",
     "markPaid": "Payée",
     "paidToast": "Facture marquée comme payée",
-    "entries": "Opérations du mois",
     "filter": {
       "all": "Tout",
       "income": "Recettes",
       "expense": "Dépenses"
     },
-    "empty": "Aucune opération ce mois-ci.",
     "unpaid": "À payer",
     "source": {
       "loyalty": "Automatique",
@@ -2060,6 +2054,34 @@
         "transfer": "virement",
         "other": "autre moyen"
       }
+    },
+    "period": {
+      "label": "Période",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois"
+    },
+    "prev": "Précédent",
+    "next": "Suivant",
+    "chart": {
+      "day": "7 derniers jours",
+      "week": "Jours de la semaine",
+      "month": "6 derniers mois"
+    },
+    "entries": {
+      "day": "Opérations du jour",
+      "week": "Opérations de la semaine",
+      "month": "Opérations du mois"
+    },
+    "empty": {
+      "day": "Aucune opération ce jour-là.",
+      "week": "Aucune opération cette semaine.",
+      "month": "Aucune opération ce mois-ci."
+    },
+    "noExpenses": {
+      "day": "Aucune dépense ce jour-là.",
+      "week": "Aucune dépense cette semaine.",
+      "month": "Aucune dépense ce mois-ci."
     }
   }
 }

@@ -24,9 +24,10 @@ export type Entry = { id: string; kind: "income" | "expense"; category: string; 
 type Summary = { income: number; expense: number; unpaid: number; by_category: { kind: string; category: string; total: number }[]; by_month: { month: string; income: number | null; expense: number | null }[] };
 type Recurring = { id: string; label: string; category: string; amount_millimes: number; day_of_month: number; active: boolean };
 const sel = "h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm";
-const shiftMonth = (m: string, n: number) => { const [y, mo] = m.split("-").map(Number) as [number, number]; return new Date(Date.UTC(y, mo - 1 + n, 1)).toISOString().slice(0, 7); };
 
-export function FinanceBoard({ merchantId, month, today, summary, entries, unpaid, recurring }: { merchantId: string; month: string; today: string; summary: Summary; entries: Entry[]; unpaid: Entry[]; recurring: Recurring[] }) {
+export function FinanceBoard({ merchantId, period, anchor, from, to, prev, next, chart, today, summary, entries, unpaid, recurring }: {
+  merchantId: string; period: "day" | "week" | "month"; anchor: string; from: string; to: string; prev: string; next: string; chart: { key: string; income: number; expense: number }[];
+  today: string; summary: Summary; entries: Entry[]; unpaid: Entry[]; recurring: Recurring[] }) {
   const t = useTranslations("fin");
   const format = useFormatter();
   const money = (m: number) => format.number(m / 1000, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -34,7 +35,10 @@ export function FinanceBoard({ merchantId, month, today, summary, entries, unpai
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const [busy, start] = useTransition();
   const profit = summary.income - summary.expense;
-  const monthLabel = format.dateTime(new Date(`${month}-15T12:00:00Z`), { timeZone: "UTC", month: "long", year: "numeric" });
+  const d = (v: string) => new Date(`${v}T12:00:00Z`);
+  const periodLabel = period === "day" ? format.dateTime(d(anchor), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    : period === "week" ? `${format.dateTime(d(from), { timeZone: "UTC", day: "numeric", month: "short" })} – ${format.dateTime(d(to), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}`
+    : format.dateTime(d(anchor), { timeZone: "UTC", month: "long", year: "numeric" });
   const expenseCats = summary.by_category.filter((c) => c.kind === "expense");
   const maxCat = Math.max(1, ...expenseCats.map((c) => c.total));
   const list = entries.filter((e) => filter === "all" || e.kind === filter);
@@ -43,13 +47,18 @@ export function FinanceBoard({ merchantId, month, today, summary, entries, unpai
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
-          <Button asChild size="icon" variant="ghost"><Link href={`?m=${shiftMonth(month, -1)}`} aria-label={t("prevMonth")}><ChevronLeft className="rtl:rotate-180" /></Link></Button>
-          <span className="min-w-36 text-center font-semibold capitalize">{monthLabel}</span>
-          <Button asChild size="icon" variant="ghost"><Link href={`?m=${shiftMonth(month, 1)}`} aria-label={t("nextMonth")}><ChevronRight className="rtl:rotate-180" /></Link></Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-xl bg-surface-muted p-1 text-sm" role="tablist" aria-label={t("period.label")}>
+            {(["day", "week", "month"] as const).map((p) => <Link key={p} href={`?p=${p}&d=${today}`} role="tab" aria-selected={period === p} className={cn("rounded-lg px-3 py-1.5 font-medium", period === p ? "bg-surface shadow-sm" : "text-fg-muted")}>{t(`period.${p}`)}</Link>)}
+          </div>
+          <div className="flex items-center gap-1">
+            <Button asChild size="icon" variant="ghost"><Link href={`?p=${period}&d=${prev}`} aria-label={t("prev")}><ChevronLeft className="rtl:rotate-180" /></Link></Button>
+            <span className="min-w-36 text-center font-semibold capitalize" data-testid="period-label">{periodLabel}</span>
+            <Button asChild size="icon" variant="ghost"><Link href={`?p=${period}&d=${next}`} aria-label={t("next")}><ChevronRight className="rtl:rotate-180" /></Link></Button>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="secondary"><a href={`/dashboard/finance/export?m=${month}`}><Download />{t("export")}</a></Button>
+          <Button asChild variant="secondary"><a href={`/dashboard/finance/export?from=${from}&to=${to}`}><Download />{t("export")}</a></Button>
           <Button variant="secondary" onClick={() => setDlg({ kind: "expense" })}><ArrowUpRight />{t("addExpense")}</Button>
           <Button onClick={() => setDlg({ kind: "income" })}><Plus />{t("addIncome")}</Button>
         </div>
@@ -64,13 +73,13 @@ export function FinanceBoard({ merchantId, month, today, summary, entries, unpai
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader><CardTitle>{t("chart")}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t(`chart.${period}`)}</CardTitle></CardHeader>
           <CardContent>
             <div className="h-[230px]" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={summary.by_month.map((m) => ({ month: m.month, income: (m.income ?? 0) / 1000, expense: (m.expense ?? 0) / 1000 }))} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
+                <BarChart data={chart.map((c) => ({ key: c.key, income: c.income / 1000, expense: c.expense / 1000 }))} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--border)" />
-                  <XAxis dataKey="month" tickFormatter={(v: string) => format.dateTime(new Date(`${v}-15T12:00:00Z`), { timeZone: "UTC", month: "short" })} tickLine={false} axisLine={false} tick={{ fill: "var(--fg-subtle)", fontSize: 11 }} />
+                  <XAxis dataKey="key" tickFormatter={(v: string) => period === "month" ? format.dateTime(d(v), { timeZone: "UTC", month: "short" }) : format.dateTime(d(v), { timeZone: "UTC", weekday: "short", day: "numeric" })} tickLine={false} axisLine={false} tick={{ fill: "var(--fg-subtle)", fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--fg-subtle)", fontSize: 11 }} />
                   <Tooltip cursor={{ fill: "var(--surface-sunken)" }} formatter={(v, name) => [`${format.number(Number(v ?? 0), { maximumFractionDigits: 3 })} TND`, t(`kpi.${String(name) as "income"}`)]} />
                   <Legend formatter={(name: string) => <span className="text-xs text-fg-muted">{t(`kpi.${name as "income"}`)}</span>} />
@@ -84,7 +93,7 @@ export function FinanceBoard({ merchantId, month, today, summary, entries, unpai
         <Card>
           <CardHeader><CardTitle>{t("whereMoneyGoes")}</CardTitle></CardHeader>
           <CardContent>
-            {expenseCats.length === 0 ? <p className="text-sm text-fg-muted">{t("noExpenses")}</p> : (
+            {expenseCats.length === 0 ? <p className="text-sm text-fg-muted">{t(`noExpenses.${period}`)}</p> : (
               <ul className="space-y-2.5">{expenseCats.map((c) => (
                 <li key={c.category}>
                   <div className="flex justify-between text-sm"><span>{t(`cat.${c.category}`)}</span><span className="tabular font-medium">{money(c.total)}</span></div>
@@ -112,12 +121,12 @@ export function FinanceBoard({ merchantId, month, today, summary, entries, unpai
 
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="font-semibold">{t("entries")}</h2>
+          <h2 className="font-semibold">{t(`entries.${period}`)}</h2>
           <div className="flex gap-1 rounded-xl bg-surface-muted p-1" role="tablist">
             {(["all", "income", "expense"] as const).map((f) => <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={cn("rounded-lg px-3 py-1.5 text-xs font-medium", filter === f ? "bg-surface shadow-sm" : "text-fg-muted")}>{t(`filter.${f}`)}</button>)}
           </div>
         </div>
-        {list.length === 0 ? <p className="px-4 py-6 text-center text-sm text-fg-muted">{t("empty")}</p> : (
+        {list.length === 0 ? <p className="px-4 py-6 text-center text-sm text-fg-muted">{t(`empty.${period}`)}</p> : (
           <ul className="divide-y divide-border" data-testid="entries">{list.map((e) => (
             <li key={e.id} className="flex items-center gap-3 px-4 py-3">
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", e.kind === "income" ? "bg-success-50 text-success-700" : "bg-surface-sunken text-fg-muted")}>{e.kind === "income" ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}</span>

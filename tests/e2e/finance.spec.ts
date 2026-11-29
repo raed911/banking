@@ -20,6 +20,15 @@ test("finance: owner records income and an unpaid bill with its invoice, marks i
     await page.locator("#f-label").fill("Vente sans carte");
     await page.locator("[role=dialog] button[type=submit]").click();
     await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
+    // the same figures for today and this week
+    await page.getByRole("tab", { name: /^(jour|day)$/i }).click();
+    await expect(page).toHaveURL(/p=day/);
+    await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
+    await page.getByRole("button", { name: /précédent|previous/i }).or(page.getByRole("link", { name: /précédent|previous/i })).first().click();
+    await expect(page.getByTestId("kpi-income")).toContainText(/^0[.,]000/);
+    await page.getByRole("tab", { name: /^(semaine|week)$/i }).click();
+    await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
+    await page.getByRole("tab", { name: /^(mois|month)$/i }).click();
 
     // expense 50 TND, rent, not paid yet, with the invoice photo
     await page.getByRole("button", { name: /^(dépense|expense)$/i }).click();
