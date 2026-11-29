@@ -24,8 +24,17 @@ test("finance: owner records income and an unpaid bill with its invoice, marks i
     await page.getByRole("tab", { name: /^(jour|day)$/i }).click();
     await expect(page).toHaveURL(/p=day/);
     await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
-    await page.getByRole("button", { name: /précédent|previous/i }).or(page.getByRole("link", { name: /précédent|previous/i })).first().click();
+    await page.getByRole("link", { name: /précédent|previous/i }).first().click();
     await expect(page.getByTestId("kpi-income")).toContainText(/^0[.,]000/);
+    // custom range: from yesterday to today
+    await page.getByRole("tab", { name: /personnalisé|custom/i }).click();
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    await page.getByLabel(/^(du|from)$/i).fill(yesterday);
+    await page.getByLabel(/^(au|to)$/i).fill(today);
+    await page.getByRole("button", { name: /afficher|show/i }).click();
+    await expect(page).toHaveURL(/p=custom/);
+    await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
     await page.getByRole("tab", { name: /^(semaine|week)$/i }).click();
     await expect(page.getByTestId("kpi-income")).toContainText(/120[.,]000/);
     await page.getByRole("tab", { name: /^(mois|month)$/i }).click();

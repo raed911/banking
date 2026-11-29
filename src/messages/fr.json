@@ -165,7 +165,8 @@
       "fraudAlert": "{count, plural, one {# alerte} other {# alertes}} anti-fraude à vérifier",
       "review": "Voir",
       "emptyChart": "Pas encore d'activité. Vos premiers passages apparaîtront ici.",
-      "periodShort": "{days} j"
+      "periodShort": "{days} j",
+      "chartCustom": "Tampons et points distribués par jour"
     },
     "soon": {
       "title": "Bientôt disponible",
@@ -2055,33 +2056,41 @@
         "other": "autre moyen"
       }
     },
-    "period": {
-      "label": "Période",
-      "day": "Jour",
-      "week": "Semaine",
-      "month": "Mois"
-    },
-    "prev": "Précédent",
-    "next": "Suivant",
     "chart": {
       "day": "7 derniers jours",
       "week": "Jours de la semaine",
-      "month": "6 derniers mois"
+      "month": "6 derniers mois",
+      "custom": "Jour par jour"
     },
     "entries": {
       "day": "Opérations du jour",
       "week": "Opérations de la semaine",
-      "month": "Opérations du mois"
+      "month": "Opérations du mois",
+      "custom": "Opérations de la période"
     },
     "empty": {
       "day": "Aucune opération ce jour-là.",
       "week": "Aucune opération cette semaine.",
-      "month": "Aucune opération ce mois-ci."
+      "month": "Aucune opération ce mois-ci.",
+      "custom": "Aucune opération sur cette période."
     },
     "noExpenses": {
       "day": "Aucune dépense ce jour-là.",
       "week": "Aucune dépense cette semaine.",
-      "month": "Aucune dépense ce mois-ci."
+      "month": "Aucune dépense ce mois-ci.",
+      "custom": "Aucune dépense sur cette période."
     }
+  },
+  "period": {
+    "label": "Période",
+    "day": "Jour",
+    "week": "Semaine",
+    "month": "Mois",
+    "custom": "Personnalisé",
+    "from": "Du",
+    "to": "Au",
+    "apply": "Afficher",
+    "prev": "Précédent",
+    "next": "Suivant"
   }
 }

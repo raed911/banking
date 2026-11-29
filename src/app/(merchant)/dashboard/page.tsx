@@ -9,6 +9,9 @@ import { requireMerchant } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatNumber } from "@/lib/utils";
+import { PeriodPicker } from "@/components/dashboard/period-picker";
+import { addDaysIso, resolvePeriod } from "@/lib/period";
+import { localDay } from "@/lib/appointments/time";
 
 type Overview = {
   days: number; customers_total: number; customers_new: number; customers_new_prev: number; cards_active: number; wallet_passes: number;
@@ -19,14 +22,16 @@ type Overview = {
 
 const delta = (cur: number, prev: number) => (prev === 0 ? (cur > 0 ? 100 : null) : ((cur - prev) / prev) * 100);
 
-export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ days?: string; p?: string; d?: string; from?: string; to?: string }> }) {
   const { merchantId, membership, permissions, user } = await requireMerchant();
   if (!can(permissions, "dashboard.view")) redirect(can(permissions, "cards.earn") ? "/scan" : "/dashboard/customers");
   const t = await getTranslations("dash.overview");
-  const days = [7, 30, 90].includes(Number((await searchParams).days)) ? Number((await searchParams).days) : 30;
   const supabase = await createClient();
+  const { data: mer } = await supabase.from("merchants").select("timezone").eq("id", merchantId).single();
+  const today = localDay(new Date(), mer?.timezone ?? "Africa/Tunis");
+  const period = resolvePeriod(await searchParams, today, "month");
   const [{ data }, { data: profile }] = await Promise.all([
-    supabase.rpc("merchant_overview", { p_merchant_id: merchantId, p_days: days }),
+    supabase.rpc("merchant_overview_range", { p_merchant_id: merchantId, p_from: period.from, p_to: period.to, p_chart_from: period.period === "day" ? addDaysIso(period.anchor, -6) : undefined }),
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
   ]);
   const o = data as unknown as Overview;
@@ -56,11 +61,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-[30px]">{t("greeting", { name: firstName })} <span className="inline-block origin-[70%_70%] animate-[wave_2s_ease-in-out_1]">👋</span></h1>
           <p className="mt-1 text-fg-muted">{t("subtitle", { merchant: membership.merchant.name })}</p>
         </div>
-        <div className="inline-flex rounded-xl bg-surface-sunken p-1" role="tablist">
-          {[7, 30, 90].map((d) => (
-            <Link key={d} href={`/dashboard?days=${d}`} role="tab" aria-selected={d === days} className={cn("rounded-lg px-3 py-1.5 text-sm font-medium transition", d === days ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg")}><span className="sm:hidden">{t("periodShort", { days: d })}</span><span className="hidden sm:inline">{t("period", { days: d })}</span></Link>
-          ))}
-        </div>
+        <PeriodPicker p={period} today={today} />
       </div>
 
       {o.fraud_open > 0 && can(permissions, "transactions.view") && (

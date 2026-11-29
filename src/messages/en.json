@@ -165,7 +165,8 @@
       "fraudAlert": "{count, plural, one {# fraud alert} other {# fraud alerts}} to review",
       "review": "Review",
       "emptyChart": "No activity yet. Your first visits will show up here.",
-      "periodShort": "{days}d"
+      "periodShort": "{days}d",
+      "chartCustom": "Stamps and points given per day"
     },
     "soon": {
       "title": "Coming soon",
@@ -2055,33 +2056,41 @@
         "other": "other means"
       }
     },
-    "period": {
-      "label": "Period",
-      "day": "Day",
-      "week": "Week",
-      "month": "Month"
-    },
-    "prev": "Previous",
-    "next": "Next",
     "chart": {
       "day": "Last 7 days",
       "week": "Days of the week",
-      "month": "Last 6 months"
+      "month": "Last 6 months",
+      "custom": "Day by day"
     },
     "entries": {
       "day": "Today's entries",
       "week": "This week's entries",
-      "month": "This month's entries"
+      "month": "This month's entries",
+      "custom": "Entries for the period"
     },
     "empty": {
       "day": "No entries that day.",
       "week": "No entries this week.",
-      "month": "No entries this month."
+      "month": "No entries this month.",
+      "custom": "No entries for this period."
     },
     "noExpenses": {
       "day": "No expenses that day.",
       "week": "No expenses this week.",
-      "month": "No expenses this month."
+      "month": "No expenses this month.",
+      "custom": "No expenses for this period."
     }
+  },
+  "period": {
+    "label": "Period",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Show",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

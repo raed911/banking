@@ -3225,6 +3225,15 @@ export type Database = {
         Args: { p_days?: number; p_merchant_id: string }
         Returns: Json
       }
+      merchant_overview_range: {
+        Args: {
+          p_chart_from?: string
+          p_from: string
+          p_merchant_id: string
+          p_to: string
+        }
+        Returns: Json
+      }
       merchant_team: {
         Args: { p_merchant_id: string }
         Returns: {

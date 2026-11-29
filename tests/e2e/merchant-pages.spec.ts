@@ -35,6 +35,13 @@ test("merchant modules: coupons, billing, locations, settings, transactions, rew
     await page.locator("form button[type=submit]").last().click();
     await expect(page.getByRole("status")).toBeVisible();
 
+    // overview by day / week / month / custom range
+    await page.goto("/dashboard?p=day");
+    await expect(page.getByTestId("period-label")).toBeVisible();
+    await page.goto("/dashboard?p=custom&from=2026-01-01&to=2026-01-31");
+    await expect(page.getByTestId("period-label").first()).toContainText(/31/);
+    await page.goto("/dashboard?days=7"); // old links still work
+    await expect(page.locator("main h1").first()).toBeVisible();
     for (const path of ["/dashboard/analytics", "/dashboard/notifications", "/dashboard/roles", "/dashboard/employees", "/dashboard/transactions", "/dashboard/transactions?tab=fraud", "/dashboard/rewards", "/dashboard"]) {
       await page.goto(path);
       await expect(page.locator("main h1").first()).toBeVisible();

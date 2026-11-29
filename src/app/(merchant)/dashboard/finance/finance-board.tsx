@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDownLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Download, FileText, Paperclip, Pencil, Plus, Repeat, Trash2, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Check, Download, FileText, Paperclip, Pencil, Plus, Repeat, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { ActionForm } from "@/components/forms/action-form";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -18,6 +17,8 @@ import { attachmentUrl, deleteEntry, deleteRecurring, markPaid, saveEntry, saveR
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, METHODS } from "@/features/finance/constants";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { PeriodPicker } from "@/components/dashboard/period-picker";
+import type { ResolvedPeriod } from "@/lib/period";
 
 export type Entry = { id: string; kind: "income" | "expense"; category: string; amount_millimes: number; occurred_on: string; label: string | null; note: string | null;
   method: string | null; status: "paid" | "unpaid"; due_on: string | null; attachment_path: string | null; source: string; customer: { id: string; name: string } | null };
@@ -25,8 +26,8 @@ type Summary = { income: number; expense: number; unpaid: number; by_category: {
 type Recurring = { id: string; label: string; category: string; amount_millimes: number; day_of_month: number; active: boolean };
 const sel = "h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm";
 
-export function FinanceBoard({ merchantId, period, anchor, from, to, prev, next, chart, today, summary, entries, unpaid, recurring }: {
-  merchantId: string; period: "day" | "week" | "month"; anchor: string; from: string; to: string; prev: string; next: string; chart: { key: string; income: number; expense: number }[];
+export function FinanceBoard({ merchantId, per, chart, today, summary, entries, unpaid, recurring }: {
+  merchantId: string; per: ResolvedPeriod; chart: { key: string; income: number; expense: number }[];
   today: string; summary: Summary; entries: Entry[]; unpaid: Entry[]; recurring: Recurring[] }) {
   const t = useTranslations("fin");
   const format = useFormatter();
@@ -35,10 +36,8 @@ export function FinanceBoard({ merchantId, period, anchor, from, to, prev, next,
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const [busy, start] = useTransition();
   const profit = summary.income - summary.expense;
+  const { period, from, to } = per;
   const d = (v: string) => new Date(`${v}T12:00:00Z`);
-  const periodLabel = period === "day" ? format.dateTime(d(anchor), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    : period === "week" ? `${format.dateTime(d(from), { timeZone: "UTC", day: "numeric", month: "short" })} – ${format.dateTime(d(to), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}`
-    : format.dateTime(d(anchor), { timeZone: "UTC", month: "long", year: "numeric" });
   const expenseCats = summary.by_category.filter((c) => c.kind === "expense");
   const maxCat = Math.max(1, ...expenseCats.map((c) => c.total));
   const list = entries.filter((e) => filter === "all" || e.kind === filter);
@@ -47,16 +46,7 @@ export function FinanceBoard({ merchantId, period, anchor, from, to, prev, next,
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-xl bg-surface-muted p-1 text-sm" role="tablist" aria-label={t("period.label")}>
-            {(["day", "week", "month"] as const).map((p) => <Link key={p} href={`?p=${p}&d=${today}`} role="tab" aria-selected={period === p} className={cn("rounded-lg px-3 py-1.5 font-medium", period === p ? "bg-surface shadow-sm" : "text-fg-muted")}>{t(`period.${p}`)}</Link>)}
-          </div>
-          <div className="flex items-center gap-1">
-            <Button asChild size="icon" variant="ghost"><Link href={`?p=${period}&d=${prev}`} aria-label={t("prev")}><ChevronLeft className="rtl:rotate-180" /></Link></Button>
-            <span className="min-w-36 text-center font-semibold capitalize" data-testid="period-label">{periodLabel}</span>
-            <Button asChild size="icon" variant="ghost"><Link href={`?p=${period}&d=${next}`} aria-label={t("next")}><ChevronRight className="rtl:rotate-180" /></Link></Button>
-          </div>
-        </div>
+        <PeriodPicker p={per} today={today} />
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="secondary"><a href={`/dashboard/finance/export?from=${from}&to=${to}`}><Download />{t("export")}</a></Button>
           <Button variant="secondary" onClick={() => setDlg({ kind: "expense" })}><ArrowUpRight />{t("addExpense")}</Button>
