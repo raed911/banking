@@ -6,12 +6,15 @@ import { Logo } from "@/components/brand/logo";
 import { WalletCard } from "@/components/loyalty/wallet-card";
 import { LiveQr } from "@/components/loyalty/live-qr";
 import { ReferralShare } from "@/components/loyalty/referral-share";
+import { MyAppointments } from "@/components/loyalty/my-appointments";
 import { referralInfo } from "@/lib/loyalty/referral";
 import { getPublicCard } from "@/lib/loyalty/public-card";
 import { publicAssetUrl } from "@/lib/storage";
 import { walletAvailability } from "@/lib/integrations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
+
+const msUntil = (iso: string) => Date.parse(iso) - Date.now();
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const data = await getPublicCard((await params).token);
@@ -33,10 +36,19 @@ export default async function CardPage({ params, searchParams }: { params: Promi
   const next = rewards.find((r) => r.cost > card.balance);
   const ready = rewards.filter((r) => r.cost <= card.balance);
   const bg = design?.background_color ?? "#101828";
-  const [wallets, { data: announcement }, referral] = await Promise.all([
-    walletAvailability(card.merchant_id), createAdminClient().rpc("card_announcement", { p_card_id: card.id }),
+  const db = createAdminClient();
+  const [wallets, { data: announcement }, referral, { data: booking }, { data: appts }, { data: mtz }] = await Promise.all([
+    walletAvailability(card.merchant_id), db.rpc("card_announcement", { p_card_id: card.id }),
     program.referral_enabled ? referralInfo(card) : Promise.resolve(null),
+    db.from("booking_settings").select("enabled, code, cancel_limit_minutes").eq("merchant_id", card.merchant_id).maybeSingle(),
+    db.from("appointments").select("id, status, starts_at, note, merchant_note, customer_id").eq("merchant_id", card.merchant_id).in("status", ["pending", "confirmed"])
+      .gte("starts_at", new Date().toISOString()).order("starts_at").limit(5).eq("customer_id", card.customer_id),
+    db.from("merchants").select("timezone").eq("id", card.merchant_id).single(),
   ]);
+  const cancelLimit = (booking?.cancel_limit_minutes ?? 180) * 60_000;
+  const myAppointments = (appts ?? []).map((a) => ({ id: a.id, status: a.status as "pending" | "confirmed", starts_at: a.starts_at, note: a.note, merchant_note: a.merchant_note,
+    cancellable: a.status === "pending" || msUntil(a.starts_at) >= cancelLimit }));
+  const bookUrl = booking?.enabled && active ? `/book/${booking.code}?c=${token}` : null;
   const ann = announcement as { body: string; coupon: string | null; coupon_name: string | null } | null;
   // Google Wallet isn't available on iOS; Apple Wallet only opens on iPhone/iPad (and Safari on Mac).
   const ua = (await headers()).get("user-agent") ?? "";
@@ -114,6 +126,8 @@ export default async function CardPage({ params, searchParams }: { params: Promi
       ) : (
         <section className="mt-4 rounded-3xl border border-border bg-surface p-5 text-sm text-fg-muted">{wallets.google && isIos ? t("appleSoon") : t("walletSoon")}</section>
       )}
+
+      {active && <MyAppointments token={token} tz={mtz?.timezone ?? "Africa/Tunis"} items={myAppointments} bookUrl={bookUrl} />}
 
       {(merchant.review_url || merchant.maps_url) && (
         <section className="mt-4 grid grid-cols-2 gap-2" data-testid="place-links">

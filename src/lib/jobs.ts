@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { refreshWalletCard, refreshWalletMerchant } from "@/lib/wallet/sync";
 import { integrationRow } from "@/lib/integrations";
 import { sendWalletCampaignBatch } from "@/lib/campaign-sender";
+import { notifyAppointment, type AppointmentEvent } from "@/lib/appointments/notify";
 
 type Job = { id: number; kind: string; payload: Record<string, string> };
 type Outcome = { ok: true } | { ok: false; error: string; deferSeconds?: number };
@@ -41,6 +42,9 @@ async function handle(job: Job): Promise<Outcome> {
       return { ok: true };
     case "wallet.refresh_merchant":
       await refreshWalletMerchant(job.payload.merchant_id!);
+      return { ok: true };
+    case "appointment.notify":
+      await notifyAppointment(job.payload.appointment_id!, job.payload.event as AppointmentEvent);
       return { ok: true };
     case "campaign.send":
       return processCampaign(job.payload.campaign_id!);

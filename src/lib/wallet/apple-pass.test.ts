@@ -45,6 +45,12 @@ describe("apple pass.json", () => {
     expect(pass).toMatchObject({ locations: [{ latitude: 35.6781, longitude: 10.0963, relevantText: "Votre café vous attend" }], maxDistance: 100 });
     expect(buildPassJson(ctx, { ...card, status: "blocked" })).toMatchObject({ voided: true });
   });
+  it("shows the next appointment on the back (lock-screen notification) and makes the pass relevant at that time", () => {
+    const p = buildPassJson(ctx, { ...card, appointment: { text: "✅ Rendez-vous confirmé : sam. 6 déc., 10:00", relevantDate: "2026-12-06T09:00:00.000Z" } });
+    expect(p.storeCard.backFields[0]).toMatchObject({ key: "appointment", value: "✅ Rendez-vous confirmé : sam. 6 déc., 10:00", changeMessage: "%@" });
+    expect(p).toMatchObject({ relevantDate: "2026-12-06T09:00:00.000Z" });
+    expect(buildPassJson(ctx, card)).not.toHaveProperty("relevantDate");
+  });
   it("points programs show the balance as the primary field", () => {
     expect(progressText("points", 120, null)).toBe("120");
     const p = buildPassJson({ ...ctx, program: { ...ctx.program, type: "points", stamps_required: null } }, { ...card, balance: 120 });
