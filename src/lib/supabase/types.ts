@@ -946,8 +946,11 @@ export type Database = {
           occurred_on: string
           paid_on: string | null
           recurring_id: string | null
+          salary_kind: string | null
+          salary_month: string | null
           source: string
           source_id: string | null
+          staff_id: string | null
           status: string
           updated_at: string
         }
@@ -968,8 +971,11 @@ export type Database = {
           occurred_on: string
           paid_on?: string | null
           recurring_id?: string | null
+          salary_kind?: string | null
+          salary_month?: string | null
           source?: string
           source_id?: string | null
+          staff_id?: string | null
           status?: string
           updated_at?: string
         }
@@ -990,8 +996,11 @@ export type Database = {
           occurred_on?: string
           paid_on?: string | null
           recurring_id?: string | null
+          salary_kind?: string | null
+          salary_month?: string | null
           source?: string
           source_id?: string | null
+          staff_id?: string | null
           status?: string
           updated_at?: string
         }
@@ -1015,6 +1024,13 @@ export type Database = {
             columns: ["recurring_id"]
             isOneToOne: false
             referencedRelation: "finance_recurring"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_entries_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "finance_staff"
             referencedColumns: ["id"]
           },
         ]
@@ -1056,6 +1072,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "finance_recurring_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_staff: {
+        Row: {
+          created_at: string
+          end_date: string | null
+          full_name: string
+          id: string
+          job_title: string | null
+          merchant_id: string
+          monthly_salary_millimes: number
+          notes: string | null
+          pay_day: number
+          phone: string | null
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date?: string | null
+          full_name: string
+          id?: string
+          job_title?: string | null
+          merchant_id: string
+          monthly_salary_millimes: number
+          notes?: string | null
+          pay_day?: number
+          phone?: string | null
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string | null
+          full_name?: string
+          id?: string
+          job_title?: string | null
+          merchant_id?: string
+          monthly_salary_millimes?: number
+          notes?: string | null
+          pay_day?: number
+          phone?: string | null
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_staff_merchant_id_fkey"
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
@@ -2882,6 +2951,16 @@ export type Database = {
         }[]
       }
       my_permissions: { Args: { mid: string }; Returns: string[] }
+      pay_salary: {
+        Args: {
+          p_amount_millimes?: number
+          p_method?: string
+          p_month: string
+          p_paid_on?: string
+          p_staff_id: string
+        }
+        Returns: Json
+      }
       platform_overview: { Args: { p_days?: number }; Returns: Json }
       redeem_coupon: {
         Args: {
@@ -2909,6 +2988,10 @@ export type Database = {
       }
       reverse_transaction: {
         Args: { p_reason: string; p_transaction_id: string }
+        Returns: Json
+      }
+      salary_due: {
+        Args: { p_month: string; p_staff_id: string }
         Returns: Json
       }
       schedule_campaign: {

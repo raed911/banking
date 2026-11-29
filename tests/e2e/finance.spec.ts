@@ -61,3 +61,42 @@ test("finance: owner records income and an unpaid bill with its invoice, marks i
     await deleteUserAndMerchants(owner.id);
   }
 });
+
+test("staff & salaries: add an employee, give an advance, pay the rest of the month", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one run is enough");
+  test.setTimeout(90_000);
+  const owner = await signInWithBusiness(page, "Salon Salaires");
+  try {
+    await page.goto("/dashboard/finance");
+    await page.getByRole("link", { name: /employés & salaires|staff & salaries/i }).click();
+    await page.waitForURL(/\/finance\/staff/);
+    await page.getByRole("button", { name: /ajouter un employé|add employee/i }).first().click();
+    await page.locator("#s-name").fill("Nadia Ben Ali");
+    await page.locator("#s-job").fill("Coiffeuse");
+    await page.locator("#s-salary").fill("900");
+    await page.locator("#s-payday").fill("5");
+    const month = new Date().toISOString().slice(0, 7);
+    await page.locator("#s-start").fill(`${month}-01`);
+    await page.locator("[role=dialog] button[type=submit]").click();
+    const card = page.getByTestId("staff-card").filter({ hasText: "Nadia Ben Ali" });
+    await expect(card).toBeVisible();
+    await expect(page.getByTestId("left-to-pay")).toContainText(/900[.,]000/);
+
+    await card.getByRole("button", { name: /donner une avance|give an advance/i }).click();
+    await page.locator("#a-amount").fill("200");
+    await page.locator("[role=dialog] button[type=submit]").click();
+    await expect(page.getByTestId("left-to-pay")).toContainText(/700[.,]000/);
+
+    await card.getByRole("button", { name: /payer le salaire|pay salary/i }).click();
+    await expect(page.locator("#p-amount")).toHaveValue("700");
+    await page.locator("[role=dialog] button[type=submit]").click();
+    await expect(page.getByTestId("left-to-pay")).toContainText(/0[.,]000/);
+    await expect(card).toContainText(/payé|paid/i);
+
+    // both payments are salary expenses in the books
+    await page.getByRole("navigation", { name: /^(comptabilité|accounting)$/i }).getByRole("link", { name: /vue d.ensemble|overview/i }).click();
+    await expect(page.getByTestId("kpi-expense")).toContainText(/900[.,]000/);
+  } finally {
+    await deleteUserAndMerchants(owner.id);
+  }
+});

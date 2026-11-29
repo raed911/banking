@@ -4,6 +4,7 @@ import { requireOwner } from "@/lib/auth/owner";
 import { createClient } from "@/lib/supabase/server";
 import { localDay } from "@/lib/appointments/time";
 import { FinanceBoard, type Entry } from "./finance-board";
+import { FinanceTabs } from "./finance-tabs";
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { merchantId } = await requireOwner();
@@ -27,6 +28,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
+      <FinanceTabs active="overview" />
       <FinanceBoard merchantId={merchantId} month={month} today={today} summary={summary as never} entries={(entries ?? []).map(toEntry)} unpaid={(unpaid ?? []).map(toEntry)} recurring={recurring ?? []} />
     </div>
   );
