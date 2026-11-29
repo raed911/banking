@@ -6,7 +6,7 @@ import { ShieldHalf } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { can } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
-import { NAV, SCAN_ITEM, isActive } from "./nav";
+import { navVisible, NAV, SCAN_ITEM, isActive } from "./nav";
 import { WorkspaceSwitcher, type WorkspaceOption } from "./workspace-switcher";
 import { UserMenu } from "./user-menu";
 
@@ -34,7 +34,7 @@ export function Sidebar({ permissions, workspaces, activeId, user, isAdmin }: Sh
       )}
       <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]">
         {NAV.map((group) => {
-          const items = group.items.filter((i) => !i.perm || can(permissions, i.perm));
+          const items = group.items.filter((i) => navVisible(i, permissions));
           if (!items.length) return null;
           return (
             <div key={group.key ?? "root"}>

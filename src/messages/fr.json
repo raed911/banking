@@ -115,7 +115,8 @@
       "menu": "Menu",
       "more": "Plus",
       "locationMarketing": "Proximité",
-      "appointments": "Rendez-vous"
+      "appointments": "Rendez-vous",
+      "finance": "Comptabilité"
     },
     "user": {
       "account": "Mon compte",
@@ -1760,6 +1761,102 @@
         "not_found": "Rendez-vous introuvable.",
         "rate_limited": "Réessayez dans quelques minutes."
       }
+    }
+  },
+  "fin": {
+    "title": "Comptabilité",
+    "subtitle": "Recettes, dépenses et bénéfice de votre commerce. Visible uniquement par le propriétaire.",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "export": "Exporter (Excel)",
+    "addIncome": "Recette",
+    "addExpense": "Dépense",
+    "kpi": {
+      "income": "Recettes",
+      "expense": "Dépenses",
+      "profit": "Bénéfice",
+      "unpaid": "À payer"
+    },
+    "chart": "6 derniers mois",
+    "whereMoneyGoes": "Où va l'argent",
+    "noExpenses": "Aucune dépense ce mois-ci.",
+    "unpaidTitle": "{count, plural, one {# facture à payer} other {# factures à payer}}",
+    "dueOn": "Échéance : {date}",
+    "noDue": "Sans échéance",
+    "markPaid": "Payée",
+    "paidToast": "Facture marquée comme payée",
+    "entries": "Opérations du mois",
+    "filter": {
+      "all": "Tout",
+      "income": "Recettes",
+      "expense": "Dépenses"
+    },
+    "empty": "Aucune opération ce mois-ci.",
+    "unpaid": "À payer",
+    "source": {
+      "loyalty": "Automatique",
+      "appointment": "Rendez-vous",
+      "recurring": "Mensuelle",
+      "manual": "Manuel"
+    },
+    "viewInvoice": "Voir la facture",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement ?",
+    "saved": "Enregistré",
+    "recurring": "Dépenses mensuelles",
+    "recurringDesc": "Loyer, STEG, internet… ajoutées automatiquement chaque mois comme « à payer ».",
+    "addRecurring": "Dépense mensuelle",
+    "noRecurring": "Aucune dépense mensuelle.",
+    "everyMonth": "le {day} de chaque mois",
+    "pause": "Suspendre",
+    "resume": "Reprendre",
+    "cat": {
+      "services": "Prestations",
+      "products": "Produits",
+      "other": "Autre",
+      "suppliers": "Fournisseurs",
+      "rent": "Loyer",
+      "utilities": "Électricité / eau",
+      "internet": "Internet / téléphone",
+      "salaries": "Salaires",
+      "equipment": "Matériel",
+      "marketing": "Publicité",
+      "supplies": "Consommables"
+    },
+    "method": {
+      "cash": "Espèces",
+      "card": "Carte",
+      "cheque": "Chèque",
+      "transfer": "Virement",
+      "other": "Autre"
+    },
+    "invoiceHint": "Photo ou PDF, 5 Mo maximum.",
+    "form": {
+      "amount": "Montant",
+      "date": "Date",
+      "category": "Catégorie",
+      "method": "Paiement",
+      "label": "Libellé",
+      "incomePlaceholder": "Ex. vente sans carte, prestation…",
+      "expensePlaceholder": "Ex. facture fournisseur, STEG…",
+      "unpaid": "Pas encore payée",
+      "due": "À payer avant le",
+      "invoice": "Facture (photo ou PDF), facultatif",
+      "invoiceAttached": "Facture jointe ✓",
+      "add": "Ajouter",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "note": "Note",
+      "save": "Enregistrer",
+      "day": "Jour du mois",
+      "recurringPlaceholder": "Ex. Loyer du local",
+      "recurringHint": "Ajoutée chaque mois à ce jour comme « à payer ». Vous recevez un rappel avant l'échéance."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue.",
+      "validation": "Vérifiez les champs.",
+      "invalid_amount": "Montant invalide."
     }
   }
 }

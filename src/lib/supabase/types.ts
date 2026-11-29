@@ -928,6 +928,141 @@ export type Database = {
           },
         ]
       }
+      finance_entries: {
+        Row: {
+          amount_millimes: number
+          attachment_path: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          due_on: string | null
+          id: string
+          kind: string
+          label: string | null
+          merchant_id: string
+          method: string | null
+          note: string | null
+          occurred_on: string
+          paid_on: string | null
+          recurring_id: string | null
+          source: string
+          source_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_millimes: number
+          attachment_path?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          due_on?: string | null
+          id?: string
+          kind: string
+          label?: string | null
+          merchant_id: string
+          method?: string | null
+          note?: string | null
+          occurred_on: string
+          paid_on?: string | null
+          recurring_id?: string | null
+          source?: string
+          source_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_millimes?: number
+          attachment_path?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          due_on?: string | null
+          id?: string
+          kind?: string
+          label?: string | null
+          merchant_id?: string
+          method?: string | null
+          note?: string | null
+          occurred_on?: string
+          paid_on?: string | null
+          recurring_id?: string | null
+          source?: string
+          source_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_entries_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_entries_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_entries_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "finance_recurring"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_recurring: {
+        Row: {
+          active: boolean
+          amount_millimes: number
+          category: string
+          created_at: string
+          day_of_month: number
+          id: string
+          label: string
+          last_month: string | null
+          merchant_id: string
+        }
+        Insert: {
+          active?: boolean
+          amount_millimes: number
+          category: string
+          created_at?: string
+          day_of_month: number
+          id?: string
+          label: string
+          last_month?: string | null
+          merchant_id: string
+        }
+        Update: {
+          active?: boolean
+          amount_millimes?: number
+          category?: string
+          created_at?: string
+          day_of_month?: number
+          id?: string
+          label?: string
+          last_month?: string | null
+          merchant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_recurring_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fraud_signals: {
         Row: {
           actor_id: string | null
@@ -2703,6 +2838,10 @@ export type Database = {
           p_phone: string
           p_referral_code?: string
         }
+        Returns: Json
+      }
+      finance_summary: {
+        Args: { p_from: string; p_merchant_id: string; p_to: string }
         Returns: Json
       }
       has_merchant_permission: {

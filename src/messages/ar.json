@@ -115,7 +115,8 @@
       "menu": "القائمة",
       "more": "المزيد",
       "locationMarketing": "التسويق بالموقع",
-      "appointments": "المواعيد"
+      "appointments": "المواعيد",
+      "finance": "المحاسبة"
     },
     "user": {
       "account": "حسابي",
@@ -1760,6 +1761,102 @@
         "not_found": "الموعد غير موجود.",
         "rate_limited": "حاول بعد دقائق."
       }
+    }
+  },
+  "fin": {
+    "title": "المحاسبة",
+    "subtitle": "مداخيل ومصاريف وأرباح محلك. يراها صاحب المحل فقط.",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "export": "تصدير (Excel)",
+    "addIncome": "مدخول",
+    "addExpense": "مصروف",
+    "kpi": {
+      "income": "المداخيل",
+      "expense": "المصاريف",
+      "profit": "الربح",
+      "unpaid": "للدفع"
+    },
+    "chart": "آخر 6 أشهر",
+    "whereMoneyGoes": "أين تذهب الأموال",
+    "noExpenses": "لا مصاريف هذا الشهر.",
+    "unpaidTitle": "فواتير للدفع: {count}",
+    "dueOn": "الاستحقاق: {date}",
+    "noDue": "بدون تاريخ استحقاق",
+    "markPaid": "مدفوعة",
+    "paidToast": "تم تسجيل الفاتورة كمدفوعة",
+    "entries": "عمليات الشهر",
+    "filter": {
+      "all": "الكل",
+      "income": "المداخيل",
+      "expense": "المصاريف"
+    },
+    "empty": "لا عمليات هذا الشهر.",
+    "unpaid": "للدفع",
+    "source": {
+      "loyalty": "تلقائي",
+      "appointment": "موعد",
+      "recurring": "شهري",
+      "manual": "يدوي"
+    },
+    "viewInvoice": "عرض الفاتورة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteConfirm": "حذف نهائيًا؟",
+    "saved": "تم الحفظ",
+    "recurring": "مصاريف شهرية",
+    "recurringDesc": "الكراء، STEG، الإنترنت… تُضاف تلقائيًا كل شهر «للدفع».",
+    "addRecurring": "مصروف شهري",
+    "noRecurring": "لا مصاريف شهرية.",
+    "everyMonth": "يوم {day} من كل شهر",
+    "pause": "إيقاف",
+    "resume": "استئناف",
+    "cat": {
+      "services": "خدمات",
+      "products": "منتجات",
+      "other": "أخرى",
+      "suppliers": "المزوّدون",
+      "rent": "الكراء",
+      "utilities": "الكهرباء / الماء",
+      "internet": "الإنترنت / الهاتف",
+      "salaries": "الرواتب",
+      "equipment": "المعدات",
+      "marketing": "الإشهار",
+      "supplies": "مواد استهلاكية"
+    },
+    "method": {
+      "cash": "نقدًا",
+      "card": "بطاقة",
+      "cheque": "شيك",
+      "transfer": "تحويل",
+      "other": "أخرى"
+    },
+    "invoiceHint": "صورة أو PDF، 5 ميغا كحد أقصى.",
+    "form": {
+      "amount": "المبلغ",
+      "date": "التاريخ",
+      "category": "الفئة",
+      "method": "طريقة الدفع",
+      "label": "الوصف",
+      "incomePlaceholder": "مثال: بيع بدون بطاقة، خدمة…",
+      "expensePlaceholder": "مثال: فاتورة مزوّد، STEG…",
+      "unpaid": "لم تُدفع بعد",
+      "due": "تُدفع قبل",
+      "invoice": "الفاتورة (صورة أو PDF)، اختياري",
+      "invoiceAttached": "تم إرفاق الفاتورة ✓",
+      "add": "إضافة",
+      "replace": "استبدال",
+      "remove": "إزالة",
+      "note": "ملاحظة",
+      "save": "حفظ",
+      "day": "يوم الشهر",
+      "recurringPlaceholder": "مثال: كراء المحل",
+      "recurringHint": "يُضاف كل شهر في هذا اليوم «للدفع». يصلك تذكير قبل الاستحقاق."
+    },
+    "errors": {
+      "generic": "حدث خطأ.",
+      "validation": "تحقق من الحقول.",
+      "invalid_amount": "مبلغ غير صالح."
     }
   }
 }

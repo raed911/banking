@@ -29,6 +29,12 @@ test("owner invites a cashier who accepts and only sees the cashier tools", asyn
     await p2.waitForLoadState("load");
     await p2.goto("/dashboard/customers");
     await expect(p2.locator("main h1")).toBeVisible();
+    // accounting is owner-only: no menu entry, and the page bounces
+    await expect(p2.getByRole("link", { name: /comptabilité|accounting/i })).toHaveCount(0);
+    await p2.goto("/dashboard/finance");
+    await p2.waitForURL(/\/scan/);
+    const blocked = await p2.request.get("/dashboard/finance/export");
+    expect(blocked.headers()["content-type"]).not.toContain("text/csv"); // redirected away, no file
     await ctx.close();
 
     await page.reload();

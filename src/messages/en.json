@@ -115,7 +115,8 @@
       "menu": "Menu",
       "more": "More",
       "locationMarketing": "Location marketing",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "finance": "Accounting"
     },
     "user": {
       "account": "My account",
@@ -1760,6 +1761,102 @@
         "not_found": "Appointment not found.",
         "rate_limited": "Try again in a few minutes."
       }
+    }
+  },
+  "fin": {
+    "title": "Accounting",
+    "subtitle": "Income, expenses and profit of your business. Visible to the owner only.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "export": "Export (Excel)",
+    "addIncome": "Income",
+    "addExpense": "Expense",
+    "kpi": {
+      "income": "Income",
+      "expense": "Expenses",
+      "profit": "Profit",
+      "unpaid": "To pay"
+    },
+    "chart": "Last 6 months",
+    "whereMoneyGoes": "Where the money goes",
+    "noExpenses": "No expenses this month.",
+    "unpaidTitle": "{count, plural, one {# bill to pay} other {# bills to pay}}",
+    "dueOn": "Due: {date}",
+    "noDue": "No due date",
+    "markPaid": "Paid",
+    "paidToast": "Bill marked as paid",
+    "entries": "This month's entries",
+    "filter": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expenses"
+    },
+    "empty": "No entries this month.",
+    "unpaid": "To pay",
+    "source": {
+      "loyalty": "Automatic",
+      "appointment": "Appointment",
+      "recurring": "Monthly",
+      "manual": "Manual"
+    },
+    "viewInvoice": "View invoice",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete permanently?",
+    "saved": "Saved",
+    "recurring": "Monthly expenses",
+    "recurringDesc": "Rent, electricity, internet… added automatically every month as “to pay”.",
+    "addRecurring": "Monthly expense",
+    "noRecurring": "No monthly expenses.",
+    "everyMonth": "on day {day} of every month",
+    "pause": "Pause",
+    "resume": "Resume",
+    "cat": {
+      "services": "Services",
+      "products": "Products",
+      "other": "Other",
+      "suppliers": "Suppliers",
+      "rent": "Rent",
+      "utilities": "Electricity / water",
+      "internet": "Internet / phone",
+      "salaries": "Salaries",
+      "equipment": "Equipment",
+      "marketing": "Advertising",
+      "supplies": "Supplies"
+    },
+    "method": {
+      "cash": "Cash",
+      "card": "Card",
+      "cheque": "Cheque",
+      "transfer": "Transfer",
+      "other": "Other"
+    },
+    "invoiceHint": "Photo or PDF, 5 MB maximum.",
+    "form": {
+      "amount": "Amount",
+      "date": "Date",
+      "category": "Category",
+      "method": "Payment",
+      "label": "Label",
+      "incomePlaceholder": "E.g. sale without card, service…",
+      "expensePlaceholder": "E.g. supplier invoice, electricity…",
+      "unpaid": "Not paid yet",
+      "due": "Pay before",
+      "invoice": "Invoice (photo or PDF), optional",
+      "invoiceAttached": "Invoice attached ✓",
+      "add": "Add",
+      "replace": "Replace",
+      "remove": "Remove",
+      "note": "Note",
+      "save": "Save",
+      "day": "Day of month",
+      "recurringPlaceholder": "E.g. Shop rent",
+      "recurringHint": "Added every month on that day as “to pay”. You get a reminder before it's due."
+    },
+    "errors": {
+      "generic": "Something went wrong.",
+      "validation": "Check the fields.",
+      "invalid_amount": "Invalid amount."
     }
   }
 }
