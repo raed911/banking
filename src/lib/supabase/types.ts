@@ -93,6 +93,94 @@ export type Database = {
           },
         ]
       }
+      appointments: {
+        Row: {
+          amount_millimes: number | null
+          canceled_by: string | null
+          card_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          decided_at: string | null
+          ends_at: string
+          id: string
+          merchant_id: string
+          merchant_note: string | null
+          note: string | null
+          reminded_day_at: string | null
+          reminded_hour_at: string | null
+          source: string
+          starts_at: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount_millimes?: number | null
+          canceled_by?: string | null
+          card_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          decided_at?: string | null
+          ends_at: string
+          id?: string
+          merchant_id: string
+          merchant_note?: string | null
+          note?: string | null
+          reminded_day_at?: string | null
+          reminded_hour_at?: string | null
+          source?: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_millimes?: number | null
+          canceled_by?: string | null
+          card_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          decided_at?: string | null
+          ends_at?: string
+          id?: string
+          merchant_id?: string
+          merchant_note?: string | null
+          note?: string | null
+          reminded_day_at?: string | null
+          reminded_hour_at?: string | null
+          source?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -199,6 +287,72 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_settings: {
+        Row: {
+          cancel_limit_minutes: number
+          capacity: number
+          code: string
+          enabled: boolean
+          hours: Json
+          max_days_ahead: number
+          merchant_id: string
+          min_notice_minutes: number
+          packs: string[]
+          program_id: string | null
+          slot_minutes: number
+          step_minutes: number
+          updated_at: string
+          welcome_text: string | null
+        }
+        Insert: {
+          cancel_limit_minutes?: number
+          capacity?: number
+          code?: string
+          enabled?: boolean
+          hours?: Json
+          max_days_ahead?: number
+          merchant_id: string
+          min_notice_minutes?: number
+          packs?: string[]
+          program_id?: string | null
+          slot_minutes?: number
+          step_minutes?: number
+          updated_at?: string
+          welcome_text?: string | null
+        }
+        Update: {
+          cancel_limit_minutes?: number
+          capacity?: number
+          code?: string
+          enabled?: boolean
+          hours?: Json
+          max_days_ahead?: number
+          merchant_id?: string
+          min_notice_minutes?: number
+          packs?: string[]
+          program_id?: string | null
+          slot_minutes?: number
+          step_minutes?: number
+          updated_at?: string
+          welcome_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_settings_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_settings_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_programs"
             referencedColumns: ["id"]
           },
         ]
@@ -621,6 +775,7 @@ export type Database = {
           locale: string
           marketing_consent: boolean
           merchant_id: string
+          no_show_count: number
           notes: string | null
           phone: string | null
           purchases_count: number
@@ -645,6 +800,7 @@ export type Database = {
           locale?: string
           marketing_consent?: boolean
           merchant_id: string
+          no_show_count?: number
           notes?: string | null
           phone?: string | null
           purchases_count?: number
@@ -669,6 +825,7 @@ export type Database = {
           locale?: string
           marketing_consent?: boolean
           merchant_id?: string
+          no_show_count?: number
           notes?: string | null
           phone?: string | null
           purchases_count?: number
@@ -2262,6 +2419,44 @@ export type Database = {
         }
         Relationships: []
       }
+      time_blocks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          merchant_id: string
+          reason: string | null
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          merchant_id: string
+          reason?: string | null
+          starts_at: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          merchant_id?: string
+          reason?: string | null
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_blocks_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallet_passes: {
         Row: {
           auth_token_hash: string | null
@@ -2414,6 +2609,24 @@ export type Database = {
         }
         Returns: Json
       }
+      book_appointment: {
+        Args: {
+          p_card_token?: string
+          p_code: string
+          p_day: string
+          p_first_name: string
+          p_last_name: string
+          p_locale?: string
+          p_note: string
+          p_phone: string
+          p_time: string
+        }
+        Returns: Json
+      }
+      booking_availability: {
+        Args: { p_code: string; p_day: string }
+        Returns: Json
+      }
       campaign_audience_count: {
         Args: {
           p_channel: Database["public"]["Enums"]["campaign_channel"]
@@ -2422,10 +2635,29 @@ export type Database = {
         }
         Returns: Json
       }
+      cancel_my_appointment: {
+        Args: { p_appointment_id: string; p_card_token: string }
+        Returns: Json
+      }
       card_announcement: { Args: { p_card_id: string }; Returns: Json }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      complete_appointment: {
+        Args: { p_amount_millimes?: number; p_id: string }
+        Returns: Json
+      }
+      create_appointment: {
+        Args: {
+          p_customer_id: string
+          p_force?: boolean
+          p_merchant_id: string
+          p_minutes: number
+          p_note?: string
+          p_starts_at: string
+        }
+        Returns: Json
       }
       create_invitation: {
         Args: {
@@ -2447,6 +2679,17 @@ export type Database = {
           p_slug: string
         }
         Returns: string
+      }
+      decide_appointment: {
+        Args: {
+          p_confirm: boolean
+          p_force?: boolean
+          p_id: string
+          p_message?: string
+          p_minutes?: number
+          p_starts_at?: string
+        }
+        Returns: Json
       }
       enroll_customer: {
         Args: {
@@ -2533,6 +2776,10 @@ export type Database = {
         Args: { p_campaign_id: string; p_send_at?: string }
         Returns: Json
       }
+      set_appointment_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: Json
+      }
       worker_claim_jobs: {
         Args: { p_limit?: number }
         Returns: unknown[]
@@ -2554,6 +2801,13 @@ export type Database = {
       }
     }
     Enums: {
+      appointment_status:
+        | "pending"
+        | "confirmed"
+        | "declined"
+        | "canceled"
+        | "completed"
+        | "no_show"
       billing_period: "monthly" | "semiannual" | "annual"
       campaign_channel: "email" | "wallet" | "sms" | "card"
       campaign_status:
@@ -2716,6 +2970,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      appointment_status: [
+        "pending",
+        "confirmed",
+        "declined",
+        "canceled",
+        "completed",
+        "no_show",
+      ],
       billing_period: ["monthly", "semiannual", "annual"],
       campaign_channel: ["email", "wallet", "sms", "card"],
       campaign_status: [
