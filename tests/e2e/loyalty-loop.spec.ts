@@ -23,6 +23,8 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await customer.locator("#first_name").fill("Sami");
     const phone = `2${String(Date.now()).slice(-7)}`;
     await customer.locator("#phone").fill(phone);
+    await expect(customer.locator("input[name=consent]")).toHaveAttribute("required", "");
+    await customer.locator("input[name=consent]").check();
     await customer.locator("#birthday").selectOption("15");
     await customer.getByLabel("Mois").selectOption("3");
     await customer.locator("form button[type=submit]").click();
@@ -38,6 +40,7 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await again.goto(joinPath);
     await again.locator("#first_name").fill("Intrus");
     await again.locator("#phone").fill(phone);
+    await again.locator("input[name=consent]").check();
     await again.locator("form button[type=submit]").click();
     await expect(again.getByRole("alert")).toBeVisible();
     await expect(again).toHaveURL(/\/join\//);

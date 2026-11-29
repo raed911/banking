@@ -26,6 +26,7 @@ test("referral: personal link → friend signs up → first visit rewards both, 
     await sami.locator("#first_name").fill("Sami");
     const samiPhone = `2${String(Date.now()).slice(-7)}`;
     await sami.locator("#phone").fill(samiPhone);
+    await sami.locator("input[name=consent]").check();
     await sami.locator("form button[type=submit]").click();
     await sami.waitForURL(/\/c\//);
     await expect(sami.getByRole("heading", { name: /invitez un ami|invite a friend/i })).toBeVisible();
@@ -40,6 +41,7 @@ test("referral: personal link → friend signs up → first visit rewards both, 
     await lina.locator("#first_name").fill("Lina");
     const linaPhone = `5${String(Date.now()).slice(-7)}`;
     await lina.locator("#phone").fill(linaPhone);
+    await lina.locator("input[name=consent]").check();
     await lina.locator("form button[type=submit]").click();
     await lina.waitForURL(/\/c\//);
 

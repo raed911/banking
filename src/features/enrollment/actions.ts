@@ -20,6 +20,7 @@ const schema = z.object({
 export async function enroll(code: string, _: ActionState, form: FormData): Promise<ActionState> {
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "required" };
+  if (form.get("consent") !== "on") return { error: "consent_required" }; // accepting the merchant's offers is part of joining the program
   const v = parsed.data;
   const ip = await clientIp();
   if (!(await rateLimit(`enroll:${ip}`, 6, 600)) || !(await rateLimit(`enroll-link:${code}`, 300, 3600))) return { error: "rate_limited" };
@@ -32,7 +33,7 @@ export async function enroll(code: string, _: ActionState, form: FormData): Prom
   const { data, error } = await createAdminClient().rpc("enroll_customer", {
     // the SQL function treats NULL as "not provided"
     p_link_code: code, p_first_name: v.first_name, p_last_name: (v.last_name || null) as string, p_phone: phone as string, p_email: email as string,
-    p_birthday: v.birthday || undefined, p_marketing_consent: form.get("consent") === "on", p_locale: await getLocale(),
+    p_birthday: v.birthday || undefined, p_marketing_consent: true, p_locale: await getLocale(),
     p_referral_code: v.ref ? v.ref.toUpperCase() : undefined,
   });
   if (error) return { error: "generic" };

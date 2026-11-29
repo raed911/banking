@@ -28,7 +28,7 @@ export function JoinForm({ code, merchant, requirePhone, requireEmail, collectBi
       <Field label={t("birthday")} htmlFor="birthday" optional={collectBirthday ? undefined : t("optional")}><BirthdayInput id="birthday" size="lg" /></Field>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {referralCode && <input type="hidden" name="ref" value={referralCode} />}
-      <label className="flex items-start gap-3 text-sm text-fg-muted"><input type="checkbox" name="consent" className="mt-0.5 size-4 accent-ink-900" />{t("consent", { merchant })}</label>
+      <label className="flex items-start gap-3 text-sm text-fg-muted"><input type="checkbox" name="consent" required className="mt-0.5 size-4 accent-ink-900" />{t("consent", { merchant })}</label>
       <SubmitButton size="xl" variant="accent" className="w-full">{t("submit")}</SubmitButton>
       <p className="text-center text-xs text-fg-subtle">{t("privacy", { merchant })}</p>
     </ActionForm>

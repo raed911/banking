@@ -64,6 +64,7 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
     await customer.locator("#first_name").fill("Lina");
     const phone = `5${String(Date.now()).slice(-7)}`;
     await customer.locator("#phone").fill(phone);
+    await customer.locator("input[name=consent]").check();
     await customer.locator("form button[type=submit]").click();
     await customer.waitForURL(/\/c\/[A-Za-z0-9_-]{24,}/);
     const addApple = customer.getByRole("link", { name: /apple wallet/i });
