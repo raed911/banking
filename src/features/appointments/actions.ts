@@ -18,7 +18,8 @@ const token = z.string().regex(/^[A-Za-z0-9_-]{24,64}$/);
 type Res = { ok: true; data?: Record<string, unknown> } | { ok: false; error: string };
 
 /** Deliver the Wallet notification right after responding (the cron worker is the fallback). */
-const kick = () => after(() => runDueJobs(10, 20_000).then(() => undefined).catch(() => undefined));
+// Wallet card updates are queued with a 2-second delay (to merge rapid changes): wait for them before running the queue.
+const kick = () => after(() => new Promise((r) => setTimeout(r, 2500)).then(() => runDueJobs(10, 20_000)).then(() => undefined).catch(() => undefined));
 
 // ───────── public booking page ─────────
 export async function getSlots(bookingCode: string, day: string): Promise<string[]> {
