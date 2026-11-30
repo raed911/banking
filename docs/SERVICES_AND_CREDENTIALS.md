@@ -5,7 +5,7 @@ This file only tracks **which** services are needed and their status.
 
 | # | Service | Purpose | Cost | Needed for phase | Status |
 |---|---|---|---|---|---|
-| 1 | **Supabase** (supabase.com) | Database, Auth, Storage | Free tier to start; Pro $25/mo before launch (backups, no pausing) | 1 | ✅ Connected & verified (project `vayro`, eu-central-1, Postgres 17) |
+| 1 | **Supabase** (supabase.com) | Database, Auth, Storage | **Pro $25/mo** (since 2026-11-30; daily backups kept 7 days, no pausing; compute credit covers one Micro instance) | 1 | ✅ Pro · project `vayro`, eu-central-1, Postgres 17 |
 | 2 | **Vercel** (vercel.com) | Hosting, cron, preview deploys | **Pro $20/mo** (since 2026-11-24; spend budget $30 with pause) | 11 | ✅ Pro · Connected — project `vayro`, live at https://vayro-app.vercel.app, production branch = development branch, env vars set via API |
 | 3 | **Resend** (resend.com) | Transactional email, invites, campaigns | Free 3k emails/mo | 5–6 | Not yet |
 | 4 | **Domain name** | `vayrocard.company` website + future email sender domain | Free 1st year with Vercel Pro, then ~$16.5/yr (auto-renew on) | 6 / 11 | ✅ Bought via Vercel 2026-11-24, DNS on Vercel, attached to the project; Supabase Auth site URL updated. `vayrocard.com` still available ($12) if wanted later |
