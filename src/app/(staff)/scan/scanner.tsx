@@ -39,6 +39,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
     const m = r.meta ?? {};
     if (r.error === "cooldown" && m.retry_at) return t("errors.cooldown", { time: format.dateTime(new Date(String(m.retry_at)), { timeStyle: "short" }) });
     if (r.error === "max_per_transaction") return t("errors.max_per_transaction", { max: Number(m.max ?? 0) });
+    if (r.error === "daily_limit" && m.max != null) return t("errors.daily_limit", { max: Number(m.max) });
     return t.has(`errors.${r.error}`) ? t(`errors.${r.error}` as "errors.generic") : t("errors.generic");
   }, [t, format]);
 

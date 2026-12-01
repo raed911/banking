@@ -418,7 +418,7 @@
       "expired": "QR code expired: ask the customer to refresh their card.",
       "signature": "Invalid QR code.",
       "cooldown": "Already stamped recently. Next visit possible at {time}.",
-      "daily_limit": "Daily limit reached for this customer.",
+      "daily_limit": "Limit reached: {max} maximum per day for this customer. You can raise it in Programs (“Maximum per day per customer”).",
       "max_per_transaction": "Amount too high for a single visit (max {max}).",
       "card_full": "Card is full: redeem the reward first.",
       "insufficient_balance": "Insufficient balance.",

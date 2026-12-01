@@ -418,7 +418,7 @@
       "expired": "QR code expiré : demandez au client de rafraîchir sa carte.",
       "signature": "QR code invalide.",
       "cooldown": "Déjà tamponné récemment. Prochain passage possible à {time}.",
-      "daily_limit": "Limite quotidienne atteinte pour ce client.",
+      "daily_limit": "Limite atteinte : {max} maximum par jour pour ce client. Vous pouvez l'augmenter dans Programmes (« Maximum par jour et par client »).",
       "max_per_transaction": "Montant trop élevé pour un seul passage (max {max}).",
       "card_full": "Carte complète : utilisez d'abord la récompense.",
       "insufficient_balance": "Solde insuffisant.",
