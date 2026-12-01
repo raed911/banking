@@ -394,8 +394,8 @@
     "torch": "Lampe",
     "location": "Point de vente",
     "balance": "Solde",
-    "addStamp": "+1 tampon",
-    "addVisit": "+1 passage",
+    "addStamp": "+{count, plural, one {# tampon} other {# tampons}}",
+    "addVisit": "+{count, plural, one {# passage} other {# passages}}",
     "addPoints": "Ajouter les points",
     "purchase": "Montant de l'achat (TND)",
     "pointsPreview": "= {points} points",
@@ -440,7 +440,12 @@
     "couponNoCard": "Coupon sans carte",
     "couponNoCardHint": "Pour un client sans carte de fidélité. La limite « par client » ne peut pas être vérifiée sans carte.",
     "amountPaid": "Montant payé (facultatif)",
-    "amountRecorded": "{amount} TND enregistrés"
+    "amountRecorded": "{amount} TND enregistrés",
+    "qtyStamps": "tampons à ajouter",
+    "qtyVisits": "passages à ajouter",
+    "qtyLess": "Un de moins",
+    "qtyMore": "Un de plus",
+    "qtyHint": "Pour ajouter plusieurs tampons d'un coup, augmentez « Maximum par passage » dans Programmes."
   },
   "customers": {
     "title": "Clients",

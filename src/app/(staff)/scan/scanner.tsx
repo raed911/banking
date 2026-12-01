@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Check, Flashlight, Gift, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
+import { ArrowLeft, Camera, Minus, Plus, Check, Flashlight, Gift, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
 import type QrScannerType from "qr-scanner";
 import { applyCoupon, earn, redeem, resolveCard, type OpResult, type ScannedCard } from "@/features/loyalty/actions";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
   const [manual, setManual] = useState("");
   const [purchase, setPurchase] = useState("");
   const [coupon, setCoupon] = useState("");
+  const [qty, setQty] = useState(1);
   const [pending, start] = useTransition();
   const [locationId, setLocationId] = useState<string | null>(() => {
     if (locations.length === 1) return locations[0]!.id;
@@ -76,7 +77,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
     return () => { cancelled = true; scannerRef.current?.destroy(); scannerRef.current = null; };
   }, [mode, card, cards, lookup, t]);
 
-  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setFeedback(null); }
+  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setQty(1); setFeedback(null); }
 
   function run(op: () => Promise<OpResult>, success: (d: Record<string, unknown>) => Feedback) {
     start(async () => {
@@ -89,6 +90,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
   }
 
   const pointsPreview = card?.program.type === "points" && purchase ? Math.floor(Number(purchase.replace(",", ".")) * Number(card.program.points_per_unit ?? 0)) : 0;
+  const maxQty = Math.max(1, Math.min(card?.program.max_earn_per_transaction ?? 1, 50));
 
   return (
     <div className="fixed inset-0 flex flex-col bg-ink-950 text-white">
@@ -202,11 +204,17 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
                   <Input id="scan-amount" value={purchase} onChange={(e) => setPurchase(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder={t("amountPaid")} aria-label={t("amountPaid")} className="h-12 pe-14 text-lg" dir="ltr" />
                   <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-sm font-medium text-fg-muted">TND</span>
                 </div>
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border p-2">
+                  <Button type="button" variant="secondary" size="icon" className="size-11" aria-label={t("qtyLess")} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="size-5" /></Button>
+                  <div className="text-center"><div className="font-display text-3xl leading-none tabular" data-testid="scan-qty">{qty}</div><div className="mt-1 text-xs text-fg-muted">{card.program.type === "visits" ? t("qtyVisits") : t("qtyStamps")}</div></div>
+                  <Button type="button" variant="secondary" size="icon" className="size-11" aria-label={t("qtyMore")} disabled={qty >= maxQty} onClick={() => setQty((q) => Math.min(maxQty, q + 1))}><Plus className="size-5" /></Button>
+                </div>
+                {maxQty <= 1 && can(permissions, "programs.manage") && <p className="text-xs text-fg-muted">{t("qtyHint")}</p>}
                 <Button size="xl" variant="accent" className="h-16 w-full text-lg" loading={pending} onClick={() => {
                   const paid = Number(purchase.replace(",", "."));
-                  run(() => earn(card.id, crypto.randomUUID(), { amount: 1, locationId, ...(paid > 0 ? { purchaseTnd: paid } : {}) }), (d) => { setPurchase(""); return { tone: "success", text: t("success.earn", { amount: Number(d.amount) }), sub: paid > 0 ? t("amountRecorded", { amount: paid.toFixed(3) }) : undefined }; });
+                  run(() => earn(card.id, crypto.randomUUID(), { amount: qty, locationId, ...(paid > 0 ? { purchaseTnd: paid } : {}) }), (d) => { setPurchase(""); setQty(1); return { tone: "success", text: t("success.earn", { amount: Number(d.amount) }), sub: paid > 0 ? t("amountRecorded", { amount: paid.toFixed(3) }) : undefined }; });
                 }}>
-                  <ScanLine className="!size-5" />{card.program.type === "visits" ? t("addVisit") : t("addStamp")}
+                  <ScanLine className="!size-5" />{card.program.type === "visits" ? t("addVisit", { count: qty }) : t("addStamp", { count: qty })}
                 </Button>
               </div>
             ))}

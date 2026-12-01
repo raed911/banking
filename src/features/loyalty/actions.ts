@@ -11,12 +11,12 @@ import { normalizePhone } from "@/lib/phone";
 export type ScannedCard = {
   id: string; serial: string; balance: number; status: string;
   customer: { id: string; first_name: string; last_name: string | null; phone: string | null };
-  program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; points_per_unit: number | null; status: string };
+  program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; points_per_unit: number | null; max_earn_per_transaction: number; status: string };
   rewards: { id: string; name: string; cost: number; stock: number | null }[];
 };
 export type OpResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string; meta?: Record<string, unknown> };
 
-const CARD_SELECT = "id, serial, balance, status, customer:customers!inner(id, first_name, last_name, phone), program:loyalty_programs!inner(id, name, type, stamps_required, points_per_unit, status)";
+const CARD_SELECT = "id, serial, balance, status, customer:customers!inner(id, first_name, last_name, phone), program:loyalty_programs!inner(id, name, type, stamps_required, points_per_unit, max_earn_per_transaction, status)";
 
 async function withRewards(cards: unknown[]): Promise<ScannedCard[]> {
   const list = cards as Omit<ScannedCard, "rewards">[];

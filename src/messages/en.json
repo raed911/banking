@@ -394,8 +394,8 @@
     "torch": "Torch",
     "location": "Location",
     "balance": "Balance",
-    "addStamp": "+1 stamp",
-    "addVisit": "+1 visit",
+    "addStamp": "+{count, plural, one {# stamp} other {# stamps}}",
+    "addVisit": "+{count, plural, one {# visit} other {# visits}}",
     "addPoints": "Add points",
     "purchase": "Purchase amount (TND)",
     "pointsPreview": "= {points} points",
@@ -440,7 +440,12 @@
     "couponNoCard": "Coupon without card",
     "couponNoCardHint": "For a customer without a loyalty card. The per-customer limit can't be checked without a card.",
     "amountPaid": "Amount paid (optional)",
-    "amountRecorded": "{amount} TND recorded"
+    "amountRecorded": "{amount} TND recorded",
+    "qtyStamps": "stamps to add",
+    "qtyVisits": "visits to add",
+    "qtyLess": "One less",
+    "qtyMore": "One more",
+    "qtyHint": "To add several stamps at once, raise “Maximum per visit” in Programs."
   },
   "customers": {
     "title": "Customers",

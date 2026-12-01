@@ -11,6 +11,7 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await page.locator("#stamps_required").fill("2");
     await page.locator("#reward_title").fill("Café offert");
     await page.locator("#cooldown_minutes").fill("0");
+    await page.locator("#max_earn_per_transaction").fill("2");
     await page.locator("form button[type=submit]").last().click();
     await page.waitForURL(/programs\/[0-9a-f-]{36}/);
     await page.goto(page.url().split("?")[0] + "?tab=enroll");
@@ -51,13 +52,16 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await page.locator("input[placeholder='AB23CD45EF']").fill(phone);
     await page.getByRole("button", { name: /rechercher|search/i }).click();
     await expect(page.getByRole("heading", { name: "Sami" })).toBeVisible();
-    const stamp = page.getByRole("button", { name: /\+1 (tampon|stamp)/i });
+    // staff picks 2 stamps at once (program allows 2 per visit; the stepper stops there)
     await page.locator("#scan-amount").fill("45,5");
-    await stamp.click();
-    await expect(page.getByText(/\+1 ajouté|\+1 added/)).toBeVisible();
+    await page.getByRole("button", { name: /un de plus|one more/i }).click();
+    await expect(page.getByTestId("scan-qty")).toHaveText("2");
+    await expect(page.getByRole("button", { name: /un de plus|one more/i })).toBeDisabled();
+    await page.getByRole("button", { name: /\+2 (tampons|stamps)/i }).click();
+    await expect(page.getByText(/\+2 ajouté|\+2 added/)).toBeVisible();
     await expect(page.getByText(/45\.500 TND/)).toBeVisible();
     await expect(page.locator("#scan-amount")).toHaveValue("");
-    await stamp.click();
+    await expect(page.getByTestId("scan-qty")).toHaveText("1");
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: /^(utiliser|redeem)$/i }).click();
     await expect(page.getByText(/récompense validée|reward redeemed/i)).toBeVisible();

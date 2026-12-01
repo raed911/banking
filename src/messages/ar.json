@@ -394,8 +394,8 @@
     "torch": "المصباح",
     "location": "نقطة البيع",
     "balance": "الرصيد",
-    "addStamp": "+1 ختم",
-    "addVisit": "+1 زيارة",
+    "addStamp": "+{count, plural, one {# ختم} two {# ختم} few {# أختام} other {# ختم}}",
+    "addVisit": "+{count, plural, one {# زيارة} two {# زيارة} few {# زيارات} other {# زيارة}}",
     "addPoints": "إضافة النقاط",
     "purchase": "مبلغ الشراء (دينار)",
     "pointsPreview": "= {points} نقطة",
@@ -440,7 +440,12 @@
     "couponNoCard": "قسيمة بدون بطاقة",
     "couponNoCardHint": "لعميل ليس لديه بطاقة ولاء. لا يمكن التحقق من حد «لكل عميل» بدون بطاقة.",
     "amountPaid": "المبلغ المدفوع (اختياري)",
-    "amountRecorded": "تم تسجيل {amount} TND"
+    "amountRecorded": "تم تسجيل {amount} TND",
+    "qtyStamps": "أختام للإضافة",
+    "qtyVisits": "زيارات للإضافة",
+    "qtyLess": "واحد أقل",
+    "qtyMore": "واحد أكثر",
+    "qtyHint": "لإضافة عدة أختام دفعة واحدة، ارفع «الحد الأقصى لكل زيارة» من البرامج."
   },
   "customers": {
     "title": "العملاء",
