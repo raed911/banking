@@ -54,12 +54,21 @@
       "invalid_email": "Invalid email address.",
       "required": "This field is required.",
       "link_invalid": "This link is invalid or has expired.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "otp_expired": "Wrong or expired code. Check the 6 digits or ask for a new code.",
+      "invalid_code": "Wrong or expired code. Check the 6 digits or ask for a new code."
     },
     "panelQuote": "Your customers come back. Their card is already in their phone.",
     "panelStat1": "no app to install",
     "panelStat2": "Apple & Google Wallet",
-    "panelStat3": "QR + NFC"
+    "panelStat3": "QR + NFC",
+    "codeTitle": "Enter your code",
+    "codeBody": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
+    "codeLabel": "Confirmation code",
+    "codeSubmit": "Confirm",
+    "codeNotReceived": "Didn't get it? Check your spam folder, or",
+    "codeResend": "send a new code",
+    "codeResent": "New code sent."
   },
   "onboarding": {
     "title": "Tell us about your business",

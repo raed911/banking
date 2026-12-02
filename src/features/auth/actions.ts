@@ -9,7 +9,7 @@ import { safeNext, type ActionState } from "@/lib/action";
 import { getLocale } from "next-intl/server";
 import { clientIp } from "@/lib/request";
 
-const KNOWN = new Set(["invalid_credentials", "email_not_confirmed", "user_already_exists", "weak_password", "over_email_send_rate_limit", "email_address_invalid"]);
+const KNOWN = new Set(["invalid_credentials", "email_not_confirmed", "user_already_exists", "weak_password", "over_email_send_rate_limit", "email_address_invalid", "otp_expired", "invalid_code"]);
 function mapAuthError(code?: string) {
   if (!code) return "generic";
   if (code === "email_address_invalid") return "invalid_email";
@@ -38,6 +38,10 @@ export async function signIn(_: ActionState, form: FormData): Promise<ActionStat
   if (!(await allow("login", 8, 300, parsed.data.email)) || !(await allow("login-ip", 60, 300))) return { error: "rate_limited" };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error?.code === "email_not_confirmed") {
+    await supabase.auth.resend({ type: "signup", email: parsed.data.email });
+    return { error: "email_not_confirmed", data: { email: parsed.data.email, verify: true } };
+  }
   if (error) return { error: mapAuthError(error.code) };
   const next = safeNext(form.get("next"));
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -66,7 +70,29 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
   // Supabase returns a user with no identities when the email is already registered (anti-enumeration)
   if (data.user && data.user.identities?.length === 0) return { ok: true, data: { email: parsed.data.email } };
   if (data.session) redirect(next);
-  return { ok: true, data: { email: parsed.data.email } };
+  return { ok: true, data: { email: parsed.data.email, next } };
+}
+
+/**
+ * Sign-up confirmation by a 6-digit code (valid 10 minutes) instead of a link: mail apps that pre-open links
+ * and links opened in another browser no longer break the confirmation.
+ */
+export async function verifySignupCode(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = z.object({ email, code: z.string().trim().regex(/^\d{6}$/) }).safeParse({ email: form.get("email"), code: String(form.get("code") ?? "").replace(/\s/g, "") });
+  if (!parsed.success) return { error: "invalid_code" };
+  if (!(await allow("verify", 10, 600, parsed.data.email))) return { error: "rate_limited" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "signup" });
+  if (error) return { error: error.code === "otp_expired" ? "otp_expired" : "invalid_code" };
+  redirect(safeNext(form.get("next"), "/onboarding"));
+}
+
+export async function resendSignupCode(emailAddress: string) {
+  const parsed = email.safeParse(emailAddress);
+  if (!parsed.success) return { ok: false as const, error: "invalid_email" };
+  if (!(await allow("resend", 3, 600, parsed.data))) return { ok: false as const, error: "rate_limited" };
+  const { error } = await (await createClient()).auth.resend({ type: "signup", email: parsed.data });
+  return error ? { ok: false as const, error: mapAuthError(error.code) } : { ok: true as const };
 }
 
 export async function requestPasswordReset(_: ActionState, form: FormData): Promise<ActionState> {

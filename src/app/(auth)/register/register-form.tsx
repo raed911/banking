@@ -3,8 +3,8 @@ import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { MailCheck } from "lucide-react";
 import { signUp } from "@/features/auth/actions";
+import { VerifyCodeForm } from "@/components/auth/verify-code-form";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
@@ -15,16 +15,7 @@ export function RegisterForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(signUp, null);
 
-  if (state?.ok) {
-    return (
-      <div className="animate-fade-up text-center">
-        <div className="mx-auto mb-6 grid size-16 place-items-center rounded-2xl bg-ink-900 text-lime-300 shadow-lg"><MailCheck className="size-7" /></div>
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">{t("checkEmailTitle")}</h1>
-        <p className="mt-3 text-fg-muted">{t("checkEmailBody", { email: String(state.data?.email ?? "") })}</p>
-        <Link href="/login" className="mt-8 inline-block text-sm font-semibold underline-offset-4 hover:underline">{t("backToLogin")}</Link>
-      </div>
-    );
-  }
+  if (state?.ok) return <VerifyCodeForm email={String(state.data?.email ?? "")} next={String(state.data?.next ?? next ?? "")} />;
 
   return (
     <div className="animate-fade-up">

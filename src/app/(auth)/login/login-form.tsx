@@ -10,11 +10,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
+import { VerifyCodeForm } from "@/components/auth/verify-code-form";
 
 export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(signIn, null);
   const error = state?.error ?? initialError;
+  // account not confirmed yet: a fresh code was just sent → confirm here, then continue
+  if (state?.data?.verify) return <VerifyCodeForm email={String(state.data.email)} next={next} />;
   return (
     <div className="animate-fade-up">
       <h1 className="text-3xl font-semibold tracking-[-0.03em]">{t("loginTitle")}</h1>

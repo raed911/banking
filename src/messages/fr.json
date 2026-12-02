@@ -54,12 +54,21 @@
       "invalid_email": "Adresse email invalide.",
       "required": "Ce champ est requis.",
       "link_invalid": "Ce lien est invalide ou a expiré.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "otp_expired": "Code incorrect ou expiré. Vérifiez les 6 chiffres ou demandez un nouveau code.",
+      "invalid_code": "Code incorrect ou expiré. Vérifiez les 6 chiffres ou demandez un nouveau code."
     },
     "panelQuote": "Vos clients reviennent. Leur carte est déjà dans leur téléphone.",
     "panelStat1": "sans application",
     "panelStat2": "Apple & Google Wallet",
-    "panelStat3": "QR + NFC"
+    "panelStat3": "QR + NFC",
+    "codeTitle": "Entrez votre code",
+    "codeBody": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 10 minutes.",
+    "codeLabel": "Code de confirmation",
+    "codeSubmit": "Confirmer",
+    "codeNotReceived": "Pas reçu ? Regardez dans les spams, ou",
+    "codeResend": "renvoyer un code",
+    "codeResent": "Nouveau code envoyé."
   },
   "onboarding": {
     "title": "Parlez-nous de votre commerce",
