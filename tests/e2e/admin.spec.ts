@@ -75,6 +75,29 @@ test("super admin records a cash payment and activates a subscription", async ({
     await page.waitForURL(new RegExp(`/admin/merchants/${merchantId}$`));
     const { data: left } = await admin().from("merchant_members").select("id").eq("merchant_id", merchantId).eq("user_id", boss.id);
     expect(left).toEqual([]);
+
+    // white-label partner: create it, open its console (partner notified), leave
+    const slug = `e2e-${Date.now().toString(36)}`;
+    await page.goto("/admin/partners");
+    await page.locator("#np-name").fill("Partenaire E2E");
+    await page.locator("#np-slug").fill(slug);
+    await page.locator("#np-credit").fill("5000");
+    await page.getByRole("button", { name: /^(créer|create)$/i }).click();
+    await page.waitForURL(/admin\/partners\/[0-9a-f-]{36}/);
+    const partnerId = page.url().split("/").pop()!;
+    try {
+      await expect(page.getByText(/5\s000|5,000/).first()).toBeVisible();
+      await page.getByRole("button", { name: /ouvrir l'espace|open console/i }).click();
+      await page.waitForURL(/\/partner$/);
+      await expect(page.getByTestId("partner-admin-banner")).toContainText("Partenaire E2E");
+      await expect(page.getByTestId("partner-credit")).toContainText(/5\s000|5,000/);
+      const { data: notice } = await admin().from("partner_notices").select("kind").eq("partner_id", partnerId);
+      expect(notice).toEqual([{ kind: "admin_access" }]);
+      await page.getByRole("button", { name: /^(quitter|leave)$/i }).click();
+      await page.waitForURL(new RegExp(`/admin/partners/${partnerId}$`));
+    } finally {
+      await admin().from("partners").delete().eq("id", partnerId);
+    }
   } finally {
     await admin().from("platform_admins").delete().eq("user_id", boss.id);
     await deleteUserAndMerchants(owner.id);

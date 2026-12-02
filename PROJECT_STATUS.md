@@ -36,6 +36,15 @@ Google `merchantLocations` builders (unit-tested), automatic pass-refresh jobs, 
 - Rewards can be "gift on the way" (`rewards.is_milestone`): given at N stamps without using them, once per card cycle; gift icons on the stamp grid (web + Apple strip). Tests: `supabase/tests/010`, `011`, e2e `apple-wallet`, `coupon-design`, `milestone`.
 - Not yet verified on a real Android phone (Google Offer).
 
+## White-label partners (Dec 2026) — parts 1 & 2 done, API (part 3) to do
+- DB (0039–0041): `partners`, `partner_plans` (1/6/12 months = 99/499/999 TND), `partner_members`, `partner_activations`, `partner_settlements`, `partner_notices`; `merchants.partner_id`.
+- Money: activation uses the FULL sale price from the credit; VAYRO share = share_percent × reference price (fixed); price below reference → admin approval; statements monthly (1st) or when credit is used up, due in 10 days; payment frees the credit. Late: 10 d no activations, 20 d console suspended, 30 d merchants suspended (auto-restored on payment). Daily cron `vayro-partner-billing`.
+- Branding by domain (`src/lib/brand`): host (x-forwarded-host first, set by Vercel/Next) → partner name/logo/colours, all "VAYRO" texts replaced (except the partner console namespace), VAYRO marketing pages redirect to /login, sign-ups attached to the partner (partner trial days), billing page shows the partner's contact, public links (cards, join, coupons, emails, wallet links) on the partner domain (PassKit webServiceURL stays on vayrocard.company).
+- Partner console `/partner` (overview, activate/renew, statements, branding). Admin `/admin/partners` (create + invite manager, settings, approvals, statements/payments, suspend, "Ouvrir l'espace" = full rights, partner notified by notice + email, 8 h cookie, "Quitter").
+- Connecting a domain (manual): Vercel → Domains add; partner CNAME → cname.vercel-dns.com; add https://<domain>/** to Supabase Auth redirect URLs.
+- Known limits: Supabase auth emails (confirm/reset) still come from VAYRO's sender; partner email domain (Resend) not yet wired (emails to partner merchants' customers use VAYRO's sender with the merchant's name).
+- Tests: `supabase/tests/014`, e2e `partners.spec` (partner domain via *.localhost), `admin.spec`.
+
 ## Support access (admin enters a merchant account)
 - Admin (MFA) → Admin › Commerçants › a merchant → "Gérer ce compte" (2/8/24/72 h): temporary owner membership (`merchant_members.is_support`, `support_until`), expires by itself (hourly cleanup), hidden from the merchant's team list, merchant notified, audited (`support.started/ended`). Orange banner + "Quitter le compte" in the dashboard. Tests: `supabase/tests/012`, e2e `admin.spec`.
 

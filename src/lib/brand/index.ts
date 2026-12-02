@@ -35,8 +35,10 @@ const partnerById = unstable_cache(async (id: string) => {
 
 /** Brand for this request (by host). */
 export const getBrand = cache(async (): Promise<Brand> => {
-  // the Host header (set by Vercel from the real domain); x-forwarded-host is not trusted for this
-  const host = normalizeHost((await headers()).get("host"));
+  // the domain the visitor typed: Vercel (and Next.js itself, when it renders the page a server action redirects to)
+  // put it in x-forwarded-host and overwrite any value sent by the browser; Host is the fallback
+  const h = await headers();
+  const host = normalizeHost(h.get("x-forwarded-host")?.split(",")[0] ?? h.get("host"));
   const own = normalizeHost(new URL(appUrl()).host);
   if (!host || host === own || host.endsWith(".vercel.app") || host === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return VAYRO_BRAND;
   const p = await partnerByDomain(host);

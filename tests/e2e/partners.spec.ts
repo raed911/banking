@@ -1,0 +1,90 @@
+import { chromium, expect, test, type Page } from "@playwright/test";
+import { admin, createConfirmedUser, deleteUserAndMerchants } from "./helpers";
+
+/**
+ * White label, seen from a partner's own domain: *.localhost points to the local server,
+ * so the Host header is the partner's domain exactly like in production.
+ */
+const PORT = 3100;
+
+async function login(page: Page, base: string, u: { email: string; password: string }) {
+  await page.goto(`${base}/login`);
+  await page.locator("#email").fill(u.email);
+  await page.locator("#password").fill(u.password);
+  await page.locator("button[type=submit]").click();
+}
+
+test("partner domain: own brand, merchant attached, activation on credit, special price, statement and payment", async ({}, info) => {
+  test.skip(info.project.name !== "desktop", "one run is enough");
+  test.setTimeout(150_000);
+  const db = admin();
+  const tag = Math.random().toString(36).slice(2, 8);
+  const domain = `p${tag}.localhost`; // *.localhost is a secure context: login cookies work over http like on the https domain
+  const base = `http://${domain}:${PORT}`;
+  const owner = await createConfirmedUser("partner");
+  const merchantUser = await createConfirmedUser("ptmerchant");
+  const { data: partner } = await db.from("partners").insert({ name: `Sharikto ${tag}`, slug: `sharikto-${tag}`, domain, credit_limit_millimes: 1_200_000, primary_color: "#0B3B5C", accent_color: "#7FD1FF", support_email: "support@sharikto.example" }).select("id").single();
+  await db.from("partner_plans").insert([{ partner_id: partner!.id, label: "1 mois", months: 1, reference_millimes: 99000 }, { partner_id: partner!.id, label: "12 mois", months: 12, reference_millimes: 999000 }]);
+  await db.from("partner_members").insert({ partner_id: partner!.id, user_id: owner.id });
+  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH ?? (process.env.CI ? undefined : "/opt/pw-browsers/chromium"), args: [`--host-resolver-rules=MAP *.vayro-test.tn 127.0.0.1`] });
+  try {
+    // 1) a merchant signs up on the partner's domain: partner's name everywhere, no VAYRO
+    const m = await (await browser.newContext()).newPage();
+    await m.goto(base);
+    await expect(m).toHaveURL(/\/login/); // VAYRO's marketing site is not shown on a partner domain
+    await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
+    expect(await m.title()).toContain(`Sharikto ${tag}`);
+    await login(m, base, merchantUser);
+    await m.waitForURL(/\/onboarding/);
+    await m.locator("#name").fill("Salon du partenaire");
+    await m.locator("form button[type=submit]").click();
+    await m.waitForURL(/\/dashboard/);
+    await expect(m.locator("body")).not.toContainText("VAYRO");
+    const { data: merchant } = await db.from("merchants").select("id, partner_id").eq("created_by", merchantUser.id).single();
+    expect(merchant!.partner_id).toBe(partner!.id);
+    await m.goto(`${base}/dashboard/billing`);
+    await expect(m.getByTestId("partner-billing")).toContainText(`Sharikto ${tag}`);
+    await expect(m.getByTestId("partner-billing")).toContainText("support@sharikto.example");
+
+    // 2) the partner activates one year at 1 100 TND: full price on the credit, VAYRO share 499.5
+    const p = await (await browser.newContext()).newPage();
+    await login(p, base, owner);
+    await p.waitForURL(/\/partner$/);
+    await expect(p.getByTestId("partner-merchants")).toContainText("Salon du partenaire");
+    await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
+    await p.locator("#pa-plan").selectOption({ index: 1 });
+    await p.locator("#pa-price").fill("1100");
+    await p.getByRole("button", { name: /confirmer l'activation|confirm activation/i }).click();
+    await expect(p.getByTestId("partner-activations")).toContainText("1 100");
+    await expect(p.getByTestId("partner-due")).toContainText("499");
+    const { data: sub } = await db.from("subscriptions").select("status, current_period_end").eq("merchant_id", merchant!.id).single();
+    expect(sub!.status).toBe("active");
+    expect(Date.parse(sub!.current_period_end!)).toBeGreaterThan(Date.now() + 330 * 86400000);
+
+    // 3) a price below reference waits for VAYRO; not enough credit is refused
+    await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
+    await p.locator("#pa-plan").selectOption({ index: 0 });
+    await p.locator("#pa-price").fill("70");
+    await expect(p.getByText(/accord|approval/i).first()).toBeVisible();
+    await p.getByRole("button", { name: /confirmer l'activation|confirm activation/i }).click();
+    await expect(p.getByTestId("partner-activations")).toContainText(/en attente d'accord|awaiting approval/i);
+    await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
+    await p.locator("#pa-plan").selectOption({ index: 1 });
+    await p.getByRole("button", { name: /confirmer l'activation|confirm activation/i }).click();
+    await expect(p.getByText(/crédit insuffisant|not enough credit/i)).toBeVisible();
+
+    // 4) a paid statement frees the credit and is listed for the partner
+    // (admin RPCs need an MFA admin session: covered by the SQL tests; here the paid statement is written directly)
+    const { data: s2 } = await db.from("partner_settlements").insert({ partner_id: partner!.id, number: `PRT-E2E-${tag}`, sales_millimes: 1_100_000, due_millimes: 499_500, activations: 1, due_at: new Date(Date.now() + 10 * 86400000).toISOString(), status: "paid", paid_at: new Date().toISOString() }).select("id").single();
+    await db.from("partner_activations").update({ settlement_id: s2!.id }).eq("partner_id", partner!.id).eq("status", "active");
+    await p.goto(`${base}/partner/statements`);
+    await expect(p.getByTestId("partner-statements")).toContainText(`PRT-E2E-${tag}`);
+    await p.goto(`${base}/partner`);
+    await expect(p.getByTestId("partner-credit")).toContainText("1 200");
+  } finally {
+    await browser.close();
+    await deleteUserAndMerchants(merchantUser.id);
+    await db.from("partners").delete().eq("id", partner!.id);
+    await db.auth.admin.deleteUser(owner.id);
+  }
+});
