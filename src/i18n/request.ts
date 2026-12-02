@@ -3,11 +3,13 @@ import { cookies, headers } from "next/headers";
 import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "./config";
 import { getBrand } from "@/lib/brand";
 
-type Tree = { [k: string]: string | Tree };
-function rebrand(t: Tree, name: string, top = true): Tree {
-  const out: Tree = {};
+type Value = string | Value[] | { [k: string]: Value };
+function rebrand(v: Value, name: string, top = true): Value {
+  if (typeof v === "string") return v.replaceAll("VAYRO", name);
+  if (Array.isArray(v)) return v.map((x) => rebrand(x, name, false)); // lists (t.raw) stay lists
+  const out: { [k: string]: Value } = {};
   // the partner console talks about VAYRO (the partner's supplier): keep that namespace as is
-  for (const [k, v] of Object.entries(t)) out[k] = top && k === "partner" ? v : typeof v === "string" ? v.replaceAll("VAYRO", name) : rebrand(v, name, false);
+  for (const [k, x] of Object.entries(v)) out[k] = top && k === "partner" ? x : rebrand(x, name, false);
   return out;
 }
 

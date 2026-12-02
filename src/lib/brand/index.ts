@@ -66,10 +66,19 @@ export async function baseUrlForMerchant(merchantId: string) {
   return b.domain ? `https://${b.domain}` : appUrl();
 }
 
-/** VAYRO's own marketing pages are not shown on a partner's domain: visitors go straight to sign in. */
+/** VAYRO's own marketing pages are not shown on a partner's domain: visitors go to the partner's own home page. */
 export async function redirectIfPartnerDomain() {
   if ((await getBrand()).partnerId) {
     const { redirect } = await import("next/navigation");
-    redirect("/login");
+    redirect("/");
   }
 }
+
+export type PartnerLanding = { title: string | null; subtitle: string | null; points: string[] };
+
+/** The partner's own home page text (empty fields fall back to the default text of the visitor's language). */
+export const partnerLanding = unstable_cache(async (partnerId: string): Promise<PartnerLanding> => {
+  const { data } = await createAdminClient().from("partners").select("landing_title, landing_subtitle, landing_points").eq("id", partnerId).maybeSingle();
+  const points = (data?.landing_points ?? "").split("\n").map((s: string) => s.trim()).filter(Boolean).slice(0, 6);
+  return { title: data?.landing_title?.trim() || null, subtitle: data?.landing_subtitle?.trim() || null, points };
+}, ["partner-landing"], { revalidate: 60, tags: ["partners"] });

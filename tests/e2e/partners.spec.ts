@@ -30,10 +30,15 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
   try {
     // 1) a merchant signs up on the partner's domain: partner's name everywhere, no VAYRO
     const m = await (await browser.newContext()).newPage();
-    await m.goto(base);
-    await expect(m).toHaveURL(/\/login/); // VAYRO's marketing site is not shown on a partner domain
+    await m.goto(base); // the partner's own home page, not VAYRO's marketing site
+    await expect(m.getByTestId("partner-home")).toBeVisible();
     await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
     expect(await m.title()).toContain(`Sharikto ${tag}`);
+    await expect(m.locator("body")).not.toContainText("VAYRO");
+    await m.goto(`${base}/pricing`); // VAYRO's pages lead back to the partner's home
+    await expect(m.getByTestId("partner-home")).toBeVisible();
+    await m.goto(`${base}/login`);
+    await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
     await expect(m.locator("body")).not.toContainText("VAYRO"); // footer and side panel too
     await login(m, base, merchantUser);
     await m.waitForURL(/\/onboarding/);
@@ -85,6 +90,15 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     expect(note?.[0]?.title).toContain(`Sharikto ${tag}`);
     await p.getByRole("button", { name: /quitter le compte|leave the account/i }).click();
     await p.waitForURL((u) => u.pathname === "/partner");
+
+    // the partner writes its own home page text
+    await p.goto(`${base}/partner/settings`);
+    await p.locator("#pl-title").fill(`Fidélité par Sharikto ${tag}`);
+    await p.locator("#pl-points").fill("Point un\nPoint deux");
+    await p.getByTestId("partner-landing-form").getByRole("button", { name: /enregistrer|save/i }).click();
+    await expect(p.getByTestId("partner-landing-form").getByText(/enregistré|saved/i)).toBeVisible();
+    await expect.poll(async () => { await m.goto(base); return m.locator("h1").innerText(); }, { timeout: 90_000, intervals: [3000] }).toContain(`Fidélité par Sharikto ${tag}`);
+    await expect(m.getByTestId("partner-home-points").locator("li")).toHaveCount(2);
 
     // 4) a paid statement frees the credit and is listed for the partner
     // (admin RPCs need an MFA admin session: covered by the SQL tests; here the paid statement is written directly)

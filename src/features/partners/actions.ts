@@ -82,3 +82,21 @@ export async function partnerEnterMerchant(merchantId: string, hours: number) {
   revalidatePath("/", "layout");
   redirect("/dashboard");
 }
+
+/** The text of the partner's own home page (empty = default text of the visitor's language). */
+export async function savePartnerLanding(_: ActionState, form: FormData): Promise<ActionState> {
+  const { partner } = await requirePartner();
+  const p = z.object({
+    landing_title: z.string().trim().max(120), landing_subtitle: z.string().trim().max(400),
+    landing_points: z.string().max(2000).transform((s) => s.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6).map((l) => l.slice(0, 120)).join("\n")),
+  }).safeParse({ landing_title: form.get("landing_title") ?? "", landing_subtitle: form.get("landing_subtitle") ?? "", landing_points: form.get("landing_points") ?? "" });
+  if (!p.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("partners").update({
+    landing_title: p.data.landing_title || null, landing_subtitle: p.data.landing_subtitle || null, landing_points: p.data.landing_points || null,
+  }).eq("id", partner.id);
+  if (error) return { error: "generic" };
+  revalidateTag("partners", "max");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

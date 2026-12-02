@@ -2454,6 +2454,9 @@ export type Database = {
           domain: string | null
           email_from: string | null
           id: string
+          landing_points: string | null
+          landing_subtitle: string | null
+          landing_title: string | null
           logo_path: string | null
           name: string
           notes: string | null
@@ -2475,6 +2478,9 @@ export type Database = {
           domain?: string | null
           email_from?: string | null
           id?: string
+          landing_points?: string | null
+          landing_subtitle?: string | null
+          landing_title?: string | null
           logo_path?: string | null
           name: string
           notes?: string | null
@@ -2495,6 +2501,9 @@ export type Database = {
           domain?: string | null
           email_from?: string | null
           id?: string
+          landing_points?: string | null
+          landing_subtitle?: string | null
+          landing_title?: string | null
           logo_path?: string | null
           name?: string
           notes?: string | null

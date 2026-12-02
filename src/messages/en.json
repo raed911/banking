@@ -2379,6 +2379,47 @@
     },
     "manage": "Manage",
     "manageHours": "Access duration",
-    "manageHint": "Opens the business's account to set it up (they are told; access ends by itself)."
+    "manageHint": "Opens the business's account to set it up (they are told; access ends by itself).",
+    "landing": "Home page",
+    "landingHint": "The text of your domain's home page. Leave a field empty to keep the default text (translated automatically into Arabic and English).",
+    "landingTitle": "Title",
+    "landingSubtitle": "Subtitle",
+    "landingPoints": "Highlights (one per line, 6 at most)",
+    "view": "View the page"
+  },
+  "partnerHome": {
+    "login": "Sign in",
+    "signup": "Create an account",
+    "eyebrow": "Digital loyalty",
+    "title": "The loyalty card that lives in your customers' phones",
+    "subtitle": "Your customers add their card to Apple Wallet or Google Wallet with one scan. You stamp, you reward and you bring them back, with no app to download.",
+    "points": [
+      "Apple Wallet and Google Wallet card, no app to install",
+      "Stamps, points or visits: you choose",
+      "Offers and notifications sent straight to the card",
+      "A simple dashboard to follow your customers"
+    ],
+    "pointsTitle": "Why choose us",
+    "howTitle": "How it works",
+    "how": [
+      {
+        "t": "Create your account",
+        "d": "Sign up your business in two minutes."
+      },
+      {
+        "t": "Design your card",
+        "d": "Your logo, your colours, your reward."
+      },
+      {
+        "t": "Customers scan",
+        "d": "They add the card to their phone and come back."
+      }
+    ],
+    "ctaTitle": "Ready to win loyal customers?",
+    "ctaText": "Create your account and launch your card today.",
+    "contact": "A question? Contact us",
+    "demoMerchant": "Café Lumière",
+    "demoProgram": "Coffee card",
+    "demoReward": "Free coffee"
   }
 }

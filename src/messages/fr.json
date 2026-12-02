@@ -2379,6 +2379,47 @@
     },
     "manage": "Gérer",
     "manageHours": "Durée d'accès",
-    "manageHint": "Ouvre le compte du commerçant pour le configurer (il est prévenu, l'accès s'arrête tout seul)."
+    "manageHint": "Ouvre le compte du commerçant pour le configurer (il est prévenu, l'accès s'arrête tout seul).",
+    "landing": "Page d'accueil",
+    "landingHint": "Le texte de la page d'accueil de votre domaine. Laissez un champ vide pour garder le texte par défaut (traduit automatiquement en arabe et en anglais).",
+    "landingTitle": "Titre",
+    "landingSubtitle": "Sous-titre",
+    "landingPoints": "Points forts (un par ligne, 6 maximum)",
+    "view": "Voir la page"
+  },
+  "partnerHome": {
+    "login": "Se connecter",
+    "signup": "Créer un compte",
+    "eyebrow": "Fidélité digitale",
+    "title": "La carte de fidélité qui vit dans le téléphone de vos clients",
+    "subtitle": "Vos clients ajoutent leur carte à Apple Wallet ou Google Wallet en un scan. Vous tamponnez, vous récompensez et vous les faites revenir, sans application à télécharger.",
+    "points": [
+      "Carte Apple Wallet et Google Wallet, sans application à installer",
+      "Tampons, points ou visites : c'est vous qui choisissez",
+      "Offres et notifications envoyées directement sur la carte",
+      "Un tableau de bord simple pour suivre vos clients"
+    ],
+    "pointsTitle": "Pourquoi nous choisir",
+    "howTitle": "Comment ça marche",
+    "how": [
+      {
+        "t": "Créez votre compte",
+        "d": "Inscrivez votre commerce en deux minutes."
+      },
+      {
+        "t": "Personnalisez votre carte",
+        "d": "Votre logo, vos couleurs, votre récompense."
+      },
+      {
+        "t": "Vos clients scannent",
+        "d": "Ils ajoutent la carte à leur téléphone et reviennent."
+      }
+    ],
+    "ctaTitle": "Prêt à fidéliser vos clients ?",
+    "ctaText": "Créez votre compte et lancez votre carte aujourd'hui.",
+    "contact": "Une question ? Contactez-nous",
+    "demoMerchant": "Café Lumière",
+    "demoProgram": "Carte café",
+    "demoReward": "Café offert"
   }
 }
