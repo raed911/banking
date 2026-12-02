@@ -63,7 +63,8 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}`,
-      data: { full_name: parsed.data.fullName, locale: await getLocale() },
+      // signup_partner: which brand signs the account emails (code, password reset) — a label only, grants nothing
+      data: { full_name: parsed.data.fullName, locale: await getLocale(), ...((await getBrand()).partnerId ? { signup_partner: (await getBrand()).partnerId } : {}) },
     },
   });
   if (error) return { error: mapAuthError(error.code) };

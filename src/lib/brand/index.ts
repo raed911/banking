@@ -38,12 +38,17 @@ export const getBrand = cache(async (): Promise<Brand> => {
   // the domain the visitor typed: Vercel (and Next.js itself, when it renders the page a server action redirects to)
   // put it in x-forwarded-host and overwrite any value sent by the browser; Host is the fallback
   const h = await headers();
-  const host = normalizeHost(h.get("x-forwarded-host")?.split(",")[0] ?? h.get("host"));
+  return brandForHost(h.get("x-forwarded-host")?.split(",")[0] ?? h.get("host"));
+});
+
+/** Brand of a host name (VAYRO's own hosts and unknown domains → VAYRO). */
+export async function brandForHost(rawHost: string | null | undefined): Promise<Brand> {
+  const host = normalizeHost(rawHost);
   const own = normalizeHost(new URL(appUrl()).host);
   if (!host || host === own || host.endsWith(".vercel.app") || host === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return VAYRO_BRAND;
   const p = await partnerByDomain(host);
   return p ? toBrand(p) : VAYRO_BRAND;
-});
+}
 
 export async function brandForPartner(partnerId: string | null | undefined): Promise<Brand> {
   if (!partnerId) return VAYRO_BRAND;
