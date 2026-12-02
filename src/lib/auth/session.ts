@@ -39,6 +39,8 @@ export async function getAal() {
 export type Membership = {
   merchant: { id: string; name: string; slug: string; logo_path: string | null; status: string; brand_color: string; timezone: string; locale: string; onboarding_completed_at: string | null };
   role: { id: string; key: string; name: string; permissions: string[] };
+  /** VAYRO support access (temporary), with its end time */
+  support_until: string | null;
 };
 
 export const getMemberships = cache(async (): Promise<Membership[]> => {
@@ -47,11 +49,12 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("merchant_members")
-    .select("merchant:merchants!inner(id, name, slug, logo_path, status, brand_color, timezone, locale, onboarding_completed_at), role:roles!inner(id, key, name, permissions)")
+    .select("support_until, merchant:merchants!inner(id, name, slug, logo_path, status, brand_color, timezone, locale, onboarding_completed_at), role:roles!inner(id, key, name, permissions)")
     .eq("user_id", user.id)
     .eq("status", "active")
     .order("created_at");
-  return (data ?? []) as unknown as Membership[];
+  // an expired support access no longer counts (the database refuses it too)
+  return ((data ?? []) as unknown as Membership[]).filter((m) => !m.support_until || Date.parse(m.support_until) > Date.now());
 });
 
 /** Active merchant = profile.last_merchant_id if still a member, else the first membership. */

@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Ban, CalendarPlus, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { extendTrial, recordPayment, setMerchantStatus } from "@/features/admin/actions";
+import { extendTrial, recordPayment, setMerchantStatus, startSupport } from "@/features/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -79,6 +79,21 @@ export function AccountControls({ merchantId, status, canExtend }: { merchantId:
       ) : (
         <Button size="sm" disabled={pending} onClick={() => start(async () => { const r = await setMerchantStatus(merchantId, "active"); if (r.ok) toast.success(t("statusChanged")); })}>{t("reactivate")}</Button>
       )}
+    </div>
+  );
+}
+
+/** "Manage this account": enter the merchant's dashboard as owner for a few hours. */
+export function SupportAccess({ merchantId }: { merchantId: string }) {
+  const t = useTranslations("admin.merchant");
+  const [pending, start] = useTransition();
+  const [hours, setHours] = useState(8);
+  return (
+    <div className="flex flex-wrap items-center gap-2" title={t("supportHint")}>
+      <select value={hours} onChange={(e) => setHours(Number(e.target.value))} aria-label={t("supportHours", { count: hours })} className="h-9 rounded-lg border border-border-strong bg-surface px-2 text-sm">
+        {[2, 8, 24, 72].map((h) => <option key={h} value={h}>{t("supportHours", { count: h })}</option>)}
+      </select>
+      <Button size="sm" variant="accent" disabled={pending} onClick={() => start(async () => { const r = await startSupport(merchantId, hours); if (r && !r.ok) toast.error(t("supportError")); })}>{t("support")}</Button>
     </div>
   );
 }

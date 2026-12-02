@@ -736,7 +736,11 @@
         "open": "En attente",
         "paid": "Payée",
         "void": "Annulée"
-      }
+      },
+      "support": "Gérer ce compte",
+      "supportHint": "Vous entrez dans le compte comme propriétaire, pour tout configurer. Le commerçant est prévenu. L'accès s'arrête tout seul.",
+      "supportHours": "{count} h",
+      "supportError": "Impossible d'ouvrir le compte."
     },
     "payments": {
       "title": "Paiements",
@@ -2162,5 +2166,10 @@
     "apply": "Afficher",
     "prev": "Précédent",
     "next": "Suivant"
+  },
+  "support": {
+    "banner": "Mode support : vous gérez {name} jusqu'à {time}.",
+    "leave": "Quitter le compte",
+    "label": "Support"
   }
 }

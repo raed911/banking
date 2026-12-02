@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePlatformAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -73,4 +74,22 @@ export async function markMessageHandled(id: string) {
   const supabase = await createClient();
   await supabase.from("contact_messages").update({ handled_at: new Date().toISOString() }).eq("id", uuid.parse(id));
   revalidatePath("/admin/messages");
+}
+
+/** Enter a merchant's account as its owner for a few hours (to set it up for them). */
+export async function startSupport(merchantId: string, hours: number) {
+  await requirePlatformAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_start_support", { p_merchant_id: uuid.parse(merchantId), p_hours: z.number().int().min(1).max(72).parse(hours) });
+  if (error || !(data as { ok?: boolean } | null)?.ok) return { ok: false as const };
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
+
+/** Leave a merchant's account (support access ends now). Not admin-gated: anyone may drop their own support access. */
+export async function endSupport(merchantId: string) {
+  const supabase = await createClient();
+  await supabase.rpc("admin_end_support", { p_merchant_id: uuid.parse(merchantId) });
+  revalidatePath("/", "layout");
+  redirect(`/admin/merchants/${merchantId}`);
 }

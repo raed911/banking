@@ -736,7 +736,11 @@
         "open": "Open",
         "paid": "Paid",
         "void": "Void"
-      }
+      },
+      "support": "Manage this account",
+      "supportHint": "You enter the account as its owner to set everything up. The merchant is notified. Access ends by itself.",
+      "supportHours": "{count} h",
+      "supportError": "Couldn't open the account."
     },
     "payments": {
       "title": "Payments",
@@ -2162,5 +2166,10 @@
     "apply": "Show",
     "prev": "Previous",
     "next": "Next"
+  },
+  "support": {
+    "banner": "Support mode: you are managing {name} until {time}.",
+    "leave": "Leave the account",
+    "label": "Support"
   }
 }

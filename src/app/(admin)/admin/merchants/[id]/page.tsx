@@ -9,7 +9,7 @@ import { SUB_TONE } from "@/lib/admin-format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdmin } from "@/lib/auth/session";
 import { formatTND } from "@/lib/utils";
-import { AccountControls, PaymentForm } from "./merchant-client";
+import { AccountControls, PaymentForm, SupportAccess } from "./merchant-client";
 
 export default async function AdminMerchant({ params }: { params: Promise<{ id: string }> }) {
   await requirePlatformAdmin();
@@ -44,7 +44,10 @@ export default async function AdminMerchant({ params }: { params: Promise<{ id: 
             {m.suspended_reason && <p className="mt-1 text-sm text-danger-700">{m.suspended_reason}</p>}
           </div>
         </div>
-        <AccountControls merchantId={m.id} status={m.status} canExtend={sub?.status === "trialing" || sub?.status === "expired"} />
+        <div className="flex flex-wrap items-center gap-2">
+          <SupportAccess merchantId={m.id} />
+          <AccountControls merchantId={m.id} status={m.status} canExtend={sub?.status === "trialing" || sub?.status === "expired"} />
+        </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">

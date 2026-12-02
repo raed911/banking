@@ -1984,12 +1984,14 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_support: boolean
           last_active_at: string | null
           location_ids: string[] | null
           merchant_id: string
           pin_hash: string | null
           role_id: string
           status: Database["public"]["Enums"]["member_status"]
+          support_until: string | null
           title: string | null
           updated_at: string
           user_id: string
@@ -1998,12 +2000,14 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_support?: boolean
           last_active_at?: string | null
           location_ids?: string[] | null
           merchant_id: string
           pin_hash?: string | null
           role_id: string
           status?: Database["public"]["Enums"]["member_status"]
+          support_until?: string | null
           title?: string | null
           updated_at?: string
           user_id: string
@@ -2011,12 +2015,14 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_support?: boolean
           last_active_at?: string | null
           location_ids?: string[] | null
           merchant_id?: string
           pin_hash?: string | null
           role_id?: string
           status?: Database["public"]["Enums"]["member_status"]
+          support_until?: string | null
           title?: string | null
           updated_at?: string
           user_id?: string
@@ -3205,6 +3211,7 @@ export type Database = {
         Args: { p_new_qty: number; p_note?: string; p_product_id: string }
         Returns: Json
       }
+      admin_end_support: { Args: { p_merchant_id: string }; Returns: Json }
       admin_extend_trial: {
         Args: { p_days: number; p_merchant_id: string }
         Returns: undefined
@@ -3268,6 +3275,10 @@ export type Database = {
           p_status: Database["public"]["Enums"]["merchant_status"]
         }
         Returns: undefined
+      }
+      admin_start_support: {
+        Args: { p_hours?: number; p_merchant_id: string }
+        Returns: Json
       }
       apply_loyalty_transaction: {
         Args: {

@@ -5,6 +5,7 @@ import { getMemberships, isPlatformAdmin, requireMerchant } from "@/lib/auth/ses
 import { accessState, getSubscription } from "@/lib/merchant";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { SupportBanner } from "@/components/dashboard/support-banner";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, membership, permissions } = await requireMerchant();
@@ -16,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]);
   const shell = {
     permissions,
-    workspaces: memberships.map((m) => ({ id: m.merchant.id, name: m.merchant.name, role: m.role.name, color: m.merchant.brand_color })),
+    workspaces: memberships.map((m) => ({ id: m.merchant.id, name: m.merchant.name, role: m.support_until ? "Support VAYRO" : m.role.name, color: m.merchant.brand_color })),
     activeId: membership.merchant.id,
     user: { name: profile.data?.full_name || user.email!.split("@")[0]!, email: user.email! },
     isAdmin: admin,
@@ -24,6 +25,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const access = accessState(membership.merchant.status, sub);
   return (
     <div className="min-h-dvh">
+      {membership.support_until && <SupportBanner merchantId={membership.merchant.id} name={membership.merchant.name} until={membership.support_until} />}
       <div className="print:hidden"><Sidebar {...shell} /><MobileNav {...shell} /></div>
       <div className="lg:ps-[264px] print:ps-0">
         <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8 print:p-0">

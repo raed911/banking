@@ -53,6 +53,22 @@ test("super admin records a cash payment and activates a subscription", async ({
     await page.reload();
     await expect(page.getByText("REC-0001")).toBeVisible();
     await expect(page.locator("main").getByText(/^(Actif|Active)$/).first()).toBeVisible();
+
+    // support access: the admin enters the merchant's account as owner, sets things up, then leaves
+    const merchantId = page.url().split("/").pop()!;
+    await page.getByRole("button", { name: /gérer ce compte|manage this account/i }).click();
+    await page.waitForURL(/\/dashboard$/);
+    await expect(page.getByTestId("support-banner")).toContainText(/Salon Admin/);
+    await page.goto("/dashboard/coupons");
+    await expect(page.getByTestId("support-banner")).toBeVisible();
+    await page.goto("/dashboard/employees");
+    await expect(page.locator("main")).not.toContainText(boss.email);
+    const { data: note } = await admin().from("notifications").select("type").eq("merchant_id", merchantId).eq("type", "support.access");
+    expect(note?.length).toBe(1);
+    await page.getByRole("button", { name: /quitter le compte|leave the account/i }).click();
+    await page.waitForURL(new RegExp(`/admin/merchants/${merchantId}$`));
+    const { data: left } = await admin().from("merchant_members").select("id").eq("merchant_id", merchantId).eq("user_id", boss.id);
+    expect(left).toEqual([]);
   } finally {
     await admin().from("platform_admins").delete().eq("user_id", boss.id);
     await deleteUserAndMerchants(owner.id);

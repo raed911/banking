@@ -36,6 +36,9 @@ Google `merchantLocations` builders (unit-tested), automatic pass-refresh jobs, 
 - Rewards can be "gift on the way" (`rewards.is_milestone`): given at N stamps without using them, once per card cycle; gift icons on the stamp grid (web + Apple strip). Tests: `supabase/tests/010`, `011`, e2e `apple-wallet`, `coupon-design`, `milestone`.
 - Not yet verified on a real Android phone (Google Offer).
 
+## Support access (admin enters a merchant account)
+- Admin (MFA) → Admin › Commerçants › a merchant → "Gérer ce compte" (2/8/24/72 h): temporary owner membership (`merchant_members.is_support`, `support_until`), expires by itself (hourly cleanup), hidden from the merchant's team list, merchant notified, audited (`support.started/ended`). Orange banner + "Quitter le compte" in the dashboard. Tests: `supabase/tests/012`, e2e `admin.spec`.
+
 ## Credentials status
 See `docs/SERVICES_AND_CREDENTIALS.md`. Configured: **Supabase**, **Vercel** (token as environment network secret) — URL + publishable key in `.env.local` (git-ignored); management access token stored as an encrypted environment network secret (never in code). Connection and SQL execution verified 2026-11-22.
 
