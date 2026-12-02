@@ -1,3 +1,4 @@
+import { getBrand } from "@/lib/brand";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -20,7 +21,7 @@ const msUntil = (iso: string) => Date.parse(iso) - Date.now();
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const data = await getPublicCard((await params).token);
-  return { title: data ? `${data.card.merchant?.name} · ${data.card.program?.name}` : "VAYRO" };
+  return { title: data ? `${data.card.merchant?.name} · ${data.card.program?.name}` : (await getBrand()).name };
 }
 
 export default async function CardPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ wallet?: string }> }) {

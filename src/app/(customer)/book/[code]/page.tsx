@@ -1,3 +1,4 @@
+import { getBrand } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
 import { CalendarX2 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -21,7 +22,7 @@ async function load(code: string, cardToken?: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const data = await load((await params).code);
-  return { title: data ? `${data.s.merchant!.name} · Rendez-vous` : "VAYRO" };
+  return { title: data ? `${data.s.merchant!.name} · Rendez-vous` : (await getBrand()).name };
 }
 
 export default async function BookPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ c?: string }> }) {

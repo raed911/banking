@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]);
   const shell = {
     permissions,
-    workspaces: memberships.map((m) => ({ id: m.merchant.id, name: m.merchant.name, role: m.support_until ? "Support VAYRO" : m.role.name, color: m.merchant.brand_color })),
+    workspaces: memberships.map((m) => ({ id: m.merchant.id, name: m.merchant.name, role: m.support_until ? "Support" : m.role.name, color: m.merchant.brand_color })),
     activeId: membership.merchant.id,
     user: { name: profile.data?.full_name || user.email!.split("@")[0]!, email: user.email! },
     isAdmin: admin,

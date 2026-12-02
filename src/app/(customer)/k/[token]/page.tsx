@@ -1,3 +1,4 @@
+import { getBrand } from "@/lib/brand";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +16,7 @@ const ageMs = (iso: string) => Date.now() - Date.parse(iso);
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const c = await getPublicCoupon((await params).token);
-  return { title: c ? `${c.merchant.name} · ${c.coupon.name}` : "VAYRO", robots: { index: false } };
+  return { title: c ? `${c.merchant.name} · ${c.coupon.name}` : (await getBrand()).name, robots: { index: false } };
 }
 
 export default async function CouponPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ wallet?: string }> }) {

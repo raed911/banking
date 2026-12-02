@@ -34,6 +34,7 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await expect(m).toHaveURL(/\/login/); // VAYRO's marketing site is not shown on a partner domain
     await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
     expect(await m.title()).toContain(`Sharikto ${tag}`);
+    await expect(m.locator("body")).not.toContainText("VAYRO"); // footer and side panel too
     await login(m, base, merchantUser);
     await m.waitForURL(/\/onboarding/);
     await m.locator("#name").fill("Salon du partenaire");

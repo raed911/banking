@@ -1,3 +1,4 @@
+import { getBrand } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
 import { Gift, Link2Off } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -20,7 +21,7 @@ async function load(code: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const data = await load((await params).code);
-  return { title: data ? `${data.link.merchant!.name} · ${data.link.program!.name}` : "VAYRO" };
+  return { title: data ? `${data.link.merchant!.name} · ${data.link.program!.name}` : (await getBrand()).name };
 }
 
 /** The friend who shared the link (first name only), when the code belongs to an active card of this program. */
