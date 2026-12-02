@@ -655,7 +655,15 @@
       "openInvoices": "فواتير معلّقة",
       "signups": "تسجيلات التجار",
       "signupsDesc": "تجار جدد يوميًا",
-      "transactions": "عمليات الولاء (30 يومًا)"
+      "transactions": "عمليات الولاء (30 يومًا)",
+      "scope": "النطاق",
+      "scopeAll": "الكل",
+      "scopeDirect": "تجاري",
+      "scopePartners": "كل الشركاء",
+      "mrrSplit": "مباشر {direct} · شركاء {partners}",
+      "revenueSplit": "مباشر {direct} · شركاء {partners}",
+      "partnersDue": "المستحق على الشركاء",
+      "partnersOverdue": "{count} متأخر"
     },
     "merchants": {
       "title": "التجار",
@@ -676,7 +684,10 @@
         "activity": "آخر نشاط"
       },
       "empty": "لا يوجد تجار.",
-      "none": "—"
+      "none": "—",
+      "scopeAll": "الكل",
+      "scopeDirect": "تجاري",
+      "scopePartners": "كل الشركاء"
     },
     "sub": {
       "trialing": "تجربة",
@@ -856,7 +867,9 @@
         "not_pending": "تمت معالجته.",
         "invite_failed": "تعذّر إرسال الدعوة.",
         "nothing_to_bill": "لا شيء للفوترة."
-      }
+      },
+      "seeAll": "عرض في التجار",
+      "manage": "إدارة"
     }
   },
   "billing": {

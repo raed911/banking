@@ -655,7 +655,15 @@
       "openInvoices": "Factures en attente",
       "signups": "Inscriptions de commerçants",
       "signupsDesc": "Nouveaux commerçants par jour",
-      "transactions": "Opérations de fidélité (30 j)"
+      "transactions": "Opérations de fidélité (30 j)",
+      "scope": "Périmètre",
+      "scopeAll": "Tout",
+      "scopeDirect": "Mes commerçants",
+      "scopePartners": "Tous les partenaires",
+      "mrrSplit": "Directs {direct} · Partenaires {partners}",
+      "revenueSplit": "Directs {direct} · Partenaires {partners}",
+      "partnersDue": "Dû par les partenaires",
+      "partnersOverdue": "{count} en retard"
     },
     "merchants": {
       "title": "Commerçants",
@@ -676,7 +684,10 @@
         "activity": "Dernière activité"
       },
       "empty": "Aucun commerçant.",
-      "none": "—"
+      "none": "—",
+      "scopeAll": "Tous",
+      "scopeDirect": "Mes commerçants",
+      "scopePartners": "Tous les partenaires"
     },
     "sub": {
       "trialing": "Essai",
@@ -856,7 +867,9 @@
         "not_pending": "Déjà traitée.",
         "invite_failed": "Invitation impossible.",
         "nothing_to_bill": "Rien à facturer."
-      }
+      },
+      "seeAll": "Voir dans Commerçants",
+      "manage": "Gérer"
     }
   },
   "billing": {

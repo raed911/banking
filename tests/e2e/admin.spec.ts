@@ -95,6 +95,18 @@ test("super admin records a cash payment and activates a subscription", async ({
       expect(notice).toEqual([{ kind: "admin_access" }]);
       await page.getByRole("button", { name: /^(quitter|leave)$/i }).click();
       await page.waitForURL(new RegExp(`/admin/partners/${partnerId}$`));
+
+      // the partner's businesses: listed on its page, tagged and filterable in Businesses, split on the overview
+      await admin().from("merchants").update({ partner_id: partnerId }).eq("id", merchantId);
+      await page.reload();
+      await expect(page.getByTestId("admin-partner-merchants")).toContainText(/Salon Admin/);
+      await page.goto(`/admin/merchants?scope=${partnerId}`);
+      await expect(page.locator("main")).toContainText("🤝 Partenaire E2E");
+      await page.goto("/admin/merchants?scope=direct&q=Salon%20Admin");
+      await expect(page.locator("main")).not.toContainText("🤝 Partenaire E2E");
+      await page.goto(`/admin?scope=${partnerId}`);
+      await expect(page.getByTestId("admin-scope")).toContainText("Partenaire E2E");
+      await expect(page.getByTestId("admin-partners-due")).toBeVisible();
     } finally {
       await admin().from("partners").delete().eq("id", partnerId);
     }

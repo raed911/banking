@@ -3587,6 +3587,7 @@ export type Database = {
         Args: {
           p_limit?: number
           p_offset?: number
+          p_scope?: string
           p_search?: string
           p_status?: string
         }
@@ -3600,6 +3601,8 @@ export type Database = {
           last_activity: string
           name: string
           owner_email: string
+          partner_id: string
+          partner_name: string
           period: Database["public"]["Enums"]["billing_period"]
           phone: string
           quantity: number
@@ -3861,7 +3864,10 @@ export type Database = {
         }
         Returns: Json
       }
-      platform_overview: { Args: { p_days?: number }; Returns: Json }
+      platform_overview: {
+        Args: { p_days?: number; p_scope?: string }
+        Returns: Json
+      }
       record_purchase: {
         Args: {
           p_due_on?: string

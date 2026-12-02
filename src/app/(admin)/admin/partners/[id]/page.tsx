@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
@@ -64,6 +65,26 @@ export default async function AdminPartner({ params }: { params: Promise<{ id: s
                   <span><span className="font-mono">{s.number}</span><span className="block text-xs text-fg-muted">{date(s.issued_at)} → {date(s.due_at)}</span></span>
                   <span className="text-end"><span className="font-semibold">{formatTND(s.due_millimes)}</span><span className="block text-xs text-fg-muted">{formatTND(s.sales_millimes)}</span></span>
                   {s.status === "paid" ? <Badge tone="success">{t("paid")} · {date(s.paid_at)}{s.payment_reference ? ` · ${s.payment_reference}` : ""}</Badge> : <MarkPaidButton partnerId={p.id} settlementId={s.id} />}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle>{t("merchants")}</CardTitle><Link href={`/admin/merchants?scope=${p.id}`} className="text-sm font-medium underline underline-offset-4">{t("seeAll")}</Link></div></CardHeader>
+        <CardContent className="p-0 sm:p-0">
+          {!merchants?.length ? <p className="px-6 pb-6 text-sm text-fg-muted">—</p> : (
+            <ul className="divide-y divide-border text-sm" data-testid="admin-partner-merchants">
+              {merchants.map((m) => (
+                <li key={m.merchant_id}>
+                  <Link href={`/admin/merchants/${m.merchant_id}`} className="flex flex-wrap items-center gap-3 px-6 py-3 hover:bg-surface-muted">
+                    <span className="min-w-0 flex-1"><span className="block font-medium">{m.name}</span><span className="text-xs text-fg-muted">{m.owner_email ?? "—"}</span></span>
+                    <Badge tone={m.status === "suspended" ? "danger" : m.sub_status === "active" ? "success" : m.sub_status === "trialing" ? "lime" : "warning"}>{m.status === "suspended" ? t("suspended") : m.sub_status ?? "—"}</Badge>
+                    <span className="text-xs text-fg-muted">{m.sub_status === "trialing" ? date(m.trial_ends_at) : date(m.period_end)}</span>
+                    <span className="text-xs font-semibold">{t("manage")} →</span>
+                  </Link>
                 </li>
               ))}
             </ul>
