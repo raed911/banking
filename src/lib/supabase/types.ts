@@ -2066,12 +2066,14 @@ export type Database = {
           maps_url: string | null
           name: string
           onboarding_completed_at: string | null
+          partner_id: string | null
           phone: string | null
           review_url: string | null
           settings: NonNullable<Json>
           slug: string
           status: Database["public"]["Enums"]["merchant_status"]
           suspended_at: string | null
+          suspended_by_partner: boolean
           suspended_reason: string | null
           tax_id: string | null
           timezone: string
@@ -2097,12 +2099,14 @@ export type Database = {
           maps_url?: string | null
           name: string
           onboarding_completed_at?: string | null
+          partner_id?: string | null
           phone?: string | null
           review_url?: string | null
           settings?: NonNullable<Json>
           slug: string
           status?: Database["public"]["Enums"]["merchant_status"]
           suspended_at?: string | null
+          suspended_by_partner?: boolean
           suspended_reason?: string | null
           tax_id?: string | null
           timezone?: string
@@ -2127,19 +2131,29 @@ export type Database = {
           maps_url?: string | null
           name?: string
           onboarding_completed_at?: string | null
+          partner_id?: string | null
           phone?: string | null
           review_url?: string | null
           settings?: NonNullable<Json>
           slug?: string
           status?: Database["public"]["Enums"]["merchant_status"]
           suspended_at?: string | null
+          suspended_by_partner?: boolean
           suspended_reason?: string | null
           tax_id?: string | null
           timezone?: string
           updated_at?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "merchants_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -2185,6 +2199,280 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      partner_activations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          merchant_id: string
+          months: number
+          note: string | null
+          partner_id: string
+          period_end: string | null
+          period_start: string | null
+          plan_id: string | null
+          reference_millimes: number
+          sale_millimes: number
+          settlement_id: string | null
+          share_millimes: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          merchant_id: string
+          months: number
+          note?: string | null
+          partner_id: string
+          period_end?: string | null
+          period_start?: string | null
+          plan_id?: string | null
+          reference_millimes: number
+          sale_millimes: number
+          settlement_id?: string | null
+          share_millimes: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          merchant_id?: string
+          months?: number
+          note?: string | null
+          partner_id?: string
+          period_end?: string | null
+          period_start?: string | null
+          plan_id?: string | null
+          reference_millimes?: number
+          sale_millimes?: number
+          settlement_id?: string | null
+          share_millimes?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_activations_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_activations_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_activations_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "partner_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_activations_settlement_id_fkey"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "partner_settlements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_members: {
+        Row: {
+          created_at: string
+          partner_id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          partner_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          partner_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_members_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_plans: {
+        Row: {
+          active: boolean
+          id: string
+          label: string
+          months: number
+          partner_id: string
+          reference_millimes: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          id?: string
+          label: string
+          months: number
+          partner_id: string
+          reference_millimes: number
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          label?: string
+          months?: number
+          partner_id?: string
+          reference_millimes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_plans_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_settlements: {
+        Row: {
+          activations: number
+          due_at: string
+          due_millimes: number
+          id: string
+          issued_at: string
+          number: string
+          paid_at: string | null
+          partner_id: string
+          payment_reference: string | null
+          reason: string
+          sales_millimes: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          activations?: number
+          due_at: string
+          due_millimes?: number
+          id?: string
+          issued_at?: string
+          number: string
+          paid_at?: string | null
+          partner_id: string
+          payment_reference?: string | null
+          reason?: string
+          sales_millimes?: number
+          status?: string
+        }
+        Update: {
+          activations?: number
+          due_at?: string
+          due_millimes?: number
+          id?: string
+          issued_at?: string
+          number?: string
+          paid_at?: string | null
+          partner_id?: string
+          payment_reference?: string | null
+          reason?: string
+          sales_millimes?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_settlements_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          accent_color: string
+          created_at: string
+          credit_limit_millimes: number
+          domain: string | null
+          email_from: string | null
+          id: string
+          logo_path: string | null
+          name: string
+          notes: string | null
+          primary_color: string
+          share_percent: number
+          slug: string
+          status: string
+          support_email: string | null
+          support_phone: string | null
+          suspended_manually: boolean
+          trial_days: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string
+          created_at?: string
+          credit_limit_millimes?: number
+          domain?: string | null
+          email_from?: string | null
+          id?: string
+          logo_path?: string | null
+          name: string
+          notes?: string | null
+          primary_color?: string
+          share_percent?: number
+          slug: string
+          status?: string
+          support_email?: string | null
+          support_phone?: string | null
+          suspended_manually?: boolean
+          trial_days?: number
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string
+          created_at?: string
+          credit_limit_millimes?: number
+          domain?: string | null
+          email_from?: string | null
+          id?: string
+          logo_path?: string | null
+          name?: string
+          notes?: string | null
+          primary_color?: string
+          share_percent?: number
+          slug?: string
+          status?: string
+          support_email?: string | null
+          support_phone?: string | null
+          suspended_manually?: boolean
+          trial_days?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       payment_provider_events: {
         Row: {
@@ -3214,6 +3502,25 @@ export type Database = {
         Args: { p_new_qty: number; p_note?: string; p_product_id: string }
         Returns: Json
       }
+      admin_close_partner_statement: {
+        Args: { p_partner_id: string }
+        Returns: Json
+      }
+      admin_create_partner: {
+        Args: {
+          p_credit_millimes?: number
+          p_domain?: string
+          p_name: string
+          p_share?: number
+          p_slug: string
+          p_trial_days?: number
+        }
+        Returns: string
+      }
+      admin_decide_partner_price: {
+        Args: { p_activation_id: string; p_approve: boolean }
+        Returns: Json
+      }
       admin_end_support: { Args: { p_merchant_id: string }; Returns: Json }
       admin_extend_trial: {
         Args: { p_days: number; p_merchant_id: string }
@@ -3230,6 +3537,10 @@ export type Database = {
           merchant_id: string
           wallet_passes: number
         }[]
+      }
+      admin_mark_partner_paid: {
+        Args: { p_reference?: string; p_settlement_id: string }
+        Returns: Json
       }
       admin_merchants: {
         Args: {
@@ -3277,6 +3588,10 @@ export type Database = {
           p_reason?: string
           p_status: Database["public"]["Enums"]["merchant_status"]
         }
+        Returns: undefined
+      }
+      admin_set_partner_status: {
+        Args: { p_active: boolean; p_partner_id: string }
         Returns: undefined
       }
       admin_start_support: {
@@ -3457,6 +3772,31 @@ export type Database = {
         }[]
       }
       my_permissions: { Args: { mid: string }; Returns: string[] }
+      partner_activate: {
+        Args: {
+          p_merchant_id: string
+          p_note?: string
+          p_plan_id: string
+          p_sale_millimes?: number
+        }
+        Returns: Json
+      }
+      partner_merchants: {
+        Args: { p_partner_id: string }
+        Returns: {
+          city: string
+          created_at: string
+          merchant_id: string
+          name: string
+          owner_email: string
+          period_end: string
+          slug: string
+          status: Database["public"]["Enums"]["merchant_status"]
+          sub_status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string
+        }[]
+      }
+      partner_overview: { Args: { p_partner_id: string }; Returns: Json }
       pay_salary: {
         Args: {
           p_amount_millimes?: number
