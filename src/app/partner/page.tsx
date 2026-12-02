@@ -82,8 +82,8 @@ export default async function PartnerHome() {
               {merchants.map((m) => {
                 const st = statusOf(m);
                 return (
-                  <li key={m.merchant_id} className="flex flex-wrap items-center gap-3 px-6 py-3 text-sm">
-                    <span className="min-w-0 flex-1"><span className="block font-medium">{m.name}</span><span className="text-xs text-fg-muted">{m.owner_email ?? "—"}{m.city ? ` · ${m.city}` : ""}</span></span>
+                  <li key={m.merchant_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm sm:px-6">
+                    <span className="w-full min-w-0 sm:w-auto sm:flex-1"><span className="block font-medium">{m.name}</span><span className="block truncate text-xs text-fg-muted">{m.owner_email ?? "—"}{m.city ? ` · ${m.city}` : ""}</span></span>
                     <Badge tone={st.tone}>{st.label}</Badge>
                     <EnterMerchantButton merchantId={m.merchant_id} disabled={partner.status !== "active"} />
                     <ActivateButton merchant={{ id: m.merchant_id, name: m.name }} plans={(plans ?? []).map((p) => ({ id: p.id, label: p.label, months: p.months, reference: p.reference_millimes }))} sharePercent={Number(partner.share_percent)} disabled={partner.status !== "active"} />

@@ -1,4 +1,6 @@
 "use server";
+import { cookies } from "next/headers";
+import { ADMIN_PARTNER_COOKIE } from "@/lib/auth/partner";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -95,5 +97,7 @@ export async function endSupport(merchantId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   const { data: partner } = user ? await supabase.from("partner_members").select("partner_id").eq("user_id", user.id).limit(1).maybeSingle() : { data: null };
   const { data: isAdmin } = await supabase.rpc("is_platform_admin_account");
-  redirect(isAdmin ? `/admin/merchants/${merchantId}` : partner ? "/partner" : "/dashboard");
+  // an admin who came from a partner's console goes back there
+  const fromPartner = isAdmin && !!(await cookies()).get(ADMIN_PARTNER_COOKIE)?.value;
+  redirect(fromPartner ? "/partner" : isAdmin ? `/admin/merchants/${merchantId}` : partner ? "/partner" : "/dashboard");
 }

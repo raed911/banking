@@ -74,9 +74,19 @@ export async function partnerLogoUploadUrl(ext: "png" | "jpeg" | "webp") {
 
 /** The partner enters one of ITS businesses as owner for a few hours (business notified, audited). */
 export async function partnerEnterMerchant(merchantId: string, hours: number) {
-  await requirePartner();
+  const { partner, adminView } = await requirePartner();
   const supabase = await createClient();
-  const { data } = await supabase.rpc("partner_start_support", { p_merchant_id: z.uuid().parse(merchantId), p_hours: z.number().int().min(1).max(72).parse(hours) });
+  const id = z.uuid().parse(merchantId), h = z.number().int().min(1).max(72).parse(hours);
+  if (adminView) {
+    // VAYRO admin looking at this partner's console: enters with VAYRO's own support access (only this partner's businesses here)
+    const { data: m } = await supabase.from("merchants").select("partner_id").eq("id", id).maybeSingle();
+    if (m?.partner_id !== partner.id) return { ok: false as const, error: "forbidden" };
+    const { data: r, error } = await supabase.rpc("admin_start_support", { p_merchant_id: id, p_hours: h });
+    if (error || !(r as { ok?: boolean } | null)?.ok) return { ok: false as const, error: "generic" };
+    revalidatePath("/", "layout");
+    redirect("/dashboard");
+  }
+  const { data } = await supabase.rpc("partner_start_support", { p_merchant_id: id, p_hours: h });
   const r = data as { ok?: boolean; error?: string } | null;
   if (!r?.ok) return { ok: false as const, error: r?.error ?? "generic" };
   revalidatePath("/", "layout");
