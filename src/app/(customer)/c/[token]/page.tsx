@@ -29,13 +29,14 @@ export default async function CardPage({ params, searchParams }: { params: Promi
   if (!data || !data.card.program || !data.card.merchant) notFound();
   const t = await getTranslations("public.card");
   const format = await getFormatter();
-  const { card, design, rewards, history } = data;
+  const { card, design, rewards, history, claimedMilestones } = data;
   const program = card.program!;
   const merchant = card.merchant!;
   const unit = t(`units.${program.type}`);
   const active = card.status === "active" && merchant.status === "active";
   const next = rewards.find((r) => r.cost > card.balance);
-  const ready = rewards.filter((r) => r.cost <= card.balance);
+  const ready = rewards.filter((r) => r.cost <= card.balance && !(r.is_milestone && claimedMilestones.includes(r.id)));
+  const milestoneReady = ready.find((r) => r.is_milestone);
   const bg = design?.background_color ?? "#101828";
   const db = createAdminClient();
   const [wallets, { data: announcement }, referral, { data: booking }, { data: appts }, { data: mtz }, { data: myCoupons }] = await Promise.all([
@@ -73,7 +74,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
         <WalletCard merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
           balance={card.balance} customerName={card.customer?.first_name} rewardTitle={program.reward_title} serial={card.serial}
           backgroundColor={design?.background_color} foregroundColor={design?.foreground_color} labelColor={design?.label_color} accentColor={design?.accent_color}
-          stampIcon={design?.stamp_icon} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)}
+          stampIcon={design?.stamp_icon} milestones={[...rewards.filter((r) => r.is_milestone).map((r) => r.cost), program.stamps_required ?? 0]} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)}
           qr={active ? <LiveQr token={token} /> : <Lock className="size-8 text-ink-300" />} />
       </div>
 
@@ -100,7 +101,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
       {(ready.length > 0 || next) && (
         <section className={cn("mt-6 rounded-3xl p-5", ready.length ? "bg-ink-900 text-white" : "border border-border bg-surface")}>
           {ready.length > 0 ? (
-            <p className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-lime-300" />{t("rewardReady", { reward: ready[ready.length - 1]!.name })}</p>
+            <p className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-lime-300" />{milestoneReady && ready.every((r) => r.is_milestone) ? t("milestoneReady", { reward: milestoneReady.name }) : t("rewardReady", { reward: ready.filter((r) => !r.is_milestone).at(-1)?.name ?? ready.at(-1)!.name })}</p>
           ) : next && (
             <>
               <p className="text-sm font-medium">{t("toNext", { count: next.cost - card.balance, reward: next.name })}</p>

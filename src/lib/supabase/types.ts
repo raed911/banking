@@ -2594,6 +2594,7 @@ export type Database = {
           customer_id: string
           expires_at: string | null
           id: string
+          idempotency_key: string | null
           location_id: string | null
           merchant_id: string
           redeemed_at: string | null
@@ -2610,6 +2611,7 @@ export type Database = {
           customer_id: string
           expires_at?: string | null
           id?: string
+          idempotency_key?: string | null
           location_id?: string | null
           merchant_id: string
           redeemed_at?: string | null
@@ -2625,6 +2627,7 @@ export type Database = {
           customer_id?: string
           expires_at?: string | null
           id?: string
+          idempotency_key?: string | null
           location_id?: string | null
           merchant_id?: string
           redeemed_at?: string | null
@@ -2686,6 +2689,7 @@ export type Database = {
           id: string
           image_path: string | null
           is_active: boolean
+          is_milestone: boolean
           merchant_id: string
           name: string
           program_id: string
@@ -2702,6 +2706,7 @@ export type Database = {
           id?: string
           image_path?: string | null
           is_active?: boolean
+          is_milestone?: boolean
           merchant_id: string
           name: string
           program_id: string
@@ -2717,6 +2722,7 @@ export type Database = {
           id?: string
           image_path?: string | null
           is_active?: boolean
+          is_milestone?: boolean
           merchant_id?: string
           name?: string
           program_id?: string
@@ -3309,6 +3315,10 @@ export type Database = {
       }
       cancel_sale: { Args: { p_sale_id: string }; Returns: Json }
       card_announcement: { Args: { p_card_id: string }; Returns: Json }
+      card_claimed_milestones: {
+        Args: { p_card_id: string }
+        Returns: string[]
+      }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean

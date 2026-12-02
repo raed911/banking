@@ -1,4 +1,4 @@
-import { Coffee, Croissant, Heart, Pizza, Scissors, ShoppingBag, Sparkles, Star, IceCream, Dumbbell, type LucideIcon } from "lucide-react";
+import { Coffee, Croissant, Gift, Heart, Pizza, Scissors, ShoppingBag, Sparkles, Star, IceCream, Dumbbell, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const STAMP_ICONS: Record<string, LucideIcon> = {
@@ -26,13 +26,15 @@ export interface WalletCardProps {
   className?: string;
   compact?: boolean;
   hideBarcode?: boolean;
+  /** stamp positions (1-based) that unlock a gift on the way */
+  milestones?: number[];
 }
 
 /** Apple/Google Wallet-style loyalty pass preview. Pure presentational, used everywhere. */
 export function WalletCard({
   merchantName, programName, type, stampsRequired = 10, balance = 0, customerName, rewardTitle,
   backgroundColor = "#101828", foregroundColor = "#FFFFFF", labelColor = "#C6F36B", accentColor = "#C6F36B",
-  logoUrl, stripUrl, stampIcon = "coffee", serial, qr, className, compact, hideBarcode,
+  logoUrl, stripUrl, stampIcon = "coffee", serial, qr, className, compact, hideBarcode, milestones = [],
 }: WalletCardProps) {
   const Icon = STAMP_ICONS[stampIcon] ?? Coffee;
   const total = Math.max(1, Math.min(stampsRequired ?? 10, 20));
@@ -79,18 +81,21 @@ export function WalletCard({
           <div className={cn("grid gap-2 px-5 py-3", total <= 6 ? "grid-cols-6" : total <= 10 ? "grid-cols-5" : "grid-cols-7")} aria-label={`${filled} sur ${total}`}>
             {Array.from({ length: total }, (_, i) => {
               const on = i < filled;
+              const gift = milestones.includes(i + 1);
+              const Glyph = gift ? Gift : Icon;
               return (
                 <span
                   key={i}
-                  className="grid aspect-square place-items-center rounded-full border transition-all duration-500"
+                  data-milestone={gift || undefined}
+                  className={cn("grid aspect-square place-items-center rounded-full border transition-all duration-500", gift && !on && "border-2 border-dashed")}
                   style={{
-                    borderColor: on ? accentColor : `${foregroundColor}33`,
+                    borderColor: on ? accentColor : gift ? accentColor : `${foregroundColor}33`,
                     backgroundColor: on ? accentColor : "transparent",
-                    color: on ? backgroundColor : `${foregroundColor}55`,
+                    color: on ? backgroundColor : gift ? accentColor : `${foregroundColor}55`,
                     transitionDelay: `${i * 40}ms`,
                   }}
                 >
-                  <Icon className="size-[45%]" strokeWidth={2.2} />
+                  <Glyph className="size-[45%]" strokeWidth={2.2} />
                 </span>
               );
             })}

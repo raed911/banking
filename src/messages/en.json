@@ -273,7 +273,10 @@
       "delete": "Delete",
       "deleteConfirm": "Delete this reward?",
       "unlimited": "Unlimited",
-      "edit": "Edit"
+      "edit": "Edit",
+      "milestone": "Gift on the way",
+      "milestoneHint": "Given at this number of stamps without using them: the customer keeps going to the final reward. Once per card.",
+      "milestoneBadge": "On the way"
     },
     "units": {
       "stamps": "stamps",
@@ -383,7 +386,8 @@
         "title": "My coupons",
         "until": "until {date}",
         "open": "Open"
-      }
+      },
+      "milestoneReady": "Gift unlocked: {reward}! Show your card at checkout."
     },
     "coupon": {
       "title": "Your coupon",
@@ -434,7 +438,8 @@
       "earn": "+{amount} added",
       "redeem": "Reward redeemed: {reward}",
       "coupon": "Coupon applied: {coupon}",
-      "code": "Validation code {code}"
+      "code": "Validation code {code}",
+      "milestone": "Gift given: {reward}. The stamps stay on the card."
     },
     "errors": {
       "not_found": "Card not found.",
@@ -459,7 +464,8 @@
       "coupon_exhausted": "This coupon reached its limit.",
       "coupon_already_used": "This customer already used this coupon.",
       "invalid_amount": "Invalid amount.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "milestone_claimed": "This gift was already given on this card."
     },
     "couponNoCard": "Coupon without card",
     "couponNoCardHint": "For a customer without a loyalty card. The per-customer limit can't be checked without a card.",
@@ -488,7 +494,9 @@
       "status_used": "Already used",
       "status_expired": "Expired",
       "status_cancelled": "Cancelled"
-    }
+    },
+    "milestoneBadge": "On the way · keeps the stamps",
+    "milestoneClaimed": "Already given on this card"
   },
   "customers": {
     "title": "Customers",

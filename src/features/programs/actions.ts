@@ -83,9 +83,9 @@ export async function saveDesign(programId: string, _: ActionState, form: FormDa
 
 export async function saveReward(programId: string, rewardId: string | null, _: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId } = await requireMerchant("rewards.manage");
-  const parsed = rewardSchema.safeParse({ ...Object.fromEntries(form), is_active: bool(form, "is_active") });
+  const parsed = rewardSchema.safeParse({ ...Object.fromEntries(form), is_active: bool(form, "is_active"), is_milestone: bool(form, "is_milestone") });
   if (!parsed.success) return { error: "validation", fieldErrors: fieldErrorsFrom(parsed.error) };
-  const v = { name: parsed.data.name, description: parsed.data.description || null, cost: parsed.data.cost, stock: parsed.data.stock === "" || parsed.data.stock === undefined ? null : parsed.data.stock, is_active: parsed.data.is_active };
+  const v = { name: parsed.data.name, description: parsed.data.description || null, cost: parsed.data.cost, stock: parsed.data.stock === "" || parsed.data.stock === undefined ? null : parsed.data.stock, is_active: parsed.data.is_active, is_milestone: parsed.data.is_milestone };
   const supabase = await createClient();
   const { error } = rewardId
     ? await supabase.from("rewards").update(v).eq("id", id.parse(rewardId))

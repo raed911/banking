@@ -61,7 +61,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
         {tab === "design" && (
           <CardDesigner programId={id} merchantId={merchantId} merchantName={membership.merchant.name} canEdit={manage}
             program={{ name: program.name, type: program.type, stamps_required: program.stamps_required, reward_title: program.reward_title }}
-            design={design ?? null} />
+            design={design ?? null} milestones={[...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0]} />
         )}
         {tab === "rewards" && <RewardsManager programId={id} type={program.type} rewards={rewards ?? []} canEdit={can(permissions, "rewards.manage")} />}
         {tab === "enroll" && <EnrollmentManager programId={id} appUrl={publicEnv.NEXT_PUBLIC_APP_URL} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name} />}

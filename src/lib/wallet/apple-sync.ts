@@ -107,7 +107,8 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   let strip: Buffer | null = null;
   if (p!.type !== "points" && p!.stamps_required) {
     const bgData = stripImage ? `data:image/png;base64,${(await sharp(stripImage).resize(1125, 369, { fit: "cover" }).png().toBuffer()).toString("base64")}` : undefined;
-    strip = await sharp(Buffer.from(stampStripSvg({ required: p!.stamps_required, balance: card.balance, background: bg, filled: d?.accent_color ?? d?.label_color ?? "#C6F36B", empty: d?.foreground_color ?? "#FFFFFF", icon: d?.stamp_icon ?? "coffee", backgroundImage: bgData }))).png().toBuffer();
+    const { data: ms } = await db.from("rewards").select("cost").eq("program_id", card.program_id).eq("is_milestone", true).eq("is_active", true);
+    strip = await sharp(Buffer.from(stampStripSvg({ milestones: [...(ms ?? []).map((x) => x.cost), p!.stamps_required], required: p!.stamps_required, balance: card.balance, background: bg, filled: d?.accent_color ?? d?.label_color ?? "#C6F36B", empty: d?.foreground_color ?? "#FFFFFF", icon: d?.stamp_icon ?? "coffee", backgroundImage: bgData }))).png().toBuffer();
   } else if (stripImage) {
     strip = await sharp(stripImage).resize(1125, 369, { fit: "cover" }).png().toBuffer();
   }

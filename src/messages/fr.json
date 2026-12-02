@@ -273,7 +273,10 @@
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer cette récompense ?",
       "unlimited": "Illimité",
-      "edit": "Modifier"
+      "edit": "Modifier",
+      "milestone": "Cadeau en chemin",
+      "milestoneHint": "Offert dès ce nombre de tampons, sans les utiliser : le client continue jusqu'à la récompense finale. Une fois par carte.",
+      "milestoneBadge": "En chemin"
     },
     "units": {
       "stamps": "tampons",
@@ -383,7 +386,8 @@
         "title": "Mes coupons",
         "until": "jusqu'au {date}",
         "open": "Ouvrir"
-      }
+      },
+      "milestoneReady": "Cadeau débloqué : {reward} ! Montrez votre carte en caisse."
     },
     "coupon": {
       "title": "Votre coupon",
@@ -434,7 +438,8 @@
       "earn": "+{amount} ajouté{amount, plural, one {} other {s}}",
       "redeem": "Récompense validée : {reward}",
       "coupon": "Coupon appliqué : {coupon}",
-      "code": "Code de validation {code}"
+      "code": "Code de validation {code}",
+      "milestone": "Cadeau offert : {reward}. Les tampons restent sur la carte."
     },
     "errors": {
       "not_found": "Carte introuvable.",
@@ -459,7 +464,8 @@
       "coupon_exhausted": "Ce coupon a atteint sa limite.",
       "coupon_already_used": "Ce client a déjà utilisé ce coupon.",
       "invalid_amount": "Montant invalide.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "milestone_claimed": "Ce cadeau a déjà été offert sur cette carte."
     },
     "couponNoCard": "Coupon sans carte",
     "couponNoCardHint": "Pour un client sans carte de fidélité. La limite « par client » ne peut pas être vérifiée sans carte.",
@@ -488,7 +494,9 @@
       "status_used": "Déjà utilisé",
       "status_expired": "Expiré",
       "status_cancelled": "Annulé"
-    }
+    },
+    "milestoneBadge": "En chemin · garde les tampons",
+    "milestoneClaimed": "Déjà offert sur cette carte"
   },
   "customers": {
     "title": "Clients",

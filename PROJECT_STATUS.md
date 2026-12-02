@@ -30,6 +30,12 @@ time-boxed location campaigns with first-party analytics, admin usage view, Appl
 Google `merchantLocations` builders (unit-tested), automatic pass-refresh jobs, scheduler (pg_cron).
 ⏳ Goes live on phones when Apple/Google Wallet credentials are configured (Phase 7). Tested: SQL suite 002 + E2E.
 
+## Wallet coupons & gifts on the way (Dec 2026)
+- Staff give a coupon at the scanner → it becomes its own Apple (style "coupon", perforated edge) / Google (Offer) pass; scanning it uses it once and voids it. Hourly expiry + day-before reminder. Customer page `/k/[token]`.
+- Each coupon can have its own design (colours, name, logo, background photo) at `/dashboard/coupons/[id]/design`; empty = loyalty card design.
+- Rewards can be "gift on the way" (`rewards.is_milestone`): given at N stamps without using them, once per card cycle; gift icons on the stamp grid (web + Apple strip). Tests: `supabase/tests/010`, `011`, e2e `apple-wallet`, `coupon-design`, `milestone`.
+- Not yet verified on a real Android phone (Google Offer).
+
 ## Credentials status
 See `docs/SERVICES_AND_CREDENTIALS.md`. Configured: **Supabase**, **Vercel** (token as environment network secret) — URL + publishable key in `.env.local` (git-ignored); management access token stored as an encrypted environment network secret (never in code). Connection and SQL execution verified 2026-11-22.
 

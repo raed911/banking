@@ -21,8 +21,8 @@ type Design = { background_color: string; foreground_color: string; label_color:
 
 const COLOR_FIELDS = [["background_color", "background"], ["foreground_color", "foreground"], ["label_color", "label"], ["accent_color", "accent"]] as const;
 
-export function CardDesigner({ programId, merchantId, merchantName, program, design, canEdit }: {
-  programId: string; merchantId: string; merchantName: string; canEdit: boolean;
+export function CardDesigner({ programId, merchantId, merchantName, program, design, canEdit, milestones = [] }: {
+  programId: string; merchantId: string; merchantName: string; canEdit: boolean; milestones?: number[];
   program: { name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; reward_title: string | null };
   design: Design | null;
 }) {
@@ -133,7 +133,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
           <WalletCard merchantName={d.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
             balance={program.type === "points" ? 340 : Math.ceil((program.stamps_required ?? 10) * 0.6)} customerName="Leila B." rewardTitle={program.reward_title}
             backgroundColor={d.background_color} foregroundColor={d.foreground_color} labelColor={d.label_color} accentColor={d.accent_color}
-            stampIcon={d.stamp_icon} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
+            stampIcon={d.stamp_icon} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
         </div>
       </div>
     </ActionForm>

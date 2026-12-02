@@ -12,7 +12,7 @@ export type ScannedCard = {
   id: string; serial: string; balance: number; status: string;
   customer: { id: string; first_name: string; last_name: string | null; phone: string | null };
   program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; points_per_unit: number | null; max_earn_per_transaction: number; status: string };
-  rewards: { id: string; name: string; cost: number; stock: number | null }[];
+  rewards: { id: string; name: string; cost: number; stock: number | null; is_milestone: boolean; claimed: boolean }[];
 };
 export type OpResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string; meta?: Record<string, unknown> };
 
@@ -22,8 +22,11 @@ async function withRewards(cards: unknown[]): Promise<ScannedCard[]> {
   const list = cards as Omit<ScannedCard, "rewards">[];
   if (!list.length) return [];
   const supabase = await createClient();
-  const { data: rewards } = await supabase.from("rewards").select("id, name, cost, stock, program_id").in("program_id", [...new Set(list.map((c) => c.program.id))]).eq("is_active", true).order("cost");
-  return list.map((c) => ({ ...c, rewards: (rewards ?? []).filter((r) => r.program_id === c.program.id).map((r) => ({ id: r.id, name: r.name, cost: r.cost, stock: r.stock })) }));
+  const { data: rewards } = await supabase.from("rewards").select("id, name, cost, stock, program_id, is_milestone").in("program_id", [...new Set(list.map((c) => c.program.id))]).eq("is_active", true).order("cost");
+  const hasMilestones = (rewards ?? []).some((r) => r.is_milestone);
+  const claimed = new Map<string, string[]>();
+  if (hasMilestones) for (const c of list) claimed.set(c.id, ((await supabase.rpc("card_claimed_milestones", { p_card_id: c.id })).data as string[] | null) ?? []);
+  return list.map((c) => ({ ...c, rewards: (rewards ?? []).filter((r) => r.program_id === c.program.id).map((r) => ({ id: r.id, name: r.name, cost: r.cost, stock: r.stock, is_milestone: r.is_milestone, claimed: r.is_milestone && (claimed.get(c.id) ?? []).includes(r.id) })) }));
 }
 
 /** Resolves a scanned QR payload, a card serial or a phone number to the merchant's card(s). */

@@ -100,7 +100,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
       if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.([80, 60, 80]); return; }
       navigator.vibrate?.(60);
       setFeedback(success(r.data));
-      if (card && typeof r.data.balance === "number") setCard({ ...card, balance: r.data.balance as number });
+      if (typeof r.data.balance === "number") { const b = r.data.balance as number; setCard((cur) => cur && { ...cur, balance: b }); }
     });
   }
 
@@ -240,12 +240,15 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
                 {card.rewards.length === 0 ? <p className="text-sm text-fg-muted">{t("noRewards")}</p> : (
                   <ul className="space-y-2">
                     {card.rewards.map((r) => {
-                      const ok = card.balance >= r.cost && (r.stock == null || r.stock > 0);
+                      const ok = card.balance >= r.cost && (r.stock == null || r.stock > 0) && !r.claimed;
                       return (
                         <li key={r.id} className={cn("flex items-center gap-3 rounded-2xl border p-3", ok ? "border-lime-400 bg-lime-50" : "border-border opacity-60")}>
                           <Gift className="size-5 shrink-0 text-lime-700" />
-                          <span className="min-w-0 flex-1"><span className="block truncate font-medium">{r.name}</span><span className="text-xs text-fg-muted">{r.cost}</span></span>
-                          <Button size="sm" disabled={!ok || pending} onClick={() => run(() => redeem(card.id, r.id, crypto.randomUUID(), locationId), (d) => ({ tone: "success", text: t("success.redeem", { reward: r.name }), sub: d.redemption_code ? t("success.code", { code: String(d.redemption_code) }) : undefined }))}>{t("redeem")}</Button>
+                          <span className="min-w-0 flex-1"><span className="block truncate font-medium">{r.name}</span><span className="text-xs text-fg-muted">{r.cost}{r.is_milestone && <> · 🎁 {r.claimed ? t("milestoneClaimed") : t("milestoneBadge")}</>}</span></span>
+                          <Button size="sm" disabled={!ok || pending} onClick={() => run(() => redeem(card.id, r.id, crypto.randomUUID(), locationId), (d) => {
+                            if (d.milestone) setCard((cur) => cur && { ...cur, rewards: cur.rewards.map((x) => (x.id === r.id ? { ...x, claimed: true } : x)) });
+                            return { tone: "success", text: d.milestone ? t("success.milestone", { reward: r.name }) : t("success.redeem", { reward: r.name }), sub: d.redemption_code ? t("success.code", { code: String(d.redemption_code) }) : undefined };
+                          })}>{t("redeem")}</Button>
                         </li>
                       );
                     })}

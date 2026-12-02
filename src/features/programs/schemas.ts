@@ -36,6 +36,7 @@ export const rewardSchema = z.object({
   cost: optInt(1, 1_000_000),
   stock: z.union([z.literal(""), optInt(0, 1_000_000)]).optional(),
   is_active: z.coerce.boolean().default(true),
+  is_milestone: z.coerce.boolean().default(false),
 });
 
 export const linkSchema = z.object({
