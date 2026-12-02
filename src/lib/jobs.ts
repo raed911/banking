@@ -1,8 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { refreshWalletCard, refreshWalletCoupon, refreshWalletMerchant } from "@/lib/wallet/sync";
-import { integrationRow } from "@/lib/integrations";
-import { sendWalletCampaignBatch } from "@/lib/campaign-sender";
+import { sendEmailCampaignBatch, sendWalletCampaignBatch } from "@/lib/campaign-sender";
 import { notifyAppointment, type AppointmentEvent } from "@/lib/appointments/notify";
 
 type Job = { id: number; kind: string; payload: Record<string, string> };
@@ -28,11 +27,14 @@ export async function processCampaign(campaignId: string): Promise<Outcome> {
         if (!r.done) return { ok: false, error: "more_batches", deferSeconds: 5 };
         return { ok: true };
       }
-      const provider = c.channel === "email" ? "resend" : null;
-      const ready = provider ? ((await integrationRow(provider as never, c.merchant_id)) ?? (await integrationRow(provider as never, null)))?.status === "verified" : false;
-      // Delivery providers are not connected yet: keep the campaign scheduled and check again in an hour.
-      if (!ready) return { ok: false, error: `${c.channel}_channel_not_connected`, deferSeconds: 3600 };
-      return { ok: false, error: "sender_not_implemented", deferSeconds: 3600 };
+      if (c.channel === "email") {
+        const r = await sendEmailCampaignBatch(c.id);
+        // not connected yet → check again in an hour; rate limited → a minute
+        if (r.waiting) return { ok: false, error: r.waiting, deferSeconds: r.waiting === "email_channel_not_connected" ? 3600 : 60 };
+        if (!r.done) return { ok: false, error: "more_batches", deferSeconds: 2 };
+        return { ok: true };
+      }
+      return { ok: false, error: `${c.channel}_channel_not_connected`, deferSeconds: 3600 };
     }
 
 async function handle(job: Job): Promise<Outcome> {

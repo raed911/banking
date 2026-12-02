@@ -2,7 +2,7 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Apple, CheckCircle2, CircleAlert, CircleDashed, Download, ExternalLink, FileUp, PlugZap, Smartphone, Trash2 } from "lucide-react";
+import { Apple, CheckCircle2, Mail, CircleAlert, CircleDashed, Download, ExternalLink, FileUp, PlugZap, Smartphone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { generateAppleCsr, readAppleCertificate, removeIntegration, saveIntegration, testIntegration } from "@/features/integrations/actions";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ type Scope = { kind: "platform" } | { kind: "merchant" };
 const TONE = { not_configured: "neutral", configured: "warning", verified: "success", error: "danger" } as const;
 const ICON = { not_configured: CircleDashed, configured: CircleAlert, verified: CheckCircle2, error: CircleAlert };
 
-function Shell({ icon, title, desc, state, scope, provider, children }: { icon: React.ReactNode; title: string; desc: string; state: IntegrationState; scope: Scope; provider: "google_wallet" | "apple_wallet"; children: React.ReactNode }) {
+function Shell({ icon, title, desc, state, scope, provider, children }: { icon: React.ReactNode; title: string; desc: string; state: IntegrationState; scope: Scope; provider: "google_wallet" | "apple_wallet" | "resend"; children: React.ReactNode }) {
   const t = useTranslations("integ");
   const format = useFormatter();
   const [pending, start] = useTransition();
@@ -148,6 +148,30 @@ export function AppleWalletForm({ state, scope }: { state: IntegrationState; sco
             <Field label={t("apple.password")} htmlFor="a-pass-word" hint={state ? t("keepSecret") : t("apple.passwordHint")}><PasswordInput id="a-pass-word" name="password" autoComplete="new-password" /></Field>
           </div>
         </details>
+        <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
+      </ActionForm>
+    </Shell>
+  );
+}
+
+export function ResendForm({ state }: { state: IntegrationState }) {
+  const t = useTranslations("integ");
+  const scope = { kind: "platform" } as const;
+  const [key, setKey] = useState("");
+  const [res, action] = useActionState(async (p: Awaited<ReturnType<typeof saveIntegration>>, fd: FormData) => { const r = await saveIntegration(scope, "resend", p, fd); if (r?.ok) setKey(""); return r; }, null);
+  return (
+    <Shell icon={<Mail className="size-6" />} title={t("resend.title")} desc={t("resend.desc")} state={state} scope={scope} provider="resend">
+      <ActionForm action={action} className="space-y-4" autoComplete="off">
+        <FormAlert>{res?.error ? t(`errors.${res.error}` as "errors.generic") : null}</FormAlert>
+        <FormAlert tone="success">{res?.ok ? t("saved") : null}</FormAlert>
+        <Field label={t("resend.apiKey")} htmlFor="rs-key" hint={state?.hints.apiKey ? `${t("secretSaved", { hint: state.hints.apiKey })} · ${t("keepSecret")}` : t("resend.apiKeyHint")}>
+          <PasswordInput id="rs-key" name="apiKey" value={key} onChange={(e) => setKey(e.target.value)} required={!state?.hints.apiKey} placeholder="re_…" dir="ltr" autoComplete="off" />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("resend.fromEmail")} htmlFor="rs-from" hint={t("resend.fromEmailHint")}><Input id="rs-from" name="fromEmail" type="email" required defaultValue={state?.config.fromEmail ?? "no-reply@vayrocard.company"} dir="ltr" /></Field>
+          <Field label={t("resend.fromName")} htmlFor="rs-name"><Input id="rs-name" name="fromName" maxLength={60} defaultValue={state?.config.fromName ?? "VAYRO"} /></Field>
+        </div>
+        <p className="text-xs text-fg-muted">{t("resend.testHint")}</p>
         <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
       </ActionForm>
     </Shell>

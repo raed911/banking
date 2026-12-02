@@ -407,6 +407,13 @@
       "myCard": "عرض بطاقة الولاء",
       "minPurchase": "الحد الأدنى للشراء: {amount} د.ت",
       "terms": "الشروط"
+    },
+    "unsubscribe": {
+      "title": "إلغاء الاشتراك في الرسائل",
+      "body": "لن تصلك بعد الآن رسائل البريد من {name}. بطاقة الولاء تبقى فعّالة.",
+      "confirm": "إلغاء اشتراكي",
+      "doneTitle": "تم",
+      "doneBody": "لن تصلك بعد الآن رسائل البريد من {name}. بطاقة الولاء تبقى فعّالة."
     }
   },
   "scan": {
@@ -1623,7 +1630,20 @@
       "team_id_mismatch": "Team ID لا يطابق الشهادة.",
       "not_configured": "احفظ البيانات أولًا.",
       "wwdr_unavailable": "تعذّر تنزيل شهادة Apple الوسيطة (WWDR). حاول مجددًا.",
-      "signature_failed": "فشل توقيع الاختبار بهذه الشهادة."
+      "signature_failed": "فشل توقيع الاختبار بهذه الشهادة.",
+      "invalid_api_key": "مفتاح غير صالح: يبدأ بـ re_.",
+      "no_admin_email": "حسابك ليس له بريد للاختبار.",
+      "forbidden": "غير مسموح."
+    },
+    "resend": {
+      "title": "البريد الإلكتروني (Resend)",
+      "desc": "إرسال حملات البريد للتجار من نطاقك الموثّق.",
+      "apiKey": "مفتاح Resend API",
+      "apiKeyHint": "resend.com ← API Keys ← Create API key ← صلاحية «Sending access». يبدأ بـ re_",
+      "fromEmail": "عنوان المرسل",
+      "fromEmailHint": "على نطاق موثّق في Resend، مثلاً no-reply@vayrocard.company",
+      "fromName": "اسم المرسل الافتراضي",
+      "testHint": "«اختبار الاتصال» يرسل لك رسالة تجربة حقيقية."
     }
   },
   "auto": {

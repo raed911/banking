@@ -11,21 +11,28 @@ import { appleWwdrPem } from "@/lib/wallet/apple-wwdr";
 import { signManifest } from "@/lib/wallet/apple-pass";
 import type { ActionState } from "@/lib/action";
 
-type Provider = "google_wallet" | "apple_wallet";
+type Provider = "google_wallet" | "apple_wallet" | "resend";
 type Scope = { kind: "platform" } | { kind: "merchant" };
 
 async function resolveScope(scope: Scope) {
-  if (scope.kind === "platform") { const u = await requirePlatformAdmin(); return { merchantId: null as string | null, userId: u.id }; }
+  if (scope.kind === "platform") { const u = await requirePlatformAdmin(); return { merchantId: null as string | null, userId: u.id, email: u.email }; }
   const { merchantId, user } = await requireMerchant("integrations.manage");
-  return { merchantId, userId: user.id };
+  return { merchantId, userId: user.id, email: user.email };
 }
 export async function saveIntegration(scope: Scope, provider: Provider, _: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId, userId } = await resolveScope(scope);
+  if (provider === "resend" && merchantId) return { error: "forbidden" }; // email sending is a platform service
   const existing = await current(provider, merchantId);
   const prevSecrets = existing?.secret_ciphertext ? (JSON.parse(decryptSecret(existing.secret_ciphertext, aad(provider, merchantId))) as Record<string, string>) : {};
   const s = (k: string) => String(form.get(k) ?? "").trim();
   let config: Record<string, string>, secrets: Record<string, string>, hints: Record<string, string>;
-  if (provider === "google_wallet") {
+  if (provider === "resend") {
+    const p = z.object({ fromEmail: z.email().max(120), fromName: z.string().trim().min(1).max(60) }).safeParse({ fromEmail: s("fromEmail").toLowerCase(), fromName: s("fromName") || "VAYRO" });
+    if (!p.success) return { error: "validation" };
+    const apiKey = s("apiKey") || prevSecrets.apiKey || "";
+    if (!/^re_[A-Za-z0-9_]{10,200}$/.test(apiKey)) return { error: "invalid_api_key" };
+    config = p.data; secrets = { apiKey }; hints = { apiKey: hint(apiKey) };
+  } else if (provider === "google_wallet") {
     const p = z.object({ issuerId: z.string().regex(/^\d{10,25}$/), serviceAccountEmail: z.email().regex(/\.gserviceaccount\.com$/) }).safeParse({ issuerId: s("issuerId"), serviceAccountEmail: s("serviceAccountEmail") });
     if (!p.success) return { error: "validation" };
     let privateKey = s("privateKey") || prevSecrets.privateKey || "";
@@ -62,10 +69,12 @@ export async function saveIntegration(scope: Scope, provider: Provider, _: Actio
 }
 
 export async function testIntegration(scope: Scope, provider: Provider): Promise<{ ok: boolean; error?: string; detail?: string }> {
-  const { merchantId } = await resolveScope(scope);
+  const { merchantId, email } = await resolveScope(scope);
   const creds = await loadCredentials(provider, merchantId);
   if (!creds) return { ok: false, error: "not_configured" };
-  const result = provider === "google_wallet"
+  const result = provider === "resend"
+    ? await testResend(creds, email)
+    : provider === "google_wallet"
     ? await verifyGoogleCredentials({ issuerId: creds.config.issuerId!, serviceAccountEmail: creds.config.serviceAccountEmail!, privateKey: creds.secrets.privateKey! })
     : await testApple(creds);
   const db = createAdminClient();
@@ -82,6 +91,17 @@ export async function removeIntegration(scope: Scope, provider: Provider) {
   await (merchantId ? q.eq("merchant_id", merchantId) : q.is("merchant_id", null));
   await db.from("audit_logs").insert({ merchant_id: merchantId, actor_id: userId, actor_type: scope.kind === "platform" ? "admin" : "user", action: "integration.removed", entity_type: "integration", entity_id: provider });
   revalidatePath(scope.kind === "platform" ? "/admin/integrations" : "/dashboard/integrations");
+}
+
+/** Resend: a real test email to the admin who clicks "Test" (proves the key, the sender domain and delivery). */
+async function testResend(creds: { config: Record<string, string>; secrets: Record<string, string> }, to: string | undefined) {
+  if (!to) return { ok: false as const, error: "no_admin_email" };
+  const { sendOne, fromHeader } = await import("@/lib/email/resend");
+  const r = await sendOne({ apiKey: creds.secrets.apiKey!, fromEmail: creds.config.fromEmail!, fromName: creds.config.fromName! }, {
+    from: fromHeader(creds.config.fromName || "VAYRO", creds.config.fromEmail!), to: [to], subject: "VAYRO · test e-mail ✓",
+    html: "<p>Les e-mails VAYRO fonctionnent. ✓</p><p>VAYRO emails are working.</p>", text: "Les e-mails VAYRO fonctionnent. / VAYRO emails are working.",
+  });
+  return r.ok ? { ok: true as const, issuerName: to } : { ok: false as const, error: r.error };
 }
 
 /** Apple: certificate checks + Apple WWDR chain download + a real test signature. */

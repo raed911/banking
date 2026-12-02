@@ -407,6 +407,13 @@
       "myCard": "See my loyalty card",
       "minPurchase": "Minimum purchase: {amount} TND",
       "terms": "Terms"
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe from emails",
+      "body": "You will no longer receive emails from {name}. Your loyalty card stays active.",
+      "confirm": "Unsubscribe me",
+      "doneTitle": "Done",
+      "doneBody": "You will no longer receive emails from {name}. Your loyalty card stays active."
     }
   },
   "scan": {
@@ -1623,7 +1630,20 @@
       "team_id_mismatch": "Team ID doesn't match the certificate.",
       "not_configured": "Save the credentials first.",
       "wwdr_unavailable": "Couldn't download Apple's intermediate certificate (WWDR). Try again.",
-      "signature_failed": "The test signature failed with this certificate."
+      "signature_failed": "The test signature failed with this certificate.",
+      "invalid_api_key": "Invalid API key: it starts with re_.",
+      "no_admin_email": "Your account has no email address for the test.",
+      "forbidden": "Not allowed."
+    },
+    "resend": {
+      "title": "Emails (Resend)",
+      "desc": "Sends merchants' email campaigns from your verified domain.",
+      "apiKey": "Resend API key",
+      "apiKeyHint": "resend.com → API Keys → Create API key → permission \"Sending access\". Starts with re_",
+      "fromEmail": "Sender address",
+      "fromEmailHint": "On a domain verified at Resend, e.g. no-reply@vayrocard.company",
+      "fromName": "Default sender name",
+      "testHint": "\"Test connection\" sends you a real test email."
     }
   },
   "auto": {

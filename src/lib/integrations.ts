@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSecret } from "@/lib/crypto/vault";
 
-export type WalletProvider = "google_wallet" | "apple_wallet";
+export type WalletProvider = "google_wallet" | "apple_wallet" | "resend";
 export const secretAad = (p: WalletProvider, merchantId: string | null) => `${p}:${merchantId ?? "platform"}`;
 
 export async function integrationRow(provider: WalletProvider, merchantId: string | null) {

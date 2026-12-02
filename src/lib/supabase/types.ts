@@ -799,6 +799,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           email: string | null
+          email_unsubscribed_at: string | null
           enrolled_location_id: string | null
           first_name: string
           gender: string | null
@@ -825,6 +826,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           email?: string | null
+          email_unsubscribed_at?: string | null
           enrolled_location_id?: string | null
           first_name: string
           gender?: string | null
@@ -850,6 +852,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           email?: string | null
+          email_unsubscribed_at?: string | null
           enrolled_location_id?: string | null
           first_name?: string
           gender?: string | null

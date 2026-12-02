@@ -407,6 +407,13 @@
       "myCard": "Voir ma carte de fidélité",
       "minPurchase": "Achat minimum : {amount} TND",
       "terms": "Conditions"
+    },
+    "unsubscribe": {
+      "title": "Se désinscrire des e-mails",
+      "body": "Vous ne recevrez plus les e-mails de {name}. Votre carte de fidélité reste active.",
+      "confirm": "Me désinscrire",
+      "doneTitle": "C'est fait",
+      "doneBody": "Vous ne recevrez plus d'e-mails de {name}. Votre carte de fidélité reste active."
     }
   },
   "scan": {
@@ -1623,7 +1630,20 @@
       "team_id_mismatch": "Le Team ID ne correspond pas au certificat.",
       "not_configured": "Enregistrez d'abord les identifiants.",
       "wwdr_unavailable": "Impossible de récupérer le certificat intermédiaire Apple (WWDR). Réessayez.",
-      "signature_failed": "La signature de test a échoué avec ce certificat."
+      "signature_failed": "La signature de test a échoué avec ce certificat.",
+      "invalid_api_key": "Clé API invalide : elle commence par re_.",
+      "no_admin_email": "Votre compte n'a pas d'adresse e-mail pour le test.",
+      "forbidden": "Action non autorisée."
+    },
+    "resend": {
+      "title": "E-mails (Resend)",
+      "desc": "Envoi des campagnes e-mail des commerçants, depuis votre domaine vérifié.",
+      "apiKey": "Clé API Resend",
+      "apiKeyHint": "resend.com → API Keys → Create API key → permission « Sending access ». Commence par re_",
+      "fromEmail": "Adresse d'envoi",
+      "fromEmailHint": "Sur un domaine vérifié chez Resend, ex. no-reply@vayrocard.company",
+      "fromName": "Nom d'expéditeur par défaut",
+      "testHint": "« Tester la connexion » vous envoie un vrai e-mail de test."
     }
   },
   "auto": {
