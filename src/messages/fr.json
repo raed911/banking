@@ -990,7 +990,8 @@
       "deleteConfirm": "Supprimer ce point de vente ?",
       "limit": "Limite atteinte : ajoutez des points de vente à votre formule dans Facturation.",
       "error": "Une erreur est survenue.",
-      "usage": "{used} / {max} points de vente actifs"
+      "usage": "{used} / {max} points de vente actifs",
+      "limitPartner": "Limite atteinte : contactez {name} pour ajouter des points de vente à votre abonnement."
     },
     "reviews": {
       "title": "Google Maps & avis",

@@ -16,12 +16,12 @@ import { FormAlert } from "@/components/forms/form-alert";
 
 type Loc = { id: string; name: string; address: string | null; city: string | null; phone: string | null; is_active: boolean };
 
-function LocationForm({ loc, onDone }: { loc: Loc | null; onDone: () => void }) {
+function LocationForm({ loc, onDone, partnerName }: { loc: Loc | null; onDone: () => void; partnerName: string | null }) {
   const t = useTranslations("settings.locations");
   const [state, action] = useActionState(async (p: Awaited<ReturnType<typeof saveLocation>>, fd: FormData) => { const r = await saveLocation(loc?.id ?? null, p, fd); if (r?.ok) onDone(); return r; }, null);
   return (
     <ActionForm action={action} className="space-y-4">
-      <FormAlert>{state?.error === "limit" ? <>{t("limit")} <Link href="/dashboard/billing" className="underline">→</Link></> : state?.error ? t("error") : null}</FormAlert>
+      <FormAlert>{state?.error === "limit" ? (partnerName ? t("limitPartner", { name: partnerName }) : <>{t("limit")} <Link href="/dashboard/billing" className="underline">→</Link></>) : state?.error ? t("error") : null}</FormAlert>
       <Field label={t("name")} htmlFor="l-name"><Input id="l-name" name="name" required maxLength={80} defaultValue={loc?.name} /></Field>
       <Field label={t("address")} htmlFor="l-address"><Input id="l-address" name="address" maxLength={200} defaultValue={loc?.address ?? ""} /></Field>
       <div className="grid grid-cols-2 gap-3">
@@ -34,7 +34,7 @@ function LocationForm({ loc, onDone }: { loc: Loc | null; onDone: () => void }) 
   );
 }
 
-export function LocationsManager({ locations, canEdit }: { locations: Loc[]; canEdit: boolean }) {
+export function LocationsManager({ locations, canEdit, partnerName = null }: { locations: Loc[]; canEdit: boolean; partnerName?: string | null }) {
   const t = useTranslations("settings.locations");
   const [editing, setEditing] = useState<Loc | "new" | null>(null);
   const [pending, start] = useTransition();
@@ -55,7 +55,7 @@ export function LocationsManager({ locations, canEdit }: { locations: Loc[]; can
         ))}
       </div>
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        {editing !== null && <DialogContent title={editing === "new" ? t("add") : t("edit")}><LocationForm loc={editing === "new" ? null : editing} onDone={() => setEditing(null)} /></DialogContent>}
+        {editing !== null && <DialogContent title={editing === "new" ? t("add") : t("edit")}><LocationForm loc={editing === "new" ? null : editing} onDone={() => setEditing(null)} partnerName={partnerName} /></DialogContent>}
       </Dialog>
     </>
   );

@@ -990,7 +990,8 @@
       "deleteConfirm": "Delete this location?",
       "limit": "Limit reached: add locations to your plan in Billing.",
       "error": "Something went wrong.",
-      "usage": "{used} / {max} active locations"
+      "usage": "{used} / {max} active locations",
+      "limitPartner": "Limit reached: contact {name} to add points of sale to your subscription."
     },
     "reviews": {
       "title": "Google Maps & reviews",
