@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { dirFor, type Locale } from "@/i18n/config";
 import { BrandProvider } from "@/components/brand/brand-context";
 import { getBrand } from "@/lib/brand";
+import { partnerThemeVars, themeCss } from "@/lib/brand/palette";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/geist-mono";
 import "@fontsource/anton/400.css";
@@ -46,6 +47,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <body className="min-h-dvh">
+        {/* partner's domain: the whole interface takes the partner's colours (accent scale + dark surfaces) */}
+        {brand.partnerId && <style id="partner-theme" dangerouslySetInnerHTML={{ __html: themeCss(partnerThemeVars(brand.primary, brand.accent)) }} />}
         <NextIntlClientProvider>
           <BrandProvider value={{ partner: !!brand.partnerId, name: brand.name, logoUrl: brand.logoUrl, primary: brand.primary, accent: brand.accent }}>
             <TooltipProvider>{children}</TooltipProvider>

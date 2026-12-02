@@ -13,7 +13,9 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { saveCouponDesign } from "@/features/coupons/actions";
 import { contrastRatio } from "@/features/programs/schemas";
-import { PRESETS } from "@/lib/design-presets";
+import { presetsFor } from "@/lib/design-presets";
+import { partnerThemeVars } from "@/lib/brand/palette";
+import { useBrand } from "@/components/brand/brand-context";
 import { createClient } from "@/lib/supabase/client";
 import { BRAND_BUCKET, publicAssetUrl } from "@/lib/storage";
 import type { CouponDesign } from "@/lib/wallet/coupon-pass";
@@ -26,6 +28,7 @@ export function CouponDesigner({ couponId, merchantId, code, name, headline, own
 }) {
   const t = useTranslations("coupons");
   const td = useTranslations("programs.design");
+  const brand = useBrand();
   const [state, action] = useActionState(saveCouponDesign.bind(null, couponId, false), null);
   const [resetState, resetAction] = useActionState(saveCouponDesign.bind(null, couponId, true), null);
   const [d, setD] = useState<CouponDesign>(own ?? inherited);
@@ -58,7 +61,7 @@ export function CouponDesigner({ couponId, merchantId, code, name, headline, own
           <CardHeader><div><CardTitle>{td("presets")}</CardTitle><CardDescription>{t("designDesc")}</CardDescription></div></CardHeader>
           <CardContent className="space-y-6">
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+              {presetsFor(brand, partnerThemeVars).map((p) => (
                 <button type="button" key={p.name} disabled={!canEdit} onClick={() => setD((s) => ({ ...s, background_color: p.c[0], foreground_color: p.c[1], label_color: p.c[2], accent_color: p.c[3] }))}
                   className="flex items-center gap-2 rounded-full border border-border-strong py-1 pe-3 ps-1 text-sm font-medium transition hover:border-ink-400">
                   <span className="relative size-6 overflow-hidden rounded-full ring-1 ring-black/10" style={{ background: p.c[0] }}><span className="absolute bottom-0 end-0 size-3 rounded-tl-full" style={{ background: p.c[3] }} /></span>

@@ -46,6 +46,10 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await m.locator("form button[type=submit]").click();
     await m.waitForURL(/\/dashboard/);
     await expect(m.locator("body")).not.toContainText("VAYRO");
+    // the interface takes the partner's colours instead of VAYRO's lime and navy
+    const vars = await m.evaluate(() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue("--color-lime-300").trim().toLowerCase(), c.getPropertyValue("--color-ink-900").trim().toLowerCase()]; });
+    expect(vars[0]).not.toBe("#c6f36b");
+    expect(vars[1]).not.toBe("#101828");
     const { data: merchant } = await db.from("merchants").select("id, partner_id").eq("created_by", merchantUser.id).single();
     expect(merchant!.partner_id).toBe(partner!.id);
     await m.goto(`${base}/dashboard/billing`);

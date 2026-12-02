@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export type WorkspaceOption = { id: string; name: string; role: string; color: string };
 
 function Mark({ name, color, className }: { name: string; color: string; className?: string }) {
-  return <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-ink-900", className)} style={{ background: color === "#101828" ? "#C6F36B" : color }}>{name.slice(0, 1).toUpperCase()}</span>;
+  return <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-sm font-bold text-ink-900", className)} style={{ background: color === "#101828" ? "var(--color-lime-300)" : color }}>{name.slice(0, 1).toUpperCase()}</span>;
 }
 
 export function WorkspaceSwitcher({ workspaces, activeId, tone = "dark" }: { workspaces: WorkspaceOption[]; activeId: string; tone?: "dark" | "light" }) {

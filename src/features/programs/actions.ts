@@ -1,4 +1,6 @@
 "use server";
+import { brandForMerchant } from "@/lib/brand";
+import { partnerThemeVars } from "@/lib/brand/palette";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { refreshWalletMerchant } from "@/lib/wallet/sync";
@@ -28,9 +30,13 @@ export async function createProgram(_: ActionState, form: FormData): Promise<Act
   }).select("id").single();
   if (error || !program) return { error: error?.code === "42501" ? "forbidden" : "generic" };
 
-  const accent = membership.merchant.brand_color === "#101828" ? "#C6F36B" : membership.merchant.brand_color;
+  // first card design: the merchant's colour, else the platform's (VAYRO navy + lime, or the partner's own colours)
+  const brand = await brandForMerchant(merchantId);
+  const theme = brand.partnerId ? partnerThemeVars(brand.primary, brand.accent) : null;
+  const accent = membership.merchant.brand_color !== "#101828" ? membership.merchant.brand_color : theme ? theme["--color-lime-300"]! : "#C6F36B";
+  const background = theme ? theme["--color-ink-900"]! : "#101828";
   await Promise.all([
-    supabase.from("card_designs").insert({ program_id: program.id, merchant_id: merchantId, background_color: "#101828", foreground_color: "#FFFFFF", label_color: accent, accent_color: accent, logo_text: membership.merchant.name }),
+    supabase.from("card_designs").insert({ program_id: program.id, merchant_id: merchantId, background_color: background, foreground_color: "#FFFFFF", label_color: accent, accent_color: accent, logo_text: membership.merchant.name }),
     v.type !== "points" && v.reward_title
       ? supabase.from("rewards").insert({ merchant_id: merchantId, program_id: program.id, name: v.reward_title, cost: v.stamps_required! })
       : Promise.resolve(),

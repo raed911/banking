@@ -8,3 +8,11 @@ export const PRESETS: { name: string; c: [string, string, string, string] }[] = 
   { name: "Ivory", c: ["#FAF7F0", "#1B1B1B", "#8A6D3B", "#1B1B1B"] },
 ];
 
+
+/** On a partner's domain the two platform themes ("VAYRO" navy + lime, "Lime") become the partner's own colours. */
+export function presetsFor(brand: { partner: boolean; name: string; primary: string; accent: string }, themeOf: (p: string, a: string) => Record<string, string>) {
+  if (!brand.partner) return PRESETS;
+  const v = themeOf(brand.primary, brand.accent);
+  const dark = v["--color-ink-900"]!, accent = v["--color-lime-300"]!;
+  return [{ name: brand.name, c: [dark, "#FFFFFF", accent, accent] as [string, string, string, string] }, { name: `${brand.name} 2`, c: [accent, dark, dark, dark] as [string, string, string, string] }, ...PRESETS.slice(2)];
+}

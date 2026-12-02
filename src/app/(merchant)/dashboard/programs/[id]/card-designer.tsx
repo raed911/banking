@@ -15,7 +15,9 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { createClient } from "@/lib/supabase/client";
 import { BRAND_BUCKET, publicAssetUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-import { PRESETS } from "@/lib/design-presets";
+import { presetsFor } from "@/lib/design-presets";
+import { partnerThemeVars } from "@/lib/brand/palette";
+import { useBrand } from "@/components/brand/brand-context";
 
 type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null };
 
@@ -28,6 +30,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
 }) {
   const t = useTranslations("programs.design");
   const tf = useTranslations("programs");
+  const brand = useBrand();
   const [state, action] = useActionState(saveDesign.bind(null, programId), null);
   const [d, setD] = useState<Design>(design ?? { background_color: "#101828", foreground_color: "#FFFFFF", label_color: "#C6F36B", accent_color: "#C6F36B", stamp_icon: "coffee", logo_text: merchantName, logo_path: null, strip_path: null });
   const [uploading, setUploading] = useState<"logo" | "strip" | null>(null);
@@ -58,7 +61,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
           <CardHeader><div><CardTitle>{t("presets")}</CardTitle><CardDescription>{t("desc")}</CardDescription></div></CardHeader>
           <CardContent className="space-y-6">
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+              {presetsFor(brand, partnerThemeVars).map((p) => (
                 <button type="button" key={p.name} disabled={!canEdit} onClick={() => setD((s) => ({ ...s, background_color: p.c[0], foreground_color: p.c[1], label_color: p.c[2], accent_color: p.c[3] }))}
                   className="group flex items-center gap-2 rounded-full border border-border-strong py-1 pe-3 ps-1 text-sm font-medium transition hover:border-ink-400">
                   <span className="relative size-6 overflow-hidden rounded-full ring-1 ring-black/10" style={{ background: p.c[0] }}><span className="absolute bottom-0 end-0 size-3 rounded-tl-full" style={{ background: p.c[3] }} /></span>
