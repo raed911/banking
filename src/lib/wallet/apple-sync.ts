@@ -182,13 +182,13 @@ export async function loadIssuedCoupon(issuedId: string) {
   return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: d, locations: locs ?? [] };
 }
 
-export async function couponStripPng(x: Awaited<ReturnType<typeof loadIssuedCoupon>>, withBadge: boolean) {
+export async function couponStripPng(x: Awaited<ReturnType<typeof loadIssuedCoupon>>, withBadge: boolean, height = 432) {
   const { ic, merchant: m, design: d } = x;
   const fresh = ic.status === "active" && Date.now() - +new Date(ic.created_at) < 3 * 86400000;
   return renderCouponStrip({
     headline: couponHeadline(ic.coupon.kind, ic.coupon.value, m.locale), subtitle: couponSubtitle(m.locale),
     badge: withBadge && fresh ? couponBadge(m.locale) : null,
-    background: d?.background_color ?? "#7C2D4B", foreground: d?.foreground_color ?? "#FFFFFF", accent: d?.accent_color ?? "#C6F36B",
+    background: d?.background_color ?? "#7C2D4B", foreground: d?.foreground_color ?? "#FFFFFF", accent: d?.accent_color ?? "#C6F36B", height,
   });
 }
 
@@ -213,8 +213,8 @@ export async function buildAppleCouponPass(issuedId: string, creds: AppleCreds) 
   }
   const strip = await couponStripPng(x, true);
   files["strip@3x.png"] = strip;
-  files["strip@2x.png"] = await sharp(strip).resize(750, 246).png().toBuffer();
-  files["strip.png"] = await sharp(strip).resize(375, 123).png().toBuffer();
+  files["strip@2x.png"] = await sharp(strip).resize(750, 288).png().toBuffer();
+  files["strip.png"] = await sharp(strip).resize(375, 144).png().toBuffer();
   return { pkpass: packagePass(files, { certPem: creds.certPem, keyPem: creds.keyPem }, await appleWwdrPem()), ic };
 }
 

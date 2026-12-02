@@ -6,7 +6,8 @@ import { ImageResponse } from "next/og";
 /**
  * The coupon's strip: big offer ("-20%") in Anton, optional "NOUVEAU" pill and subtitle.
  * Rendered with Satori (fonts bundled under assets/fonts, so it never depends on system fonts).
- * Apple strip @3x = 1125×369; Google hero = 1032×336 (same ratio is fine).
+ * Apple coupon strip @3x = 1125×432 (375×144 pt — a store card is shorter; a wrong ratio gets cropped at the sides);
+ * Google hero = 1125×369.
  */
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 600; style: "normal" }[]> | null = null;
 function loadFonts() {
@@ -24,23 +25,34 @@ function shade(hex: string, amount: number) {
   const f = (c: number) => Math.max(0, Math.min(255, Math.round(amount < 0 ? c * (1 + amount) : c + (255 - c) * amount)));
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => f(c).toString(16).padStart(2, "0")).join("")}`;
 }
+function luminance(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return 0;
+  const n = parseInt(m[1]!, 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
 const latinOnly = (s: string) => /^[\x20-\x7EÀ-ſ’'«»–—…]*$/.test(s);
 
 export async function renderCouponStrip(opts: { headline: string; subtitle?: string | null; badge?: string | null; background: string; foreground?: string; accent?: string; width?: number; height?: number }) {
-  const W = opts.width ?? 1125, H = opts.height ?? 369;
+  const W = opts.width ?? 1125, H = opts.height ?? 432;
   const fg = opts.foreground ?? "#FFFFFF";
   const accent = opts.accent ?? "#C6F36B";
   const bg = /^#[0-9a-f]{6}$/i.test(opts.background) ? opts.background : "#7C2D4B";
   // Satori cannot shape Arabic script: Latin subtitles only (the coupon name is shown natively by the Wallet below the strip)
   const subtitle = opts.subtitle && latinOnly(opts.subtitle) ? opts.subtitle : null;
-  const headSize = opts.headline.length <= 5 ? 230 : opts.headline.length <= 8 ? 175 : 130;
+  const headSize = Math.round((opts.headline.length <= 5 ? 230 : opts.headline.length <= 8 ? 175 : 130) * Math.min(1, H / 369));
+  // light backgrounds get a softer gradient; the badge text is dark or light depending on the badge colour
+  const light = luminance(bg) > 0.5;
+  const from = shade(bg, light ? -0.07 : -0.28), to = shade(bg, light ? -0.02 : 0.12);
+  const badgeText = luminance(accent) > 0.35 ? "#0F172A" : "#FFFFFF";
   const res = new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 70px", gap: 48, color: fg, backgroundImage: `linear-gradient(115deg, ${shade(bg, -0.28)} 0%, ${bg} 55%, ${shade(bg, 0.12)} 100%)` }}>
+      <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 90px", gap: 48, color: fg, backgroundImage: `linear-gradient(115deg, ${from} 0%, ${bg} 55%, ${to} 100%)` }}>
         <div style={{ display: "flex", fontFamily: "Anton", fontSize: headSize, lineHeight: 1, letterSpacing: -4 }}>{opts.headline}</div>
         {(opts.badge || subtitle) && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18, maxWidth: W * 0.4 }}>
-            {opts.badge && <div style={{ display: "flex", background: accent, color: "#0F172A", fontFamily: "Plex", fontSize: 34, padding: "6px 22px", borderRadius: 999 }}>{opts.badge}</div>}
+            {opts.badge && <div style={{ display: "flex", background: accent, color: badgeText, fontFamily: "Plex", fontSize: 34, padding: "6px 22px", borderRadius: 999 }}>{opts.badge}</div>}
             {subtitle && <div style={{ display: "flex", fontFamily: "Plex", fontSize: 46, lineHeight: 1.2 }}>{subtitle}</div>}
           </div>
         )}
