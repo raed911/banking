@@ -68,7 +68,11 @@
     "codeSubmit": "Confirm",
     "codeNotReceived": "Didn't get it? Check your spam folder, or",
     "codeResend": "send a new code",
-    "codeResent": "New code sent."
+    "codeResent": "New code sent.",
+    "sendCode": "Get a code",
+    "resetCodeTitle": "New password",
+    "resetCodeBody": "If an account exists for {email}, a 6-digit code was just sent there (valid 10 minutes). Enter it with your new password.",
+    "resetCodeSubmit": "Change password"
   },
   "onboarding": {
     "title": "Tell us about your business",

@@ -101,7 +101,32 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   if (!(await allow("reset", 5, 3600))) return { error: "rate_limited" };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset-password` });
-  return { ok: true }; // same answer whether or not the account exists
+  return { ok: true, data: { email: parsed.data.email } }; // same answer whether or not the account exists
+}
+
+/** Password reset by the 6-digit code from the email (valid 10 minutes), then the new password, in one step. */
+export async function resetPasswordWithCode(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = z.object({ email, code: z.string().regex(/^\d{6}$/), password }).safeParse({
+    email: form.get("email"), code: String(form.get("code") ?? "").replace(/\s/g, ""), password: form.get("password"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.path[0] === "password" ? "weak_password" : "invalid_code" };
+  if (!(await allow("reset-code", 10, 600, parsed.data.email))) return { error: "rate_limited" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "recovery" });
+  if (error) return { error: "invalid_code" };
+  const { error: e2 } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (e2) return { error: mapAuthError(e2.code) };
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/account/mfa?next=/dashboard");
+  redirect("/dashboard");
+}
+
+export async function resendResetCode(emailAddress: string) {
+  const parsed = email.safeParse(emailAddress);
+  if (!parsed.success) return { ok: false as const, error: "invalid_email" };
+  if (!(await allow("reset", 5, 3600))) return { ok: false as const, error: "rate_limited" };
+  await (await createClient()).auth.resetPasswordForEmail(parsed.data, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset-password` });
+  return { ok: true as const };
 }
 
 export async function updatePassword(_: ActionState, form: FormData): Promise<ActionState> {
