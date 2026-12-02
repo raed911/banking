@@ -863,7 +863,9 @@
       "total": "Total",
       "payments": "Paiements reçus",
       "view": "Voir"
-    }
+    },
+    "partnerTitle": "Abonnement géré par {name}",
+    "partnerBody": "Votre abonnement est activé et renouvelé par {name}. Contactez-le pour le prolonger ou changer de formule."
   },
   "settings": {
     "title": "Paramètres",

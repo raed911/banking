@@ -863,7 +863,9 @@
       "total": "Total",
       "payments": "Payments received",
       "view": "View"
-    }
+    },
+    "partnerTitle": "Subscription managed by {name}",
+    "partnerBody": "Your subscription is activated and renewed by {name}. Contact them to extend it or change plans."
   },
   "settings": {
     "title": "Settings",

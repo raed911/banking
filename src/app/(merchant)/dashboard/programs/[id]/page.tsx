@@ -1,3 +1,4 @@
+import { baseUrlForMerchant } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -5,7 +6,6 @@ import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { requireMerchant } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
-import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { ProgramForm } from "../program-form";
@@ -21,6 +21,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
   const { id } = await params;
   const tab = (TABS as readonly string[]).includes((await searchParams).tab ?? "") ? ((await searchParams).tab as (typeof TABS)[number]) : "design";
   const { merchantId, membership, permissions } = await requireMerchant();
+  const publicBase = await baseUrlForMerchant(merchantId);
   const t = await getTranslations("programs");
   const supabase = await createClient();
   const { data: program } = await supabase.from("loyalty_programs").select("*").eq("id", id).eq("merchant_id", merchantId).maybeSingle();
@@ -64,7 +65,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
             design={design ?? null} milestones={[...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0]} />
         )}
         {tab === "rewards" && <RewardsManager programId={id} type={program.type} rewards={rewards ?? []} canEdit={can(permissions, "rewards.manage")} />}
-        {tab === "enroll" && <EnrollmentManager programId={id} appUrl={publicEnv.NEXT_PUBLIC_APP_URL} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name} />}
+        {tab === "enroll" && <EnrollmentManager programId={id} appUrl={publicBase} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name} />}
         {tab === "settings" && (manage ? <ProgramForm merchantName={membership.merchant.name} program={program} /> : null)}
       </div>
     </div>

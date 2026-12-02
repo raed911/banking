@@ -1,6 +1,14 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "./config";
+import { getBrand } from "@/lib/brand";
+
+type Tree = { [k: string]: string | Tree };
+function rebrand(t: Tree, name: string): Tree {
+  const out: Tree = {};
+  for (const [k, v] of Object.entries(t)) out[k] = typeof v === "string" ? v.replaceAll("VAYRO", name) : rebrand(v, name);
+  return out;
+}
 
 function fromAcceptLanguage(header: string | null): Locale | null {
   if (!header) return null;
@@ -16,9 +24,12 @@ export default getRequestConfig(async () => {
   const locale: Locale = isLocale(cookieLocale)
     ? cookieLocale
     : fromAcceptLanguage((await headers()).get("accept-language")) ?? defaultLocale;
+  const messages = (await import(`../messages/${locale}.json`)).default;
+  // white-label: every "VAYRO" in the interface becomes the partner's name
+  const brand = await getBrand();
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
+    messages: brand.partnerId ? rebrand(messages, brand.name) : messages,
     timeZone: "Africa/Tunis",
   };
 });

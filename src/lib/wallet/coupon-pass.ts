@@ -57,7 +57,7 @@ export function validityValue(ic: { status: IssuedStatus; expires_at: string | n
 }
 
 export type CouponPassContext = {
-  appUrl: string; passTypeIdentifier: string; teamIdentifier: string;
+  appUrl: string; serviceUrl?: string; passTypeIdentifier: string; teamIdentifier: string;
   merchant: { name: string; locale: string; maps_url?: string | null; review_url?: string | null };
   design: { background_color: string; foreground_color: string; label_color: string; logo_text: string | null } | null;
   locations: GeoLocation[];
@@ -84,7 +84,7 @@ export function buildCouponPassJson(ctx: CouponPassContext, c: CouponPassData) {
     foregroundColor: hexToRgb(ctx.design?.foreground_color, "rgb(255,255,255)"),
     labelColor: hexToRgb(ctx.design?.label_color, "rgb(249,198,216)"),
     sharingProhibited: true,
-    webServiceURL: `${ctx.appUrl}/api/wallet/apple/ws`,
+    webServiceURL: `${ctx.serviceUrl ?? ctx.appUrl}/api/wallet/apple/ws`,
     authenticationToken: c.authenticationToken,
     barcodes: [{ format: "PKBarcodeFormatQR", message: `VYC.${c.serial}`, messageEncoding: "iso-8859-1", altText: c.serial }],
     ...(c.expires_at ? { expirationDate: c.expires_at } : {}),

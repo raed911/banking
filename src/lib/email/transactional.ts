@@ -4,6 +4,7 @@ import { fromHeader, isTestAddress, resendCreds, sendOne } from "./resend";
 import { escapeHtml, renderBrandedEmail } from "./template";
 import { unsubscribeToken } from "./unsubscribe";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
+import { baseUrlForMerchant } from "@/lib/brand";
 
 /**
  * Automatic emails (queued by database triggers, sent by the job worker).
@@ -45,14 +46,15 @@ async function deliver(to: string, subject: string, html: string, text: string, 
 /** Welcome email with the card link (and the referral invitation when the program has one). */
 export async function sendWelcomeEmail(cardId: string) {
   const db = createAdminClient();
-  const { data: card } = await db.from("loyalty_cards").select("id, public_token, referral_code, program_id, customer_id, customer:customers(first_name, email, email_unsubscribed_at), program:loyalty_programs(name, type, stamps_required, reward_title, referral_enabled, referral_reward), merchant:merchants(name, email, locale, logo_path, brand_color)").eq("id", cardId).maybeSingle();
+  const { data: card } = await db.from("loyalty_cards").select("id, merchant_id, public_token, referral_code, program_id, customer_id, customer:customers(first_name, email, email_unsubscribed_at), program:loyalty_programs(name, type, stamps_required, reward_title, referral_enabled, referral_reward), merchant:merchants(name, email, locale, logo_path, brand_color)").eq("id", cardId).maybeSingle();
   const cust = card?.customer;
   if (!card || !cust?.email || cust.email_unsubscribed_at || !card.merchant || !card.program) return { ok: true as const, skipped: "no_email" };
   const m = card.merchant, p = card.program, l = lang(m.locale);
   const { data: ref } = await db.from("referrals").select("referrer:customers!referrals_referrer_customer_id_fkey(first_name)").eq("referred_card_id", card.id).maybeSingle();
   const reward = p.referral_reward ?? 1;
   const code = p.referral_enabled ? await programJoinCode(card.program_id) : null;
-  const invite = code ? referralUrl(code, card.referral_code) : null;
+  const base = await baseUrlForMerchant(card.merchant_id);
+  const invite = code ? referralUrl(code, card.referral_code, base) : null;
   const paragraphs = [
     fill(T.welcomeCard[l], { prog: p.name }),
     ...(p.type !== "points" && p.stamps_required && p.reward_title ? [fill(T.welcomeGoal[l], { n: p.stamps_required, r: p.reward_title })] : []),
@@ -60,12 +62,12 @@ export async function sendWelcomeEmail(cardId: string) {
     T.welcomeWallet[l],
   ];
   const extraHtml = invite ? `<table role="presentation" width="100%" style="margin:4px 0 18px"><tr><td style="background:#f9fafb;border-radius:14px;padding:16px"><div style="font-weight:700;font-size:16px;color:#111827;margin-bottom:6px">🎁 ${escapeHtml(T.inviteTitle[l])}</div><div style="font-size:14px;color:#374151;line-height:1.5">${escapeHtml(fill(T.inviteBody[l], { n: reward }))}</div><div style="margin-top:8px;font-size:14px"><a href="${escapeHtml(invite)}" style="color:#111827;word-break:break-all">${escapeHtml(invite)}</a></div></td></tr></table>` : undefined;
-  const unsub = `${app()}/u/${unsubscribeToken(card.customer_id)}`;
+  const unsub = `${base}/u/${unsubscribeToken(card.customer_id)}`;
   const title = fill(T.welcomeTitle[l], { m: m.name, p: cust.first_name ?? "" });
   const { html, text } = renderBrandedEmail({
     locale: l, headerName: m.name, logoUrl: logo(m.logo_path), color: m.brand_color, title, paragraphs,
     extraHtml, extraText: invite ? `${T.inviteTitle[l]} : ${invite}` : undefined,
-    cta: { label: T.openCard[l], url: `${app()}/c/${card.public_token}` }, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
+    cta: { label: T.openCard[l], url: `${base}/c/${card.public_token}` }, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
   });
   return deliver(cust.email, title, html, text, m.name, m.email, unsub);
 }
@@ -73,17 +75,18 @@ export async function sendWelcomeEmail(cardId: string) {
 /** Tells the referrer that their friend came and how many stamps they earned. */
 export async function sendReferralRewardEmail(referralId: string) {
   const db = createAdminClient();
-  const { data: r } = await db.from("referrals").select("reward, referrer_card_id, referrer_customer_id, referrer:customers!referrals_referrer_customer_id_fkey(first_name, email, email_unsubscribed_at), referred:customers!referrals_referred_customer_id_fkey(first_name), merchant:merchants(name, email, locale, logo_path, brand_color)").eq("id", referralId).maybeSingle();
+  const { data: r } = await db.from("referrals").select("reward, merchant_id, referrer_card_id, referrer_customer_id, referrer:customers!referrals_referrer_customer_id_fkey(first_name, email, email_unsubscribed_at), referred:customers!referrals_referred_customer_id_fkey(first_name), merchant:merchants(name, email, locale, logo_path, brand_color)").eq("id", referralId).maybeSingle();
   const who = r?.referrer;
   if (!r || !who?.email || who.email_unsubscribed_at || !r.merchant) return { ok: true as const, skipped: "no_email" };
   const { data: card } = await db.from("loyalty_cards").select("public_token").eq("id", r.referrer_card_id).maybeSingle();
   const m = r.merchant, l = lang(m.locale);
   const title = fill(T.refTitle[l], { p: who.first_name ?? "" });
-  const unsub = `${app()}/u/${unsubscribeToken(r.referrer_customer_id)}`;
+  const base = await baseUrlForMerchant(r.merchant_id);
+  const unsub = `${base}/u/${unsubscribeToken(r.referrer_customer_id)}`;
   const { html, text } = renderBrandedEmail({
     locale: l, headerName: m.name, logoUrl: logo(m.logo_path), color: m.brand_color, title,
     paragraphs: [fill(T.refBody[l], { f: r.referred?.first_name ?? "", m: m.name, n: r.reward ?? 1 }), T.refMore[l]],
-    cta: card ? { label: T.openCard[l], url: `${app()}/c/${card.public_token}` } : null, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
+    cta: card ? { label: T.openCard[l], url: `${base}/c/${card.public_token}` } : null, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
   });
   return deliver(who.email, title, html, text, m.name, m.email, unsub);
 }

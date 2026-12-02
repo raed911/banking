@@ -1,4 +1,5 @@
 "use server";
+import { getBrand } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +58,7 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/confirm?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}`,
       data: { full_name: parsed.data.fullName, locale: await getLocale() },
     },
   });
@@ -73,7 +74,7 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   if (!parsed.success) return { error: "invalid_email" };
   if (!(await allow("reset", 5, 3600))) return { error: "rate_limited" };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/confirm?next=/reset-password` });
+  await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset-password` });
   return { ok: true }; // same answer whether or not the account exists
 }
 
@@ -90,4 +91,10 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+/** Links in sign-up / reset emails bring people back to the domain they used (VAYRO or a partner's). */
+async function siteUrl() {
+  const b = await getBrand();
+  return b.domain ? `https://${b.domain}` : publicEnv.NEXT_PUBLIC_APP_URL;
 }

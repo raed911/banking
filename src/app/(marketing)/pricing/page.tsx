@@ -1,3 +1,4 @@
+import { redirectIfPartnerDomain } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 import { Faq, FinalCta } from "@/components/marketing/sections";
@@ -10,6 +11,7 @@ export async function generateMetadata() {
 }
 
 export default async function PricingPage() {
+  await redirectIfPartnerDomain();
   const t = await getTranslations("site.pricing");
   const prices = await getPublicPrices();
   return (

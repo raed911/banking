@@ -4,6 +4,8 @@ import { getLocale } from "next-intl/server";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { dirFor, type Locale } from "@/i18n/config";
+import { BrandProvider } from "@/components/brand/brand-context";
+import { getBrand } from "@/lib/brand";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/geist-mono";
 import "@fontsource/anton/400.css";
@@ -13,12 +15,23 @@ import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-  title: { default: "VAYRO — Cartes de fidélité digitales", template: "%s · VAYRO" },
-  description: "Cartes de fidélité digitales dans Apple Wallet et Google Wallet. QR code, NFC, récompenses et campagnes — sans application à installer.",
-  applicationName: "VAYRO",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrand();
+  if (brand.partnerId) {
+    return {
+      metadataBase: new URL(`https://${brand.domain}`),
+      title: { default: brand.name, template: `%s · ${brand.name}` },
+      applicationName: brand.name,
+      ...(brand.logoUrl ? { icons: { icon: brand.logoUrl, apple: brand.logoUrl } } : {}),
+    };
+  }
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    title: { default: "VAYRO — Cartes de fidélité digitales", template: "%s · VAYRO" },
+    description: "Cartes de fidélité digitales dans Apple Wallet et Google Wallet. QR code, NFC, récompenses et campagnes — sans application à installer.",
+    applicationName: "VAYRO",
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -29,11 +42,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = (await getLocale()) as Locale;
+  const brand = await getBrand();
   return (
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          <BrandProvider value={{ partner: !!brand.partnerId, name: brand.name, logoUrl: brand.logoUrl, primary: brand.primary, accent: brand.accent }}>
+            <TooltipProvider>{children}</TooltipProvider>
+          </BrandProvider>
         </NextIntlClientProvider>
         <Toaster position="top-center" toastOptions={{ classNames: { toast: "!rounded-xl !border-border !shadow-lg !font-sans" } }} />
       </body>

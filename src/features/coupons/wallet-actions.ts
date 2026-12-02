@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { runDueJobs } from "@/lib/jobs";
 import { announceCouponOnGoogleCard } from "@/lib/wallet/google-sync";
 import { couponHeadline, type CouponKind } from "@/lib/wallet/coupon-pass";
+import { baseUrlForMerchant } from "@/lib/brand";
 
-const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 // Wallet updates are queued with a 2 s delay (coalescing); run them right after responding (the cron worker is the fallback).
 const kick = () => after(() => new Promise((r) => setTimeout(r, 2500)).then(() => runDueJobs(10, 20_000)).then(() => undefined).catch(() => undefined));
 const SERIAL = /^C[A-Z2-9]{9}$/;
@@ -28,17 +28,18 @@ export async function listGiftableCoupons(): Promise<GiftableCoupon[]> {
 
 /** Gives a customer their own Wallet coupon (single use). Returns the link the customer opens to add it. */
 export async function giveCoupon(cardId: string, couponId: string, validDays: number) {
-  const { membership } = await requireMerchant("coupons.redeem");
+  const { membership, merchantId } = await requireMerchant("coupons.redeem");
+  const base = await baseUrlForMerchant(merchantId);
   const locale = membership.merchant.locale ?? "fr";
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("issue_coupon", { p_coupon_id: z.uuid().parse(couponId), p_card_id: z.uuid().parse(cardId), p_valid_days: z.number().int().min(1).max(365).parse(validDays) });
   const r = data as { ok: boolean; error?: string; id?: string; serial?: string; token?: string; expires_at?: string } | null;
   if (error || !r?.ok) return { ok: false as const, error: r?.error ?? "generic" };
   const { data: c } = await supabase.from("coupons").select("name, kind, value").eq("id", couponId).single();
-  after(() => announceCouponOnGoogleCard(cardId, { serial: r.serial!, title: "🎟️ " + (c ? couponHeadline(c.kind as CouponKind, c.value, locale) : "Coupon"), body: `${c?.name ?? ""} — ${appUrl()}/k/${r.token}` }).catch(() => undefined));
+  after(() => announceCouponOnGoogleCard(cardId, { serial: r.serial!, title: "🎟️ " + (c ? couponHeadline(c.kind as CouponKind, c.value, locale) : "Coupon"), body: `${c?.name ?? ""} — ${base}/k/${r.token}` }).catch(() => undefined));
   kick();
   revalidatePath("/dashboard/coupons");
-  return { ok: true as const, url: `${appUrl()}/k/${r.token}`, serial: r.serial!, expiresAt: r.expires_at ?? null };
+  return { ok: true as const, url: `${base}/k/${r.token}`, serial: r.serial!, expiresAt: r.expires_at ?? null };
 }
 
 /** What the scanned Wallet coupon is, before using it. */

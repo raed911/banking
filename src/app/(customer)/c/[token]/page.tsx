@@ -8,6 +8,7 @@ import { LiveQr } from "@/components/loyalty/live-qr";
 import { ReferralShare } from "@/components/loyalty/referral-share";
 import { MyAppointments } from "@/components/loyalty/my-appointments";
 import { referralInfo } from "@/lib/loyalty/referral";
+import { baseUrlForMerchant } from "@/lib/brand";
 import { getPublicCard } from "@/lib/loyalty/public-card";
 import { publicAssetUrl } from "@/lib/storage";
 import { walletAvailability } from "@/lib/integrations";
@@ -41,7 +42,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
   const db = createAdminClient();
   const [wallets, { data: announcement }, referral, { data: booking }, { data: appts }, { data: mtz }, { data: myCoupons }] = await Promise.all([
     walletAvailability(card.merchant_id), db.rpc("card_announcement", { p_card_id: card.id }),
-    program.referral_enabled ? referralInfo(card) : Promise.resolve(null),
+    program.referral_enabled ? baseUrlForMerchant(card.merchant_id).then((b) => referralInfo(card, b)) : Promise.resolve(null),
     db.from("booking_settings").select("enabled, code, cancel_limit_minutes").eq("merchant_id", card.merchant_id).maybeSingle(),
     db.from("appointments").select("id, status, starts_at, note, merchant_note, customer_id").eq("merchant_id", card.merchant_id).in("status", ["pending", "confirmed"])
       .gte("starts_at", new Date().toISOString()).order("starts_at").limit(5).eq("customer_id", card.customer_id),

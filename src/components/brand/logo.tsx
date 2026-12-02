@@ -1,4 +1,6 @@
+"use client";
 import { cn } from "@/lib/utils";
+import { useBrand } from "./brand-context";
 
 /** Official VAYRO mark (owner-provided artwork, vectorized): lime folded "Z" on Midnight Navy. */
 export function LogoMark({ className, size = 32 }: { className?: string; size?: number }) {
@@ -16,6 +18,19 @@ export function LogoMark({ className, size = 32 }: { className?: string; size?: 
 }
 
 export function Logo({ className, tone = "dark", size = 32 }: { className?: string; tone?: "dark" | "light"; size?: number }) {
+  const brand = useBrand();
+  if (brand.partner) {
+    // white-label: the partner's own logo and name, nothing from VAYRO
+    return (
+      <span className={cn("inline-flex items-center gap-2.5", className)} data-brand="partner">
+        {brand.logoUrl
+          // eslint-disable-next-line @next/next/no-img-element -- partner logo from public storage
+          ? <img src={brand.logoUrl} alt="" style={{ height: size, maxWidth: size * 3 }} className="object-contain" />
+          : <span className="grid place-items-center rounded-lg text-sm font-bold" style={{ width: size, height: size, background: brand.primary, color: brand.accent }}>{brand.name.slice(0, 1).toUpperCase()}</span>}
+        <span className={cn("text-[15px] font-semibold tracking-tight", tone === "light" ? "text-white" : "text-fg")}>{brand.name}</span>
+      </span>
+    );
+  }
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark size={size} />

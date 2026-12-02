@@ -1,3 +1,4 @@
+import { baseUrlForMerchant } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -6,7 +7,6 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireMerchant } from "@/lib/auth/session";
-import { publicEnv } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { CardActions, DeleteCustomer, EditCustomer, IssueCard, MessageCustomer, 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { merchantId, permissions } = await requireMerchant("customers.view");
+  const publicBase = await baseUrlForMerchant(merchantId);
   const t = await getTranslations("customers");
   const tk = await getTranslations("public.card.kinds");
   const format = await getFormatter();
@@ -70,7 +71,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                     </div>
                   </div>
                   <CardActions customerId={c.id} card={{ id: k.id, status: k.status, type: k.program?.type ?? "stamps", pointsPerUnit: k.program?.points_per_unit ?? null }}
-                    cardUrl={`${publicEnv.NEXT_PUBLIC_APP_URL}/c/${k.public_token}`} canEarn={can(permissions, "cards.earn")} canAdjust={adjustPerm} canCoupon={can(permissions, "coupons.redeem")} />
+                    cardUrl={`${publicBase}/c/${k.public_token}`} canEarn={can(permissions, "cards.earn")} canAdjust={adjustPerm} canCoupon={can(permissions, "coupons.redeem")} />
                 </div>
               ))}
             </CardContent>

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { deleteUserAndMerchants, signInWithBusiness } from "./helpers";
+import { admin, deleteUserAndMerchants, signInWithBusiness } from "./helpers";
 
-test("merchant builds an audience and schedules a campaign (queued until the channel is connected)", async ({ page }) => {
+test("merchant builds an audience and sends an email campaign (test addresses are never really emailed)", async ({ page }) => {
   test.setTimeout(90_000);
   const owner = await signInWithBusiness(page, "Café Campagne");
   try {
@@ -24,8 +24,14 @@ test("merchant builds an audience and schedules a campaign (queued until the cha
     await page.locator("#cp-body").fill("Bonjour {prenom}, un café vous attend.");
     await page.getByRole("button", { name: /programmer l'envoi|schedule sending/i }).click();
     await expect(page.locator("main").getByText("Bienvenue")).toBeVisible();
-    await expect(page.locator("main").getByText(/programmée|scheduled/i).first()).toBeVisible();
-    await expect(page.locator("main").getByText(/en attente de connexion|waiting for the channel/i)).toBeVisible();
+    // Resend is connected: the campaign is processed right away; the @test address is skipped, never emailed
+    await expect(async () => {
+      await page.reload();
+      await expect(page.locator("main").getByText(/^(envoyée|sent)$/i).first()).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 60_000 });
+    const { data: mem } = await admin().from("merchant_members").select("merchant_id").eq("user_id", owner.id).single();
+    const { data: del } = await admin().from("campaign_deliveries").select("status, error").eq("merchant_id", mem!.merchant_id);
+    expect(del).toEqual([{ status: "skipped", error: "test_address" }]);
   } finally {
     await deleteUserAndMerchants(owner.id);
   }

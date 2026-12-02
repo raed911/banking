@@ -1,3 +1,4 @@
+import { redirectIfPartnerDomain } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
 import { FinalCta, PageHero } from "@/components/marketing/sections";
 
@@ -7,6 +8,7 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
+  await redirectIfPartnerDomain();
   const t = await getTranslations("site.about");
   return (
     <>

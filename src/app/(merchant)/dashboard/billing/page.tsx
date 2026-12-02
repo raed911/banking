@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatTND } from "@/lib/utils";
 import { PlanPicker } from "./plan-picker";
+import { brandForMerchant } from "@/lib/brand";
 
 export default async function BillingPage() {
   const { merchantId } = await requireMerchant("billing.manage");
@@ -26,6 +27,8 @@ export default async function BillingPage() {
   const instructions = (settings?.value as { payment_instructions?: string } | null)?.payment_instructions;
   const until = sub?.status === "trialing" ? sub.trial_ends_at : sub?.current_period_end;
   const tone = { trialing: "lime", active: "success", past_due: "warning", expired: "danger", canceled: "neutral" } as const;
+  // businesses sold by a partner: the partner renews them; no VAYRO prices or invoices here
+  const partner = await brandForMerchant(merchantId);
 
   return (
     <div className="space-y-6">
@@ -44,7 +47,18 @@ export default async function BillingPage() {
         </div>
       </Card>
 
-      {open && (
+      {partner.partnerId && (
+        <Card data-testid="partner-billing">
+          <CardHeader><CardTitle>{t("partnerTitle", { name: partner.name })}</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm text-fg-muted">
+            <p>{t("partnerBody", { name: partner.name })}</p>
+            {partner.supportEmail && <p>✉️ <a className="font-medium text-fg underline" href={`mailto:${partner.supportEmail}`}>{partner.supportEmail}</a></p>}
+            {partner.supportPhone && <p>📞 <a className="font-medium text-fg underline" href={`tel:${partner.supportPhone}`}>{partner.supportPhone}</a></p>}
+          </CardContent>
+        </Card>
+      )}
+
+      {!partner.partnerId && open && (
         <Card className="border-warning-500/40">
           <CardHeader><div className="flex items-center gap-2"><Receipt className="size-5 text-warning-700" /><CardTitle>{t("pending")}</CardTitle></div></CardHeader>
           <CardContent className="space-y-4">
@@ -59,7 +73,7 @@ export default async function BillingPage() {
         </Card>
       )}
 
-      <PlanPicker prices={prices ?? []} quantity={sub?.quantity ?? 1} />
+      {!partner.partnerId && <PlanPicker prices={prices ?? []} quantity={sub?.quantity ?? 1} />}
 
       <Card>
         <CardHeader><CardTitle>{t("invoices")}</CardTitle></CardHeader>

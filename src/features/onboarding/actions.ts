@@ -1,4 +1,6 @@
 "use server";
+import { getBrand } from "@/lib/brand";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getLocale } from "next-intl/server";
@@ -29,13 +31,25 @@ export async function createMerchant(_: ActionState, form: FormData): Promise<Ac
   let lastError = "generic";
   for (let attempt = 0; attempt < 4; attempt++) {
     const slug = attempt === 0 ? base : `${base.slice(0, 40)}-${Math.random().toString(36).slice(2, 6)}`;
-    const { error } = await supabase.rpc("create_merchant", {
+    const { data: merchantId, error } = await supabase.rpc("create_merchant", {
       p_name: parsed.data.name, p_slug: slug, p_industry: parsed.data.industry,
       p_phone: phone ?? undefined, p_city: parsed.data.city || undefined, p_locale: await getLocale(),
     });
-    if (!error) redirect("/dashboard?welcome=1");
+    if (!error) {
+      // signed up on a partner's domain → the business belongs to that partner (with the partner's trial length)
+      const brand = await getBrand();
+      if (brand.partnerId && merchantId) await attachToPartner(merchantId as string, brand.partnerId);
+      redirect("/dashboard?welcome=1");
+    }
     lastError = error.message.includes("slug_taken") ? "slug_taken" : error.message.includes("merchant_limit_reached") ? "merchant_limit_reached" : "generic";
     if (lastError !== "slug_taken") break;
   }
   return { error: lastError };
+}
+
+async function attachToPartner(merchantId: string, partnerId: string) {
+  const db = createAdminClient();
+  const { data: p } = await db.from("partners").select("trial_days").eq("id", partnerId).single();
+  await db.from("merchants").update({ partner_id: partnerId }).eq("id", merchantId);
+  await db.from("subscriptions").update({ trial_ends_at: new Date(Date.now() + (p?.trial_days ?? 7) * 86400000).toISOString() }).eq("merchant_id", merchantId);
 }

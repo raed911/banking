@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { fromHeader, isTestAddress, resendCreds, sendBatch, type OutgoingEmail } from "@/lib/email/resend";
 import { renderCampaignEmail } from "@/lib/email/template";
 import { unsubscribeToken } from "@/lib/email/unsubscribe";
+import { baseUrlForMerchant } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addObjectMessage } from "@/lib/wallet/google";
 import { googleCredsFor } from "@/lib/wallet/google-sync";
@@ -72,7 +73,7 @@ export async function sendEmailCampaignBatch(campaignId: string, batch = 100): P
   if (!creds) return { done: false, sent: 0, failed: 0, skipped: 0, waiting: "email_channel_not_connected" };
   if (c.status === "scheduled") await db.from("campaigns").update({ status: "sending" }).eq("id", c.id);
 
-  const app = process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
+  const app = await baseUrlForMerchant(c.merchant_id);
   const m = c.merchant!;
   const { data: coupon } = c.coupon_id ? await db.from("coupons").select("code").eq("id", c.coupon_id).maybeSingle() : { data: null };
   const { data: deliveries } = await db.from("campaign_deliveries").select("id, customer_id, customer:customers(first_name, email, email_unsubscribed_at, marketing_consent)").eq("campaign_id", c.id).eq("status", "pending").order("id").limit(batch);

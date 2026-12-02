@@ -13,6 +13,7 @@ import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
 import { renderMessage } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { passAppointment } from "@/lib/appointments/notify";
+import { baseUrlForMerchant } from "@/lib/brand";
 import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
 
@@ -58,10 +59,10 @@ async function latestNews(customerId: string, programId: string, merchantName: s
 }
 
 /** Active personal coupons of a customer, for the back of their loyalty card. */
-async function activeCouponsField(customerId: string, merchantId: string, locale: string) {
+async function activeCouponsField(customerId: string, merchantId: string, locale: string, base: string) {
   const { data } = await createAdminClient().from("issued_coupons").select("public_token, coupon:coupons!inner(name, kind, value)")
     .eq("customer_id", customerId).eq("merchant_id", merchantId).eq("status", "active").order("created_at", { ascending: false }).limit(5);
-  return couponsBackField((data ?? []).map((c) => ({ headline: couponHeadline(c.coupon.kind as CouponKind, c.coupon.value, locale), name: c.coupon.name, url: `${appUrl()}/k/${c.public_token}` })), locale);
+  return couponsBackField((data ?? []).map((c) => ({ headline: couponHeadline(c.coupon.kind as CouponKind, c.coupon.value, locale), name: c.coupon.name, url: `${base}/k/${c.public_token}` })), locale);
 }
 
 /** Builds the signed .pkpass for a card, from the current database state. */
@@ -77,8 +78,9 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", card.merchant_id).eq("status", "active"),
   ]);
   const firstName = card.customer?.first_name ?? "";
+  const base = await baseUrlForMerchant(card.merchant_id);
   const ctx: ApplePassContext = {
-    appUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId,
+    appUrl: base, serviceUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId,
     merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url }, program: p!,
     design: d ? { background_color: d.background_color, foreground_color: d.foreground_color, label_color: d.label_color, logo_text: d.logo_text } : null,
     locations: locs ?? [], campaign: currentCampaign(camps ?? [], card.program_id),
@@ -87,8 +89,8 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
     serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: firstName,
     authenticationToken: appleAuthToken(card.serial), news: await latestNews(card.customer_id, card.program_id, m!.name, firstName),
     appointment: await passAppointment(card.customer_id, m!.timezone, m!.locale),
-    couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale),
-    referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code) : null)) : null,
+    couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale, base),
+    referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code, base) : null)) : null,
   });
 
   const bg = d?.background_color ?? "#101828";
@@ -180,7 +182,7 @@ export async function loadIssuedCoupon(issuedId: string) {
     programId ? db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path").eq("program_id", programId).maybeSingle() : Promise.resolve({ data: null }),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", ic.merchant_id),
   ]);
-  return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: resolveCouponDesign(ic.coupon, d, m!), locations: locs ?? [] };
+  return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: resolveCouponDesign(ic.coupon, d, m!), locations: locs ?? [], base: await baseUrlForMerchant(ic.merchant_id) };
 }
 
 export async function couponStripPng(x: Awaited<ReturnType<typeof loadIssuedCoupon>>, withBadge: boolean, height = 432) {
@@ -199,7 +201,7 @@ export async function buildAppleCouponPass(issuedId: string, creds: AppleCreds) 
   const x = await loadIssuedCoupon(issuedId);
   const { ic, merchant: m, design: d } = x;
   const passJson = buildCouponPassJson(
-    { appUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d, locations: x.locations },
+    { appUrl: x.base, serviceUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d, locations: x.locations },
     { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, reminded_at: ic.reminded_at, authenticationToken: appleAuthToken(ic.serial), customerName: ic.customer?.first_name ?? "", coupon: ic.coupon },
   );
   const bg = d.background_color;

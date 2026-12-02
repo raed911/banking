@@ -11,7 +11,10 @@ import { STAMP_ICON_SVG } from "./stamp-icons";
  *   packagePass    → manifest.json (SHA-1 per file) + detached PKCS#7 signature (SHA-256, signer cert + Apple WWDR) → .pkpass zip
  */
 export type ApplePassContext = {
+  /** public links (the merchant's partner domain when it has one) */
   appUrl: string;
+  /** PassKit web service base: always VAYRO's own domain (a pass keeps it for life) */
+  serviceUrl?: string;
   passTypeIdentifier: string;
   teamIdentifier: string;
   merchant: { id: string; name: string; locale: string; maps_url?: string | null; review_url?: string | null };
@@ -80,7 +83,7 @@ export function buildPassJson(ctx: ApplePassContext, card: ApplePassCard) {
     foregroundColor: hexToRgb(ctx.design?.foreground_color, "rgb(255,255,255)"),
     labelColor: hexToRgb(ctx.design?.label_color, "rgb(198,243,107)"),
     sharingProhibited: true,
-    webServiceURL: `${ctx.appUrl}/api/wallet/apple/ws`,
+    webServiceURL: `${ctx.serviceUrl ?? ctx.appUrl}/api/wallet/apple/ws`,
     authenticationToken: card.authenticationToken,
     barcodes: [{ format: "PKBarcodeFormatQR", message: `VYS.${card.serial}`, messageEncoding: "iso-8859-1", altText: card.serial }],
     ...(card.status !== "active" ? { voided: true } : {}),

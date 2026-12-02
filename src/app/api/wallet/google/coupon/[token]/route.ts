@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /** "Add to Google Wallet" for a personal coupon: publish the offer, then redirect to Google's save page. */
-export async function GET(_: Request, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
+  const appUrl = new URL(req.url).origin; // stay on the domain the customer used (VAYRO or a partner)
   if (!(await rateLimit(`gcoupon:${await clientIp()}`, 20, 600))) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const c = await getPublicCoupon(token);
   if (!c || c.status !== "active" || c.merchant.status !== "active") return NextResponse.json({ error: "not_found" }, { status: 404 });

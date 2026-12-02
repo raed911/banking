@@ -5,10 +5,10 @@ import { currentCampaign } from "./relevance";
 import { addObjectMessage, googleIds, upsert, type GoogleCreds } from "./google";
 import { buildOfferClass, buildOfferObject } from "./coupon-pass";
 import { loadIssuedCoupon } from "./apple-sync";
+import { baseUrlForMerchant } from "@/lib/brand";
 import { buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 
-const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 
 export async function googleCredsFor(merchantId: string): Promise<GoogleCreds | null> {
   const c = await effectiveCredentials("google_wallet", merchantId);
@@ -25,7 +25,7 @@ async function context(merchantId: string, programId: string): Promise<PassConte
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", merchantId),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", merchantId).eq("status", "active"),
   ]);
-  return { appUrl: appUrl(), merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url }, slug: m!.slug, program: p!, design: d, locations: locs ?? [], campaign: currentCampaign(camps ?? [], programId) };
+  return { appUrl: await baseUrlForMerchant(merchantId), merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url }, slug: m!.slug, program: p!, design: d, locations: locs ?? [], campaign: currentCampaign(camps ?? [], programId) };
 }
 
 /** Creates/updates the class and the card's object, records the pass. Returns the object id. */
@@ -39,7 +39,7 @@ export async function syncGoogleCard(cardId: string, creds?: GoogleCreds | null)
   const { classId, objectId } = googleIds(creds.issuerId, ctx.slug, card.program_id, card.serial);
   await upsert(creds, "loyaltyClass", classId, buildLoyaltyClass(classId, ctx));
   await upsert(creds, "loyaltyObject", objectId!, buildLoyaltyObject(objectId!, classId, ctx, { serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: card.customer?.first_name ?? "",
-    referralUrl: ctx.program.referral_enabled ? await programJoinCode(card.program_id).then((c) => (c ? referralUrl(c, card.referral_code) : null)) : null }));
+    referralUrl: ctx.program.referral_enabled ? await programJoinCode(card.program_id).then((c) => (c ? referralUrl(c, card.referral_code, ctx.appUrl) : null)) : null }));
   const { data: existing } = await db.from("wallet_passes").select("id, version").eq("card_id", card.id).eq("platform", "google").maybeSingle();
   if (existing) await db.from("wallet_passes").update({ version: existing.version + 1, last_updated_at: new Date().toISOString(), removed_at: null }).eq("id", existing.id);
   else await db.from("wallet_passes").insert({ merchant_id: card.merchant_id, card_id: card.id, platform: "google", serial_number: objectId!, google_object_id: objectId!, google_class_id: classId });
@@ -78,8 +78,8 @@ export async function syncGoogleCoupon(issuedId: string, creds?: GoogleCreds | n
   creds ??= await googleCredsFor(ic.merchant_id);
   if (!creds) throw new Error("google_not_configured");
   const { classId, objectId } = offerIds(creds.issuerId, ic.coupon.id, ic.serial);
-  await upsert(creds, "offerClass", classId, buildOfferClass(classId, { appUrl: appUrl(), merchantId: m.id, merchantName: d.logo_text, locale: m.locale, background: d.background_color, logoUrl: d.logo_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${d.logo_path}` : null, heroUrl: `${appUrl()}/api/wallet/coupon-image/${ic.public_token}` }, ic.coupon));
-  await upsert(creds, "offerObject", objectId, buildOfferObject(objectId, classId, { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, customerName: ic.customer?.first_name ?? "" }, appUrl(), m.locale));
+  await upsert(creds, "offerClass", classId, buildOfferClass(classId, { appUrl: x.base, merchantId: m.id, merchantName: d.logo_text, locale: m.locale, background: d.background_color, logoUrl: d.logo_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${d.logo_path}` : null, heroUrl: `${x.base}/api/wallet/coupon-image/${ic.public_token}` }, ic.coupon));
+  await upsert(creds, "offerObject", objectId, buildOfferObject(objectId, classId, { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, customerName: ic.customer?.first_name ?? "" }, x.base, m.locale));
   const db = createAdminClient();
   const { data: existing } = await db.from("wallet_passes").select("id, version").eq("issued_coupon_id", ic.id).eq("platform", "google").maybeSingle();
   if (existing) await db.from("wallet_passes").update({ version: existing.version + 1, last_updated_at: new Date().toISOString(), removed_at: null }).eq("id", existing.id);

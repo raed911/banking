@@ -1,3 +1,4 @@
+import { redirectIfPartnerDomain } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
 import { Faq, Features, FinalCta, Hero, HowItWorks, Industries, Security } from "@/components/marketing/sections";
 import { PricingCards } from "@/components/marketing/pricing-cards";
@@ -9,6 +10,7 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
+  await redirectIfPartnerDomain();
   const t = await getTranslations("site.pricing");
   const prices = await getPublicPrices();
   return (
