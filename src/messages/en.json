@@ -839,7 +839,7 @@
       "credit": "Credit limit (TND)",
       "share": "VAYRO share (%)",
       "trial": "Merchant trial days",
-      "owner": "Manager email (invitation)",
+      "owner": "Manager email (existing account)",
       "create": "Create",
       "merchants": "Businesses",
       "used": "Credit used",
@@ -865,7 +865,7 @@
       "openS": "To pay",
       "members": "Console access",
       "addMember": "Add",
-      "memberAdded": "Access added (invitation sent if needed).",
+      "memberAdded": "Access added: they can sign in and land on their partner console.",
       "suspend": "Suspend",
       "reactivate": "Reactivate",
       "active": "Active",
@@ -879,10 +879,12 @@
         "credit_exhausted": "Not enough credit to approve.",
         "not_pending": "Already handled.",
         "invite_failed": "Invitation failed.",
-        "nothing_to_bill": "Nothing to bill."
+        "nothing_to_bill": "Nothing to bill.",
+        "user_not_found": "No account with this email: ask them to sign up first, then add them."
       },
       "seeAll": "See in Businesses",
-      "manage": "Manage"
+      "manage": "Manage",
+      "membersHint": "The person first creates an account on the sign-up page (email code), then you add their email here."
     }
   },
   "billing": {

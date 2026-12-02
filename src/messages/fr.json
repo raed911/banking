@@ -839,7 +839,7 @@
       "credit": "Plafond de crédit (TND)",
       "share": "Part VAYRO (%)",
       "trial": "Jours d'essai des commerçants",
-      "owner": "E-mail du responsable (invitation)",
+      "owner": "E-mail du responsable (compte existant)",
       "create": "Créer",
       "merchants": "Commerçants",
       "used": "Crédit utilisé",
@@ -865,7 +865,7 @@
       "openS": "À payer",
       "members": "Accès à l'espace",
       "addMember": "Ajouter",
-      "memberAdded": "Accès ajouté (invitation envoyée si besoin).",
+      "memberAdded": "Accès ajouté : il peut se connecter et arrive sur son espace partenaire.",
       "suspend": "Suspendre",
       "reactivate": "Réactiver",
       "active": "Actif",
@@ -879,10 +879,12 @@
         "credit_exhausted": "Crédit insuffisant pour accepter.",
         "not_pending": "Déjà traitée.",
         "invite_failed": "Invitation impossible.",
-        "nothing_to_bill": "Rien à facturer."
+        "nothing_to_bill": "Rien à facturer.",
+        "user_not_found": "Aucun compte avec cet e-mail : demandez-lui de s'inscrire d'abord, puis ajoutez-le."
       },
       "seeAll": "Voir dans Commerçants",
-      "manage": "Gérer"
+      "manage": "Gérer",
+      "membersHint": "La personne crée d'abord son compte sur la page d'inscription (code par e-mail), puis vous ajoutez son e-mail ici."
     }
   },
   "billing": {

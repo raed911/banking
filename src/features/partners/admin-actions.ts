@@ -7,21 +7,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/action";
 
-const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 const domainRe = /^[a-z0-9.-]+\.[a-z]{2,}$/;
 
-/** Adds a person to a partner; someone without an account gets an invitation email (set a password, then the console). */
+/** Adds an existing account to a partner (the person first signs up on the sign-up page, confirmed by email code). */
 async function addMember(partnerId: string, email: string) {
   const supabase = await createClient();
-  let { data } = await supabase.rpc("admin_add_partner_member", { p_partner_id: partnerId, p_email: email });
-  if ((data as { error?: string } | null)?.error === "user_not_found") {
-    const { data: p } = await createAdminClient().from("partners").select("domain").eq("id", partnerId).single();
-    const base = p?.domain ? `https://${p.domain}` : appUrl();
-    const { error } = await createAdminClient().auth.admin.inviteUserByEmail(email, { redirectTo: `${base}/auth/confirm?next=/partner` });
-    if (error) return { ok: false as const, error: "invite_failed" };
-    ({ data } = await supabase.rpc("admin_add_partner_member", { p_partner_id: partnerId, p_email: email }));
-  }
-  return (data as { ok?: boolean } | null)?.ok ? { ok: true as const } : { ok: false as const, error: "generic" };
+  const { data } = await supabase.rpc("admin_add_partner_member", { p_partner_id: partnerId, p_email: email });
+  const r = data as { ok?: boolean; error?: string } | null;
+  return r?.ok ? { ok: true as const } : { ok: false as const, error: r?.error === "user_not_found" ? "user_not_found" : "generic" };
 }
 
 export async function createPartner(_: ActionState, form: FormData): Promise<ActionState> {
@@ -38,7 +31,7 @@ export async function createPartner(_: ActionState, form: FormData): Promise<Act
     p_name: p.data.name, p_slug: p.data.slug, p_domain: p.data.domain || undefined, p_credit_millimes: Math.round(p.data.credit * 1000), p_share: p.data.share, p_trial_days: p.data.trial,
   });
   if (error || !id) return { error: error?.code === "23505" ? "duplicate" : "generic" };
-  if (p.data.owner) await addMember(id as string, p.data.owner);
+  if (p.data.owner) await addMember(id as string, p.data.owner); // no account yet → add it later from the partner page
   revalidateTag("partners", "max");
   redirect(`/admin/partners/${id}`);
 }

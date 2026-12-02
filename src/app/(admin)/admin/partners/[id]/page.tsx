@@ -99,6 +99,7 @@ export default async function AdminPartner({ params }: { params: Promise<{ id: s
             <CardHeader><CardTitle>{t("members")}</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
               {emails.map((e) => <div key={e} className="font-mono">{e}</div>)}
+              <p className="text-xs text-fg-muted">{t("membersHint")}</p>
               <AddMemberForm partnerId={p.id} />
             </CardContent>
           </Card>

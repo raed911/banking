@@ -50,6 +50,8 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     const p = await (await browser.newContext()).newPage();
     await login(p, base, owner);
     await p.waitForURL(/\/partner$/);
+    await p.goto(`${base}/onboarding`); // a partner never lands on "create your business"
+    await p.waitForURL(/\/partner$/);
     await expect(p.getByTestId("partner-merchants")).toContainText("Salon du partenaire");
     await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
     await p.locator("#pa-plan").selectOption({ index: 1 });
