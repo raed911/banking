@@ -847,7 +847,23 @@
       "void": "Annulée"
     },
     "requested": "Facture créée. Réglez-la pour activer votre abonnement.",
-    "error": "Impossible de créer la facture."
+    "error": "Impossible de créer la facture.",
+    "invoiceDoc": {
+      "print": "Imprimer / PDF",
+      "invoice": "Facture",
+      "issued": "Émise le {date}",
+      "billedTo": "Facturé à",
+      "taxId": "Matricule fiscal",
+      "item": "Désignation",
+      "qty": "Qté",
+      "amount": "Montant",
+      "subscription": "Abonnement VAYRO · {months} mois",
+      "subtotal": "Sous-total",
+      "tax": "Taxes",
+      "total": "Total",
+      "payments": "Paiements reçus",
+      "view": "Voir"
+    }
   },
   "settings": {
     "title": "Paramètres",

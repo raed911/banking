@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { requireOwner } from "@/lib/auth/owner";
 import { createClient } from "@/lib/supabase/server";
 import { publicAssetUrl } from "@/lib/storage";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/ui/print-button";
 
 export const metadata = { title: "Facture" };
 

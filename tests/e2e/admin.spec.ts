@@ -61,6 +61,12 @@ test("super admin records a cash payment and activates a subscription", async ({
     await expect(page.getByTestId("support-banner")).toContainText(/Salon Admin/);
     await page.goto("/dashboard/coupons");
     await expect(page.getByTestId("support-banner")).toBeVisible();
+    // the merchant's invoice (linked from the invoice email) is printable from Billing
+    await page.goto("/dashboard/billing");
+    await page.getByRole("link", { name: /^(voir|view)$/i }).first().click();
+    await page.waitForURL(/billing\/invoices\/[0-9a-f-]{36}/);
+    await expect(page.getByText(/VAY-\d{4}-\d{6}/).first()).toBeVisible();
+    await expect(page.getByText(/REC-0001/)).toBeVisible();
     await page.goto("/dashboard/employees");
     await expect(page.locator("main")).not.toContainText(boss.email);
     const { data: note } = await admin().from("notifications").select("type").eq("merchant_id", merchantId).eq("type", "support.access");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, renderCampaignEmail } from "./template";
+import { escapeHtml, renderBrandedEmail, renderCampaignEmail } from "./template";
 
 describe("campaign email", () => {
   const base = { locale: "fr", merchantName: "Atelier <Leila>", logoUrl: null, color: "#7C2D4B", subject: "Promo", body: "Bonjour Sami,\n\n-20% cette semaine <script>alert(1)</script>", unsubscribeUrl: "https://vayrocard.company/u/abc" };
@@ -21,5 +21,12 @@ describe("campaign email", () => {
     const { html } = renderCampaignEmail({ ...base, locale: "ar" });
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("إلغاء الاشتراك");
+  });
+  it("automatic emails: title, button, optional unsubscribe", () => {
+    const { html, text } = renderBrandedEmail({ locale: "fr", headerName: "Café <B>", logoUrl: null, color: "#101828", title: "Bienvenue Sami", paragraphs: ["Votre carte est prête."], cta: { label: "Ouvrir ma carte", url: "https://x/c/t" }, footer: "Pied" });
+    expect(html).toContain("Café &lt;B&gt;");
+    expect(html).toContain('href="https://x/c/t"');
+    expect(html).not.toContain("Se désinscrire");
+    expect(text).toContain("Ouvrir ma carte : https://x/c/t");
   });
 });

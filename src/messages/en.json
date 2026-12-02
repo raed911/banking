@@ -847,7 +847,23 @@
       "void": "Void"
     },
     "requested": "Invoice created. Pay it to activate your subscription.",
-    "error": "Could not create the invoice."
+    "error": "Could not create the invoice.",
+    "invoiceDoc": {
+      "print": "Print / PDF",
+      "invoice": "Invoice",
+      "issued": "Issued on {date}",
+      "billedTo": "Billed to",
+      "taxId": "Tax ID",
+      "item": "Item",
+      "qty": "Qty",
+      "amount": "Amount",
+      "subscription": "VAYRO subscription · {months} months",
+      "subtotal": "Subtotal",
+      "tax": "Taxes",
+      "total": "Total",
+      "payments": "Payments received",
+      "view": "View"
+    }
   },
   "settings": {
     "title": "Settings",

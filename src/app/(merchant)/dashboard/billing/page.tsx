@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Receipt, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +70,7 @@ export default async function BillingPage() {
                 <li key={i.id} className="flex items-center justify-between gap-3 px-6 py-3 text-sm">
                   <span><span className="font-mono font-medium">{i.number}</span><span className="block text-xs text-fg-muted">{format.dateTime(new Date(i.issued_at), { dateStyle: "medium" })}</span></span>
                   <Badge tone={i.status === "paid" ? "success" : i.status === "open" ? "warning" : "neutral"}>{t(`invoiceStatus.${i.status}`)}</Badge>
-                  <span className="tabular font-semibold">{formatTND(i.total_millimes)}</span>
+                  <span className="flex items-center gap-3"><span className="tabular font-semibold">{formatTND(i.total_millimes)}</span><Link href={`/dashboard/billing/invoices/${i.id}`} className="text-xs font-medium underline underline-offset-4">{t("invoiceDoc.view")}</Link></span>
                 </li>
               ))}
             </ul>

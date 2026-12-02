@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { refreshWalletCard, refreshWalletCoupon, refreshWalletMerchant } from "@/lib/wallet/sync";
 import { sendEmailCampaignBatch, sendWalletCampaignBatch } from "@/lib/campaign-sender";
+import { sendInvoiceEmail, sendReferralRewardEmail, sendWelcomeEmail } from "@/lib/email/transactional";
 import { notifyAppointment, type AppointmentEvent } from "@/lib/appointments/notify";
 
 type Job = { id: number; kind: string; payload: Record<string, string> };
@@ -44,6 +45,15 @@ async function handle(job: Job): Promise<Outcome> {
       return { ok: true };
     case "coupon.wallet":
       await refreshWalletCoupon(job.payload.issued_coupon_id!, job.payload.remind === "true");
+      return { ok: true };
+    case "email.welcome":
+      await sendWelcomeEmail(job.payload.card_id!);
+      return { ok: true };
+    case "email.referral":
+      await sendReferralRewardEmail(job.payload.referral_id!);
+      return { ok: true };
+    case "email.invoice":
+      await sendInvoiceEmail(job.payload.payment_id!);
       return { ok: true };
     case "wallet.refresh_merchant":
       await refreshWalletMerchant(job.payload.merchant_id!);
