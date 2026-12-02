@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireMerchant, requirePlatformAdmin } from "@/lib/auth/session";
+import { isPlatformAdmin, requireMerchant, requirePlatformAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSecret, encryptSecret, hint } from "@/lib/crypto/vault";
 import { integrationRow as current, loadCredentials, secretAad as aad } from "@/lib/integrations";
@@ -17,6 +17,8 @@ type Scope = { kind: "platform" } | { kind: "merchant" };
 async function resolveScope(scope: Scope) {
   if (scope.kind === "platform") { const u = await requirePlatformAdmin(); return { merchantId: null as string | null, userId: u.id, email: u.email }; }
   const { merchantId, user } = await requireMerchant("integrations.manage");
+  // merchant-level Wallet accounts: VAYRO staff only (inside the business account)
+  if (!(await isPlatformAdmin())) throw new Error("forbidden");
   return { merchantId, userId: user.id, email: user.email };
 }
 export async function saveIntegration(scope: Scope, provider: Provider, _: ActionState, form: FormData): Promise<ActionState> {

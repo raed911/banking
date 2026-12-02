@@ -1,10 +1,11 @@
 import { BarChart3, Bell, Building2, Calculator, CalendarDays, CreditCard, Gift, LayoutGrid, MapPin, Radar, Megaphone, Plug, Receipt, ScanLine, Settings, ShieldCheck, Ticket, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
 
-export type NavItem = { key: string; href: string; icon: LucideIcon; perm?: Permission; ownerOnly?: boolean };
+export type NavItem = { key: string; href: string; icon: LucideIcon; perm?: Permission; ownerOnly?: boolean; adminOnly?: boolean };
 
 /** Owner-only items (finance): only the owner role holds the "*" permission. */
-export const navVisible = (i: NavItem, permissions: readonly string[]) => (i.ownerOnly ? permissions.includes("*") : !i.perm || permissions.includes("*") || permissions.includes(i.perm));
+/** adminOnly: VAYRO staff only (e.g. a business's own Wallet accounts), shown to them inside a merchant account. */
+export const navVisible = (i: NavItem, permissions: readonly string[], isAdmin = false) => (i.adminOnly ? isAdmin : i.ownerOnly ? permissions.includes("*") : !i.perm || permissions.includes("*") || permissions.includes(i.perm));
 export type NavGroup = { key: string | null; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
@@ -35,7 +36,7 @@ export const NAV: NavGroup[] = [
       { key: "employees", href: "/dashboard/employees", icon: UsersRound, perm: "employees.manage" },
       { key: "roles", href: "/dashboard/roles", icon: ShieldCheck, perm: "roles.manage" },
       { key: "locations", href: "/dashboard/locations", icon: MapPin },
-      { key: "integrations", href: "/dashboard/integrations", icon: Plug, perm: "integrations.manage" },
+      { key: "integrations", href: "/dashboard/integrations", icon: Plug, perm: "integrations.manage", adminOnly: true },
       { key: "finance", href: "/dashboard/finance", icon: Calculator, ownerOnly: true },
       { key: "billing", href: "/dashboard/billing", icon: Building2, perm: "billing.manage" },
       { key: "settings", href: "/dashboard/settings", icon: Settings, perm: "settings.manage" },

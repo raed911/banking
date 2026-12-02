@@ -62,7 +62,7 @@ export function MobileNav({ permissions, workspaces, activeId, user, isAdmin }: 
                   </div>
                   <WorkspaceSwitcher workspaces={workspaces} activeId={activeId} />
                   <div className="mt-4 grid grid-cols-3 gap-2">
-                    {NAV.flatMap((g) => g.items).filter((i) => navVisible(i, permissions)).map((item) => (
+                    {NAV.flatMap((g) => g.items).filter((i) => navVisible(i, permissions, isAdmin)).map((item) => (
                       <Link key={item.key} href={item.href} onClick={() => setOpen(false)} className={cn("flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs", isActive(pathname, item.href) ? "bg-lime-300 text-ink-900" : "bg-white/[0.05] text-ink-200")}>
                         <item.icon className="size-5" />{t(item.key)}
                       </Link>

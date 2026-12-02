@@ -34,7 +34,7 @@ export function Sidebar({ permissions, workspaces, activeId, user, isAdmin }: Sh
       )}
       <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]">
         {NAV.map((group) => {
-          const items = group.items.filter((i) => navVisible(i, permissions));
+          const items = group.items.filter((i) => navVisible(i, permissions, isAdmin));
           if (!items.length) return null;
           return (
             <div key={group.key ?? "root"}>

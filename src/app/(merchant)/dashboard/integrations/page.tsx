@@ -2,11 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { Info } from "lucide-react";
 import { AppleWalletForm, GoogleWalletForm } from "@/components/integrations/wallet-forms";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireMerchant } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
+import { isPlatformAdmin, requireMerchant } from "@/lib/auth/session";
 import { integrationState } from "@/lib/integration-state";
 
 export default async function IntegrationsPage() {
   const { merchantId } = await requireMerchant("integrations.manage");
+  // a business's own Wallet accounts are set up by VAYRO staff only (businesses use VAYRO's accounts)
+  if (!(await isPlatformAdmin())) redirect("/dashboard");
   const t = await getTranslations("integ");
   const [google, apple] = await Promise.all([integrationState("google_wallet", merchantId), integrationState("apple_wallet", merchantId)]);
   return (

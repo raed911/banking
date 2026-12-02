@@ -22,6 +22,7 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
   test.skip(info.project.name !== "desktop", "one run is enough (shared merchant-level credentials)");
   test.setTimeout(150_000);
   const owner = await signInWithBusiness(page, "Café Apple");
+  await admin().from("platform_admins").insert({ user_id: owner.id, role: "admin" }); // merchant-level Wallet accounts: VAYRO staff only
   try {
     // 1) a stamp program
     await page.goto("/dashboard/programs/new");

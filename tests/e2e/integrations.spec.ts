@@ -6,6 +6,12 @@ import { admin, deleteUserAndMerchants, signInWithBusiness } from "./helpers";
 test("merchant saves Wallet credentials: validated, encrypted at rest, never shown back", async ({ page }) => {
   test.setTimeout(90_000);
   const owner = await signInWithBusiness(page, "Café Intégrations");
+  // a normal business never sees this page (it uses VAYRO's Wallet accounts)
+  await page.goto("/dashboard/integrations");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.locator("a[href='/dashboard/integrations']")).toHaveCount(0);
+  // VAYRO staff set up a business's own accounts from inside its account
+  await admin().from("platform_admins").insert({ user_id: owner.id, role: "admin" });
   try {
     await page.goto("/dashboard/integrations");
     // Google: invalid key is rejected, valid key is stored encrypted
