@@ -3538,6 +3538,10 @@ export type Database = {
         Args: { p_new_qty: number; p_note?: string; p_product_id: string }
         Returns: Json
       }
+      admin_add_partner_member: {
+        Args: { p_email: string; p_partner_id: string; p_role?: string }
+        Returns: Json
+      }
       admin_close_partner_statement: {
         Args: { p_partner_id: string }
         Returns: Json
@@ -3604,6 +3608,19 @@ export type Database = {
           sub_status: Database["public"]["Enums"]["subscription_status"]
           total_count: number
           trial_ends_at: string
+        }[]
+      }
+      admin_partners: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          credit: Json
+          domain: string
+          id: string
+          merchants: number
+          name: string
+          slug: string
+          status: string
         }[]
       }
       admin_record_payment: {

@@ -126,3 +126,23 @@ ${inv.period_start && inv.period_end ? `<tr><td colspan="2" style="padding:8px 0
   });
   return deliver(to, title, html, text, "VAYRO", null, null);
 }
+
+/** Tells the partner's people that VAYRO opened their console (they are always informed). */
+export async function sendPartnerNotice(partnerId: string, kind: string) {
+  const db = createAdminClient();
+  const { data: p } = await db.from("partners").select("name, domain, support_email").eq("id", partnerId).maybeSingle();
+  if (!p) return { ok: true as const, skipped: "no_partner" };
+  const { data: members } = await db.from("partner_members").select("user_id").eq("partner_id", partnerId);
+  const emails = new Set<string>();
+  for (const m of members ?? []) { const e = (await db.auth.admin.getUserById(m.user_id)).data.user?.email; if (e) emails.add(e); }
+  if (!emails.size && p.support_email) emails.add(p.support_email);
+  const url = `${p.domain ? `https://${p.domain}` : app()}/partner`;
+  const title = kind === "admin_access" ? "L'équipe VAYRO a ouvert votre espace partenaire" : "Message de VAYRO";
+  const { html, text } = renderBrandedEmail({
+    locale: "fr", headerName: "VAYRO", logoUrl: null, color: "#101828", title,
+    paragraphs: [`Bonjour ${p.name},`, "Un membre de l'équipe VAYRO vient d'ouvrir votre espace partenaire (assistance ou vérification). Toutes les actions sont enregistrées."],
+    cta: { label: "Ouvrir mon espace", url }, footer: "VAYRO · vayrocard.company",
+  });
+  for (const to of emails) await deliver(to, title, html, text, "VAYRO", null, null);
+  return { ok: true as const };
+}

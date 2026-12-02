@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { refreshWalletCard, refreshWalletCoupon, refreshWalletMerchant } from "@/lib/wallet/sync";
 import { sendEmailCampaignBatch, sendWalletCampaignBatch } from "@/lib/campaign-sender";
-import { sendInvoiceEmail, sendReferralRewardEmail, sendWelcomeEmail } from "@/lib/email/transactional";
+import { sendInvoiceEmail, sendPartnerNotice, sendReferralRewardEmail, sendWelcomeEmail } from "@/lib/email/transactional";
 import { notifyAppointment, type AppointmentEvent } from "@/lib/appointments/notify";
 
 type Job = { id: number; kind: string; payload: Record<string, string> };
@@ -51,6 +51,9 @@ async function handle(job: Job): Promise<Outcome> {
       return { ok: true };
     case "email.referral":
       await sendReferralRewardEmail(job.payload.referral_id!);
+      return { ok: true };
+    case "email.partner_notice":
+      await sendPartnerNotice(job.payload.partner_id!, job.payload.kind ?? "admin_access");
       return { ok: true };
     case "email.invoice":
       await sendInvoiceEmail(job.payload.payment_id!);

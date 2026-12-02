@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Building2, CreditCard, Inbox, LayoutGrid, Plug, Radar, ScrollText, Tags } from "lucide-react";
+import { ArrowLeft, Building2, CreditCard, Handshake, Inbox, LayoutGrid, Plug, Radar, ScrollText, Tags } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { key: "overview", href: "/admin", icon: LayoutGrid },
   { key: "merchants", href: "/admin/merchants", icon: Building2 },
+  { key: "partners", href: "/admin/partners", icon: Handshake },
   { key: "payments", href: "/admin/payments", icon: CreditCard },
   { key: "plans", href: "/admin/plans", icon: Tags },
   { key: "geo", href: "/admin/location-marketing", icon: Radar },
