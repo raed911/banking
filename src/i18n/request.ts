@@ -4,9 +4,10 @@ import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "./
 import { getBrand } from "@/lib/brand";
 
 type Tree = { [k: string]: string | Tree };
-function rebrand(t: Tree, name: string): Tree {
+function rebrand(t: Tree, name: string, top = true): Tree {
   const out: Tree = {};
-  for (const [k, v] of Object.entries(t)) out[k] = typeof v === "string" ? v.replaceAll("VAYRO", name) : rebrand(v, name);
+  // the partner console talks about VAYRO (the partner's supplier): keep that namespace as is
+  for (const [k, v] of Object.entries(t)) out[k] = top && k === "partner" ? v : typeof v === "string" ? v.replaceAll("VAYRO", name) : rebrand(v, name, false);
   return out;
 }
 

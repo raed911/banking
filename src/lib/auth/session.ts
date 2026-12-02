@@ -72,7 +72,12 @@ export const getActiveMembership = cache(async (): Promise<Membership | null> =>
 export async function requireMerchant(perm?: Permission) {
   const user = await requireUser("/dashboard");
   const membership = await getActiveMembership();
-  if (!membership) redirect("/onboarding");
+  if (!membership) {
+    // a partner's staff have no business of their own: their home is the partner console
+    const { partnerIdForUser } = await import("@/lib/auth/partner");
+    if (await partnerIdForUser(user.id)) redirect("/partner");
+    redirect("/onboarding");
+  }
   if (perm && !can(membership.role.permissions, perm)) redirect("/dashboard?denied=1");
   return { user, membership, merchantId: membership.merchant.id, permissions: membership.role.permissions };
 }

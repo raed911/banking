@@ -2320,6 +2320,42 @@ export type Database = {
           },
         ]
       }
+      partner_notices: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          partner_id: string
+          read_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          partner_id: string
+          read_at?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          partner_id?: string
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_notices_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_plans: {
         Row: {
           active: boolean
@@ -3522,6 +3558,7 @@ export type Database = {
         Returns: Json
       }
       admin_end_support: { Args: { p_merchant_id: string }; Returns: Json }
+      admin_enter_partner: { Args: { p_partner_id: string }; Returns: Json }
       admin_extend_trial: {
         Args: { p_days: number; p_merchant_id: string }
         Returns: undefined
