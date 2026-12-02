@@ -91,5 +91,9 @@ export async function endSupport(merchantId: string) {
   const supabase = await createClient();
   await supabase.rpc("admin_end_support", { p_merchant_id: uuid.parse(merchantId) });
   revalidatePath("/", "layout");
-  redirect(`/admin/merchants/${merchantId}`);
+  // a partner goes back to its console, VAYRO staff to the business's admin page
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: partner } = user ? await supabase.from("partner_members").select("partner_id").eq("user_id", user.id).limit(1).maybeSingle() : { data: null };
+  const { data: isAdmin } = await supabase.rpc("is_platform_admin_account");
+  redirect(isAdmin ? `/admin/merchants/${merchantId}` : partner ? "/partner" : "/dashboard");
 }

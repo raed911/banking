@@ -71,3 +71,14 @@ export async function partnerLogoUploadUrl(ext: "png" | "jpeg" | "webp") {
   if (error || !data) return { ok: false as const };
   return { ok: true as const, path, token: data.token };
 }
+
+/** The partner enters one of ITS businesses as owner for a few hours (business notified, audited). */
+export async function partnerEnterMerchant(merchantId: string, hours: number) {
+  await requirePartner();
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("partner_start_support", { p_merchant_id: z.uuid().parse(merchantId), p_hours: z.number().int().min(1).max(72).parse(hours) });
+  const r = data as { ok?: boolean; error?: string } | null;
+  if (!r?.ok) return { ok: false as const, error: r?.error ?? "generic" };
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}

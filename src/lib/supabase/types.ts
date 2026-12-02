@@ -3854,6 +3854,10 @@ export type Database = {
         }[]
       }
       partner_overview: { Args: { p_partner_id: string }; Returns: Json }
+      partner_start_support: {
+        Args: { p_hours?: number; p_merchant_id: string }
+        Returns: Json
+      }
       pay_salary: {
         Args: {
           p_amount_millimes?: number

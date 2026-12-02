@@ -75,6 +75,16 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await p.getByRole("button", { name: /confirmer l'activation|confirm activation/i }).click();
     await expect(p.getByText(/crédit insuffisant|not enough credit/i)).toBeVisible();
 
+    // the partner opens its business's account to set it up (business notified), then leaves back to its console
+    await p.goto(`${base}/partner`);
+    await p.getByTestId("partner-merchants").getByRole("button", { name: /^(gérer|manage)$/i }).click();
+    await p.waitForURL((u) => u.pathname === "/dashboard");
+    await expect(p.getByTestId("support-banner")).toContainText("Salon du partenaire");
+    const { data: note } = await db.from("notifications").select("title").eq("merchant_id", merchant!.id).eq("type", "support.access");
+    expect(note?.[0]?.title).toContain(`Sharikto ${tag}`);
+    await p.getByRole("button", { name: /quitter le compte|leave the account/i }).click();
+    await p.waitForURL((u) => u.pathname === "/partner");
+
     // 4) a paid statement frees the credit and is listed for the partner
     // (admin RPCs need an MFA admin session: covered by the SQL tests; here the paid statement is written directly)
     const { data: s2 } = await db.from("partner_settlements").insert({ partner_id: partner!.id, number: `PRT-E2E-${tag}`, sales_millimes: 1_100_000, due_millimes: 499_500, activations: 1, due_at: new Date(Date.now() + 10 * 86400000).toISOString(), status: "paid", paid_at: new Date().toISOString() }).select("id").single();

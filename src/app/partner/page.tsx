@@ -6,6 +6,7 @@ import { requirePartner } from "@/lib/auth/partner";
 import { createClient } from "@/lib/supabase/server";
 import { formatTND } from "@/lib/utils";
 import { ActivateButton } from "./activate-button";
+import { EnterMerchantButton } from "./enter-merchant";
 
 const isFuture = (iso: string | null) => !!iso && Date.parse(iso) > Date.now();
 
@@ -84,6 +85,7 @@ export default async function PartnerHome() {
                   <li key={m.merchant_id} className="flex flex-wrap items-center gap-3 px-6 py-3 text-sm">
                     <span className="min-w-0 flex-1"><span className="block font-medium">{m.name}</span><span className="text-xs text-fg-muted">{m.owner_email ?? "—"}{m.city ? ` · ${m.city}` : ""}</span></span>
                     <Badge tone={st.tone}>{st.label}</Badge>
+                    <EnterMerchantButton merchantId={m.merchant_id} disabled={partner.status !== "active"} />
                     <ActivateButton merchant={{ id: m.merchant_id, name: m.name }} plans={(plans ?? []).map((p) => ({ id: p.id, label: p.label, months: p.months, reference: p.reference_millimes }))} sharePercent={Number(partner.share_percent)} disabled={partner.status !== "active"} />
                   </li>
                 );

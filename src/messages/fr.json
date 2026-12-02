@@ -2376,6 +2376,9 @@
       "generic": "Une erreur est survenue.",
       "validation": "Vérifiez les champs.",
       "upload": "Import impossible."
-    }
+    },
+    "manage": "Gérer",
+    "manageHours": "Durée d'accès",
+    "manageHint": "Ouvre le compte du commerçant pour le configurer (il est prévenu, l'accès s'arrête tout seul)."
   }
 }

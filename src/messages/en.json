@@ -2376,6 +2376,9 @@
       "generic": "Something went wrong.",
       "validation": "Check the fields.",
       "upload": "Upload failed."
-    }
+    },
+    "manage": "Manage",
+    "manageHours": "Access duration",
+    "manageHint": "Opens the business's account to set it up (they are told; access ends by itself)."
   }
 }
