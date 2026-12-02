@@ -10,13 +10,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/action";
 
 /** Activate or renew one of the partner's businesses with a fixed plan (price ≥ reference, or waits for VAYRO's approval). */
-export async function activateMerchant(merchantId: string, planId: string, salePriceTnd: number | null, note?: string) {
+export async function activateMerchant(merchantId: string, planId: string, salePriceTnd: number | null, note?: string, locations = 1) {
   await requirePartner();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("partner_activate", {
     p_merchant_id: z.uuid().parse(merchantId), p_plan_id: z.uuid().parse(planId),
     p_sale_millimes: salePriceTnd == null ? undefined : Math.round(z.number().positive().max(100000).parse(salePriceTnd) * 1000),
     p_note: note?.slice(0, 300) || undefined,
+    p_locations: z.number().int().min(1).max(100).parse(locations),
   });
   const r = data as { ok: boolean; error?: string; pending?: boolean } | null;
   if (error || !r?.ok) return { ok: false as const, error: r?.error ?? "generic" };

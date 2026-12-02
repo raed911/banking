@@ -20,7 +20,7 @@ export default async function AdminPartner({ params }: { params: Promise<{ id: s
   const [{ data: p }, { data: ov }, { data: pending }, { data: sts }, { data: members }, { data: merchants }] = await Promise.all([
     supabase.from("partners").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("partner_overview", { p_partner_id: id }),
-    supabase.from("partner_activations").select("id, merchant_id, months, sale_millimes, reference_millimes, note, created_at").eq("partner_id", id).eq("status", "pending_approval").order("created_at"),
+    supabase.from("partner_activations").select("id, merchant_id, months, locations, sale_millimes, reference_millimes, note, created_at").eq("partner_id", id).eq("status", "pending_approval").order("created_at"),
     supabase.from("partner_settlements").select("id, number, issued_at, sales_millimes, due_millimes, status, due_at, paid_at, payment_reference").eq("partner_id", id).order("issued_at", { ascending: false }),
     supabase.from("partner_members").select("user_id, role").eq("partner_id", id),
     supabase.rpc("partner_merchants", { p_partner_id: id }),
@@ -46,7 +46,7 @@ export default async function AdminPartner({ params }: { params: Promise<{ id: s
             <ul className="divide-y divide-border text-sm" data-testid="admin-approvals">
               {pending.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <span><span className="font-medium">{names.get(a.merchant_id)}</span><span className="block text-xs text-fg-muted">{a.months} · {t("sale")} {formatTND(a.sale_millimes)} · {t("reference")} {formatTND(a.reference_millimes)}{a.note ? ` · « ${a.note} »` : ""}</span></span>
+                  <span><span className="font-medium">{names.get(a.merchant_id)}</span><span className="block text-xs text-fg-muted">{a.months}{a.locations > 1 ? ` · ${a.locations} PDV` : ""} · {t("sale")} {formatTND(a.sale_millimes)} · {t("reference")} {formatTND(a.reference_millimes)}{a.note ? ` · « ${a.note} »` : ""}</span></span>
                   <ApprovalButtons activationId={a.id} />
                 </li>
               ))}

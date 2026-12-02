@@ -21,7 +21,7 @@ export default async function PartnerHome() {
     supabase.rpc("partner_overview", { p_partner_id: partner.id }),
     supabase.rpc("partner_merchants", { p_partner_id: partner.id }),
     supabase.from("partner_plans").select("id, label, months, reference_millimes").eq("partner_id", partner.id).eq("active", true).order("months"),
-    supabase.from("partner_activations").select("id, merchant_id, months, sale_millimes, share_millimes, status, created_at, period_end").eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(12),
+    supabase.from("partner_activations").select("id, merchant_id, months, locations, sale_millimes, share_millimes, status, created_at, period_end").eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(12),
     supabase.from("partner_notices").select("id, body, created_at").eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(5),
   ]);
   const o = (ov ?? {}) as Overview;
@@ -83,10 +83,10 @@ export default async function PartnerHome() {
                 const st = statusOf(m);
                 return (
                   <li key={m.merchant_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm sm:px-6">
-                    <span className="w-full min-w-0 sm:w-auto sm:flex-1"><span className="block font-medium">{m.name}</span><span className="block truncate text-xs text-fg-muted">{m.owner_email ?? "—"}{m.city ? ` · ${m.city}` : ""}</span></span>
+                    <span className="w-full min-w-0 sm:w-auto sm:flex-1"><span className="block font-medium">{m.name}</span><span className="block truncate text-xs text-fg-muted">{m.owner_email ?? "—"}{m.city ? ` · ${m.city}` : ""}</span><span className="block text-xs font-medium text-fg-muted" data-testid="partner-pdv">{t("locationsCount", { used: m.locations_used, paid: m.locations_paid })}</span></span>
                     <Badge tone={st.tone}>{st.label}</Badge>
                     <EnterMerchantButton merchantId={m.merchant_id} disabled={partner.status !== "active"} />
-                    <ActivateButton merchant={{ id: m.merchant_id, name: m.name }} plans={(plans ?? []).map((p) => ({ id: p.id, label: p.label, months: p.months, reference: p.reference_millimes }))} sharePercent={Number(partner.share_percent)} disabled={partner.status !== "active"} />
+                    <ActivateButton merchant={{ id: m.merchant_id, name: m.name, locations: m.locations_paid }} plans={(plans ?? []).map((p) => ({ id: p.id, label: p.label, months: p.months, reference: p.reference_millimes }))} sharePercent={Number(partner.share_percent)} disabled={partner.status !== "active"} />
                   </li>
                 );
               })}
@@ -103,7 +103,7 @@ export default async function PartnerHome() {
             <ul className="divide-y divide-border" data-testid="partner-activations">
               {acts.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
-                  <span><span className="font-medium">{names.get(a.merchant_id) ?? "—"}</span><span className="block text-xs text-fg-muted">{date(a.created_at)} · {t("months", { count: a.months })}</span></span>
+                  <span><span className="font-medium">{names.get(a.merchant_id) ?? "—"}</span><span className="block text-xs text-fg-muted">{date(a.created_at)} · {t("months", { count: a.months })}{a.locations > 1 ? ` · ${t("locationsCount", { used: a.locations, paid: a.locations }).replace(/^\d+\//, "")}` : ""}</span></span>
                   <Badge tone={a.status === "active" ? "success" : a.status === "pending_approval" ? "warning" : "neutral"}>{a.status === "active" ? t("activeA") : a.status === "pending_approval" ? t("pending") : a.status === "rejected" ? t("rejected") : t("canceled")}</Badge>
                   <span className="text-end"><span className="block font-semibold tabular">{formatTND(a.sale_millimes)}</span><span className="text-xs text-fg-muted">{t("share", { share: formatTND(a.share_millimes) })}</span></span>
                 </li>

@@ -65,6 +65,9 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await expect(p.getByTestId("partner-merchants")).toContainText("Salon du partenaire");
     await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
     await p.locator("#pa-plan").selectOption({ index: 1 });
+    await p.locator("#pa-locations").fill("2"); // two points of sale: VAYRO's share counts both
+    await expect(p.getByTestId("pa-share")).toContainText("999");
+    await p.locator("#pa-locations").fill("1");
     await p.locator("#pa-price").fill("1100");
     await p.getByRole("button", { name: /confirmer l'activation|confirm activation/i }).click();
     await expect(p.getByTestId("partner-activations")).toContainText("1 100");

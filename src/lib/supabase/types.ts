@@ -2207,6 +2207,7 @@ export type Database = {
           decided_at: string | null
           decided_by: string | null
           id: string
+          locations: number
           merchant_id: string
           months: number
           note: string | null
@@ -2227,6 +2228,7 @@ export type Database = {
           decided_at?: string | null
           decided_by?: string | null
           id?: string
+          locations?: number
           merchant_id: string
           months: number
           note?: string | null
@@ -2246,6 +2248,7 @@ export type Database = {
           decided_at?: string | null
           decided_by?: string | null
           id?: string
+          locations?: number
           merchant_id?: string
           months?: number
           note?: string | null
@@ -3840,6 +3843,7 @@ export type Database = {
       my_permissions: { Args: { mid: string }; Returns: string[] }
       partner_activate: {
         Args: {
+          p_locations?: number
           p_merchant_id: string
           p_note?: string
           p_plan_id: string
@@ -3852,6 +3856,8 @@ export type Database = {
         Returns: {
           city: string
           created_at: string
+          locations_paid: number
+          locations_used: number
           merchant_id: string
           name: string
           owner_email: string

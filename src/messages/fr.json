@@ -2327,7 +2327,7 @@
     "plan": "Formule",
     "reference": "Prix de référence : {price}",
     "salePrice": "Prix de vente (TND)",
-    "salePriceHint": "Au-dessus du prix de référence : la différence est pour vous. En dessous : la demande attend l'accord de VAYRO.",
+    "salePriceHint": "Prix total pour tous les points de vente. Vous fixez librement votre prix ; la part VAYRO est toujours calculée sur le prix de référence de chaque point de vente. En dessous du prix d'un seul point de vente : la demande attend l'accord de VAYRO.",
     "belowWarning": "Prix inférieur à la référence : la demande sera envoyée à VAYRO pour accord.",
     "note": "Note pour VAYRO (optionnel)",
     "confirm": "Confirmer l'activation",
@@ -2375,7 +2375,8 @@
       "invalid_price": "Prix invalide.",
       "generic": "Une erreur est survenue.",
       "validation": "Vérifiez les champs.",
-      "upload": "Import impossible."
+      "upload": "Import impossible.",
+      "invalid_locations": "Nombre de points de vente invalide."
     },
     "manage": "Gérer",
     "manageHours": "Durée d'accès",
@@ -2385,7 +2386,10 @@
     "landingTitle": "Titre",
     "landingSubtitle": "Sous-titre",
     "landingPoints": "Points forts (un par ligne, 6 maximum)",
-    "view": "Voir la page"
+    "view": "Voir la page",
+    "locations": "Points de vente",
+    "locationsHint": "Chaque point de vente compte dans la part VAYRO, au prix de référence. Le prix de vente reste libre.",
+    "locationsCount": "{used}/{paid} point(s) de vente"
   },
   "partnerHome": {
     "login": "Se connecter",

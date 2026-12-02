@@ -2327,7 +2327,7 @@
     "plan": "Plan",
     "reference": "Reference price: {price}",
     "salePrice": "Sale price (TND)",
-    "salePriceHint": "Above the reference price: the difference is yours. Below: the request waits for VAYRO's approval.",
+    "salePriceHint": "Total price for all points of sale. You set your own price; VAYRO's share is always based on each point of sale's reference price. Below the price of one point of sale: the request waits for VAYRO's approval.",
     "belowWarning": "Below the reference price: the request goes to VAYRO for approval.",
     "note": "Note for VAYRO (optional)",
     "confirm": "Confirm activation",
@@ -2375,7 +2375,8 @@
       "invalid_price": "Invalid price.",
       "generic": "Something went wrong.",
       "validation": "Check the fields.",
-      "upload": "Upload failed."
+      "upload": "Upload failed.",
+      "invalid_locations": "Invalid number of points of sale."
     },
     "manage": "Manage",
     "manageHours": "Access duration",
@@ -2385,7 +2386,10 @@
     "landingTitle": "Title",
     "landingSubtitle": "Subtitle",
     "landingPoints": "Highlights (one per line, 6 at most)",
-    "view": "View the page"
+    "view": "View the page",
+    "locations": "Points of sale",
+    "locationsHint": "Every point of sale counts in VAYRO's share, at the reference price. Your sale price stays free.",
+    "locationsCount": "{used}/{paid} point(s) of sale"
   },
   "partnerHome": {
     "login": "Sign in",
