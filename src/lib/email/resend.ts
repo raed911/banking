@@ -1,5 +1,6 @@
 import "server-only";
 import { loadCredentials } from "@/lib/integrations";
+export { isTestAddress } from "./addresses";
 
 /** Resend (https://resend.com) — transactional & campaign email. The API key lives encrypted in `integrations` (platform level). */
 export type ResendCreds = { apiKey: string; fromEmail: string; fromName: string };
@@ -9,12 +10,6 @@ export async function resendCreds(requireVerified = true): Promise<ResendCreds |
   const c = await loadCredentials("resend", null);
   if (!c || (requireVerified && c.status !== "verified")) return null;
   return { apiKey: c.secrets.apiKey!, fromEmail: c.config.fromEmail!, fromName: c.config.fromName || "VAYRO" };
-}
-
-/** Test / reserved addresses never receive real email (bounces would hurt the sending domain's reputation). */
-export function isTestAddress(email: string) {
-  const domain = email.split("@")[1]?.toLowerCase() ?? "";
-  return /(^|\.)(example\.(com|org|net)|test|invalid|localhost|test\.vayro(\.app)?)$/.test(domain);
 }
 
 /** "Name <address>" with the display name made safe for an email header. */
