@@ -49,9 +49,9 @@ export async function renderCouponStrip(opts: { headline: string; subtitle?: str
   const res = new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 90px", gap: 48, color: fg, backgroundImage: `linear-gradient(115deg, ${from} 0%, ${bg} 55%, ${to} 100%)` }}>
-        <div style={{ display: "flex", fontFamily: "Anton", fontSize: headSize, lineHeight: 1, letterSpacing: -4 }}>{opts.headline}</div>
+        <div style={{ display: "flex", flexShrink: 0, fontFamily: "Anton", fontSize: headSize, lineHeight: 1, letterSpacing: -2 }}>{opts.headline}</div>
         {(opts.badge || subtitle) && (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18, maxWidth: W * 0.4 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18, flexShrink: 1, minWidth: 0 }}>
             {opts.badge && <div style={{ display: "flex", background: accent, color: badgeText, fontFamily: "Plex", fontSize: 34, padding: "6px 22px", borderRadius: 999 }}>{opts.badge}</div>}
             {subtitle && <div style={{ display: "flex", fontFamily: "Plex", fontSize: 46, lineHeight: 1.2 }}>{subtitle}</div>}
           </div>
