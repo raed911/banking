@@ -11,6 +11,12 @@ export async function resendCreds(requireVerified = true): Promise<ResendCreds |
   return { apiKey: c.secrets.apiKey!, fromEmail: c.config.fromEmail!, fromName: c.config.fromName || "VAYRO" };
 }
 
+/** Test / reserved addresses never receive real email (bounces would hurt the sending domain's reputation). */
+export function isTestAddress(email: string) {
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  return /(^|\.)(example\.(com|org|net)|test|invalid|localhost|test\.vayro(\.app)?)$/.test(domain);
+}
+
 /** "Name <address>" with the display name made safe for an email header. */
 export const fromHeader = (name: string, email: string) => `${name.replace(/["<>\r\n]/g, "").slice(0, 70) || "VAYRO"} <${email}>`;
 

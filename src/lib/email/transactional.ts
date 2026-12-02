@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fromHeader, resendCreds, sendOne } from "./resend";
+import { fromHeader, isTestAddress, resendCreds, sendOne } from "./resend";
 import { escapeHtml, renderBrandedEmail } from "./template";
 import { unsubscribeToken } from "./unsubscribe";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
@@ -30,6 +30,7 @@ const T = {
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
 async function deliver(to: string, subject: string, html: string, text: string, fromName: string, replyTo?: string | null, unsubscribeUrl?: string | null) {
+  if (isTestAddress(to)) return { ok: true as const, skipped: "test_address" };
   const creds = await resendCreds();
   if (!creds) return { ok: true as const, skipped: "email_channel_not_connected" };
   const r = await sendOne(creds, {

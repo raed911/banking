@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { fromHeader, resendCreds, sendBatch, type OutgoingEmail } from "@/lib/email/resend";
+import { fromHeader, isTestAddress, resendCreds, sendBatch, type OutgoingEmail } from "@/lib/email/resend";
 import { renderCampaignEmail } from "@/lib/email/template";
 import { unsubscribeToken } from "@/lib/email/unsubscribe";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -80,8 +80,8 @@ export async function sendEmailCampaignBatch(campaignId: string, batch = 100): P
   const ready: { id: string; email: OutgoingEmail }[] = [];
   for (const d of deliveries ?? []) {
     const cust = d.customer;
-    if (!cust?.email || cust.email_unsubscribed_at || !cust.marketing_consent) {
-      await db.from("campaign_deliveries").update({ status: "skipped", error: !cust?.email ? "no_email" : "no_consent" }).eq("id", d.id); skipped++; continue;
+    if (!cust?.email || cust.email_unsubscribed_at || !cust.marketing_consent || isTestAddress(cust.email)) {
+      await db.from("campaign_deliveries").update({ status: "skipped", error: !cust?.email ? "no_email" : cust.email && isTestAddress(cust.email) ? "test_address" : "no_consent" }).eq("id", d.id); skipped++; continue;
     }
     const { data: card } = await db.from("loyalty_cards").select("public_token").eq("customer_id", d.customer_id).eq("status", "active").match(c.program_id ? { program_id: c.program_id } : {}).limit(1).maybeSingle();
     const vars = { prenom: cust.first_name ?? "", commerce: m.name };
