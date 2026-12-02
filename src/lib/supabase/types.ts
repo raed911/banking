@@ -694,12 +694,18 @@ export type Database = {
       }
       coupons: {
         Row: {
+          accent_color: string | null
+          background_color: string | null
           code: string
           created_at: string
           description: string | null
           ends_at: string | null
+          foreground_color: string | null
           id: string
           kind: Database["public"]["Enums"]["coupon_kind"]
+          label_color: string | null
+          logo_path: string | null
+          logo_text: string | null
           max_redemptions: number | null
           merchant_id: string
           min_purchase_millimes: number | null
@@ -709,18 +715,25 @@ export type Database = {
           redemptions_count: number
           starts_at: string | null
           status: Database["public"]["Enums"]["coupon_status"]
+          strip_path: string | null
           terms: string | null
           updated_at: string
           value: number | null
         }
         ComputedFields: never
         Insert: {
+          accent_color?: string | null
+          background_color?: string | null
           code: string
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          foreground_color?: string | null
           id?: string
           kind: Database["public"]["Enums"]["coupon_kind"]
+          label_color?: string | null
+          logo_path?: string | null
+          logo_text?: string | null
           max_redemptions?: number | null
           merchant_id: string
           min_purchase_millimes?: number | null
@@ -730,17 +743,24 @@ export type Database = {
           redemptions_count?: number
           starts_at?: string | null
           status?: Database["public"]["Enums"]["coupon_status"]
+          strip_path?: string | null
           terms?: string | null
           updated_at?: string
           value?: number | null
         }
         Update: {
+          accent_color?: string | null
+          background_color?: string | null
           code?: string
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          foreground_color?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["coupon_kind"]
+          label_color?: string | null
+          logo_path?: string | null
+          logo_text?: string | null
           max_redemptions?: number | null
           merchant_id?: string
           min_purchase_millimes?: number | null
@@ -750,6 +770,7 @@ export type Database = {
           redemptions_count?: number
           starts_at?: string | null
           status?: Database["public"]["Enums"]["coupon_status"]
+          strip_path?: string | null
           terms?: string | null
           updated_at?: string
           value?: number | null

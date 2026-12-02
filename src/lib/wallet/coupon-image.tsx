@@ -34,7 +34,7 @@ function luminance(hex: string) {
 }
 const latinOnly = (s: string) => /^[\x20-\x7EÀ-ſ’'«»–—…]*$/.test(s);
 
-export async function renderCouponStrip(opts: { headline: string; subtitle?: string | null; badge?: string | null; background: string; foreground?: string; accent?: string; width?: number; height?: number }) {
+export async function renderCouponStrip(opts: { headline: string; subtitle?: string | null; badge?: string | null; background: string; foreground?: string; accent?: string; width?: number; height?: number; backgroundImage?: string | null }) {
   const W = opts.width ?? 1125, H = opts.height ?? 432;
   const fg = opts.foreground ?? "#FFFFFF";
   const accent = opts.accent ?? "#C6F36B";
@@ -48,7 +48,15 @@ export async function renderCouponStrip(opts: { headline: string; subtitle?: str
   const badgeText = luminance(accent) > 0.35 ? "#0F172A" : "#FFFFFF";
   const res = new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 90px", gap: 48, color: fg, backgroundImage: `linear-gradient(115deg, ${from} 0%, ${bg} 55%, ${to} 100%)` }}>
+      <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 90px", gap: 48, color: fg, position: "relative", backgroundImage: `linear-gradient(115deg, ${from} 0%, ${bg} 55%, ${to} 100%)` }}>
+        {opts.backgroundImage && (
+          // merchant photo under a tint of the coupon colour, so the offer stays readable
+          <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Satori draws plain img */}
+            <img alt="" src={opts.backgroundImage} width={W} height={H} style={{ width: W, height: H, objectFit: "cover" }} />
+            <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, background: bg, opacity: 0.45 }} />
+          </div>
+        )}
         <div style={{ display: "flex", flexShrink: 0, fontFamily: "Anton", fontSize: headSize, lineHeight: 1, letterSpacing: -2 }}>{opts.headline}</div>
         {(opts.badge || subtitle) && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18, flexShrink: 1, minWidth: 0 }}>

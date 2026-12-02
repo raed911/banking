@@ -127,7 +127,7 @@ export function couponsBackField(list: { headline: string; name: string; url: st
 
 const gState = (s: IssuedStatus) => (s === "active" ? "ACTIVE" : s === "used" ? "COMPLETED" : s === "expired" ? "EXPIRED" : "INACTIVE");
 
-export function buildOfferClass(classId: string, ctx: { appUrl: string; merchantId: string; merchantName: string; locale: string; background: string | null; heroUrl: string }, coupon: CouponPassData["coupon"]) {
+export function buildOfferClass(classId: string, ctx: { appUrl: string; merchantId: string; merchantName: string; locale: string; background: string | null; heroUrl: string; logoUrl?: string | null }, coupon: CouponPassData["coupon"]) {
   const L = lang(ctx.locale);
   return {
     id: classId,
@@ -138,7 +138,7 @@ export function buildOfferClass(classId: string, ctx: { appUrl: string; merchant
     reviewStatus: "UNDER_REVIEW",
     countryCode: "TN",
     hexBackgroundColor: ctx.background ?? "#7C2D4B",
-    titleImage: { sourceUri: { uri: `${ctx.appUrl}/api/brand/logo/${ctx.merchantId}` } },
+    titleImage: { sourceUri: { uri: ctx.logoUrl ?? `${ctx.appUrl}/api/brand/logo/${ctx.merchantId}` } },
     heroImage: { sourceUri: { uri: ctx.heroUrl } },
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",
     ...(coupon.description ? { details: coupon.description.slice(0, 500) } : {}),
@@ -156,5 +156,21 @@ export function buildOfferObject(objectId: string, classId: string, c: Pick<Coup
     ...(c.expires_at ? { validTimeInterval: { end: { date: c.expires_at } } } : {}),
     ...(c.customerName ? { textModulesData: [{ id: "client", header: TXT.client[L], body: c.customerName.slice(0, 40) }] } : {}),
     linksModuleData: { uris: [{ id: "online", uri: `${appUrl}/k/${c.public_token}`, description: TXT.online[L] }] },
+  };
+}
+
+export type CouponDesign = { background_color: string; foreground_color: string; label_color: string; accent_color: string; logo_text: string; logo_path: string | null; strip_path: string | null };
+type Partial7 = { background_color?: string | null; foreground_color?: string | null; label_color?: string | null; accent_color?: string | null; logo_text?: string | null; logo_path?: string | null; strip_path?: string | null };
+
+/** A coupon's own design wins; otherwise the customer's loyalty card design; otherwise VAYRO's coupon defaults. */
+export function resolveCouponDesign(coupon: Partial7, card: Partial7 | null, merchant: { name: string; logo_path: string | null }): CouponDesign {
+  return {
+    background_color: coupon.background_color ?? card?.background_color ?? "#7C2D4B",
+    foreground_color: coupon.foreground_color ?? card?.foreground_color ?? "#FFFFFF",
+    label_color: coupon.label_color ?? card?.label_color ?? "#F9C6D8",
+    accent_color: coupon.accent_color ?? card?.accent_color ?? "#C6F36B",
+    logo_text: (coupon.logo_text || card?.logo_text || merchant.name).slice(0, 40),
+    logo_path: coupon.logo_path ?? card?.logo_path ?? merchant.logo_path,
+    strip_path: coupon.strip_path ?? null,
   };
 }

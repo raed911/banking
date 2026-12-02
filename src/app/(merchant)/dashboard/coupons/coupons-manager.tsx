@@ -2,7 +2,8 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Pencil, Plus, Ticket, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Palette, Pencil, Plus, Ticket, Trash2 } from "lucide-react";
 import { deleteCoupon, saveCoupon } from "@/features/coupons/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { EmptyState } from "@/components/ui/states";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
 
-type Coupon = { id: string; name: string; code: string; kind: "percent" | "fixed" | "free_item" | "custom"; value: number | null; status: "draft" | "active" | "paused" | "expired" | "archived"; starts_at: string | null; ends_at: string | null; max_redemptions: number | null; per_customer_limit: number; redemptions_count: number; terms: string | null };
+type Coupon = { id: string; name: string; code: string; kind: "percent" | "fixed" | "free_item" | "custom"; value: number | null; status: "draft" | "active" | "paused" | "expired" | "archived"; starts_at: string | null; ends_at: string | null; max_redemptions: number | null; per_customer_limit: number; redemptions_count: number; terms: string | null; background_color?: string | null; foreground_color?: string | null; accent_color?: string | null };
 const sel = "h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm";
 const toLocal = (iso: string | null) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
 const TONE = { active: "success", draft: "neutral", paused: "warning", expired: "danger", archived: "neutral" } as const;
@@ -61,8 +62,8 @@ export function CouponsManager({ coupons, canEdit }: { coupons: Coupon[]; canEdi
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {coupons.map((c) => (
             <div key={c.id} className="relative overflow-hidden rounded-3xl border border-border bg-surface">
-              <div className="flex items-center justify-between bg-ink-900 px-5 py-4 text-white">
-                <span className="font-display text-3xl text-lime-300">{value(c)}</span>
+              <div className="flex items-center justify-between bg-ink-900 px-5 py-4 text-white" style={c.background_color ? { background: c.background_color, color: c.foreground_color ?? undefined } : undefined}>
+                <span className="font-display text-3xl text-lime-300" style={c.background_color ? { color: c.foreground_color ?? undefined } : undefined}>{value(c)}</span>
                 <Badge tone={TONE[c.status]} dot>{t(`statuses.${c.status}`)}</Badge>
               </div>
               <div className="absolute -start-3 top-[60px] size-6 rounded-full bg-bg" /><div className="absolute -end-3 top-[60px] size-6 rounded-full bg-bg" />
@@ -72,7 +73,7 @@ export function CouponsManager({ coupons, canEdit }: { coupons: Coupon[]; canEdi
                   {t("used", { count: c.redemptions_count })} / {c.max_redemptions ?? t("unlimited")}
                   {c.ends_at && <> · {t("endsAt")} {format.dateTime(new Date(c.ends_at), { dateStyle: "medium" })}</>}
                 </div>
-                {canEdit && <div className="flex gap-1"><Button size="sm" variant="secondary" onClick={() => setEditing(c)}><Pencil />{t("edit").split(" ")[0]}</Button><Button size="sm" variant="ghost" disabled={pending} onClick={() => start(() => deleteCoupon(c.id))} aria-label={t("delete")}><Trash2 /></Button></div>}
+                {canEdit && <div className="flex gap-1"><Button size="sm" variant="secondary" onClick={() => setEditing(c)}><Pencil />{t("edit").split(" ")[0]}</Button><Link href={`/dashboard/coupons/${c.id}/design`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong px-2.5 text-sm font-medium transition hover:bg-surface-muted"><Palette className="size-4" />{t("design")}</Link><Button size="sm" variant="ghost" disabled={pending} onClick={() => start(() => deleteCoupon(c.id))} aria-label={t("delete")}><Trash2 /></Button></div>}
               </div>
             </div>
           ))}

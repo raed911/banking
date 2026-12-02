@@ -1,5 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { refreshWalletCoupon } from "@/lib/wallet/sync";
 import { z } from "zod";
 import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -52,4 +55,37 @@ export async function reviewFraudSignal(signalId: string) {
   const supabase = await createClient();
   await supabase.from("fraud_signals").update({ reviewed_at: new Date().toISOString(), reviewed_by: user.id }).eq("id", z.uuid().parse(signalId));
   revalidatePath("/dashboard/transactions");
+}
+
+const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+const designSchema = z.object({
+  background_color: hex, foreground_color: hex, label_color: hex, accent_color: hex,
+  logo_text: z.string().trim().max(40).optional().or(z.literal("")),
+  logo_path: z.string().max(300).nullable().optional(),
+  strip_path: z.string().max(300).nullable().optional(),
+});
+
+/** Saves a coupon's own Wallet design (or clears it to follow the loyalty card); coupons already given are re-published. */
+export async function saveCouponDesign(couponId: string, reset: boolean, _: ActionState, form: FormData): Promise<ActionState> {
+  const { merchantId } = await requireMerchant("coupons.manage");
+  const raw = Object.fromEntries(form);
+  let row: { background_color: string | null; foreground_color: string | null; label_color: string | null; accent_color: string | null; logo_text: string | null; logo_path: string | null; strip_path: string | null };
+  if (reset) {
+    row = { background_color: null, foreground_color: null, label_color: null, accent_color: null, logo_text: null, logo_path: null, strip_path: null };
+  } else {
+    const parsed = designSchema.safeParse({ ...raw, logo_path: raw.logo_path || null, strip_path: raw.strip_path || null });
+    if (!parsed.success) return { error: "validation" };
+    for (const p of [parsed.data.logo_path, parsed.data.strip_path]) if (p && !p.startsWith(`${merchantId}/`)) return { error: "forbidden" };
+    row = { ...parsed.data, logo_text: parsed.data.logo_text || null, logo_path: parsed.data.logo_path ?? null, strip_path: parsed.data.strip_path ?? null };
+  }
+  const supabase = await createClient();
+  const id = z.uuid().parse(couponId);
+  const { error } = await supabase.from("coupons").update(row).eq("id", id);
+  if (error) return { error: "generic" };
+  after(async () => {
+    const { data } = await createAdminClient().from("issued_coupons").select("id").eq("coupon_id", id).eq("status", "active").limit(500);
+    for (const ic of data ?? []) await refreshWalletCoupon(ic.id).catch(() => undefined);
+  });
+  revalidatePath("/dashboard/coupons", "layout");
+  return { ok: true };
 }

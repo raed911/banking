@@ -15,17 +15,9 @@ import { FormAlert } from "@/components/forms/form-alert";
 import { createClient } from "@/lib/supabase/client";
 import { BRAND_BUCKET, publicAssetUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
+import { PRESETS } from "@/lib/design-presets";
 
 type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null };
-
-const PRESETS: { name: string; c: [string, string, string, string] }[] = [
-  { name: "VAYRO", c: ["#101828", "#FFFFFF", "#C6F36B", "#C6F36B"] },
-  { name: "Lime", c: ["#C6F36B", "#101828", "#101828", "#101828"] },
-  { name: "Espresso", c: ["#2B1D16", "#F6EDE3", "#E0B07A", "#E0B07A"] },
-  { name: "Rose", c: ["#FCE7EC", "#4A1426", "#B4235A", "#B4235A"] },
-  { name: "Ocean", c: ["#0B3B5C", "#FFFFFF", "#7FD1FF", "#7FD1FF"] },
-  { name: "Ivory", c: ["#FAF7F0", "#1B1B1B", "#8A6D3B", "#1B1B1B"] },
-];
 
 const COLOR_FIELDS = [["background_color", "background"], ["foreground_color", "foreground"], ["label_color", "label"], ["accent_color", "accent"]] as const;
 

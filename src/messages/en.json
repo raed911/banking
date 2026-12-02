@@ -919,7 +919,21 @@
       "duplicate": "This code already exists.",
       "generic": "Something went wrong.",
       "validation": "Check the fields."
-    }
+    },
+    "design": "Design",
+    "designTitle": "Coupon design",
+    "designDesc": "The coupon as it will appear in Apple Wallet and Google Wallet.",
+    "photo": "Background photo (optional)",
+    "photoHint": "Wide image, 1125 × 432 px. It sits behind the offer, tinted with the background colour.",
+    "nameLabel": "Name shown on the coupon",
+    "reset": "Use the card's design",
+    "resetHint": "Without its own design, the coupon uses the colours and logo of the customer's loyalty card.",
+    "inherits": "This coupon uses the loyalty card's design.",
+    "saved": "Design saved. Coupons already given are updating.",
+    "back": "Back to coupons",
+    "sampleClient": "Leila",
+    "sampleSubtitle": "on your next visit",
+    "sampleNew": "NEW"
   },
   "tx": {
     "title": "Transactions",

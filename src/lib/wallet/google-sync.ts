@@ -78,7 +78,7 @@ export async function syncGoogleCoupon(issuedId: string, creds?: GoogleCreds | n
   creds ??= await googleCredsFor(ic.merchant_id);
   if (!creds) throw new Error("google_not_configured");
   const { classId, objectId } = offerIds(creds.issuerId, ic.coupon.id, ic.serial);
-  await upsert(creds, "offerClass", classId, buildOfferClass(classId, { appUrl: appUrl(), merchantId: m.id, merchantName: m.name, locale: m.locale, background: d?.background_color ?? null, heroUrl: `${appUrl()}/api/wallet/coupon-image/${ic.public_token}` }, ic.coupon));
+  await upsert(creds, "offerClass", classId, buildOfferClass(classId, { appUrl: appUrl(), merchantId: m.id, merchantName: d.logo_text, locale: m.locale, background: d.background_color, logoUrl: d.logo_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${d.logo_path}` : null, heroUrl: `${appUrl()}/api/wallet/coupon-image/${ic.public_token}` }, ic.coupon));
   await upsert(creds, "offerObject", objectId, buildOfferObject(objectId, classId, { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, customerName: ic.customer?.first_name ?? "" }, appUrl(), m.locale));
   const db = createAdminClient();
   const { data: existing } = await db.from("wallet_passes").select("id, version").eq("issued_coupon_id", ic.id).eq("platform", "google").maybeSingle();

@@ -919,7 +919,21 @@
       "duplicate": "Ce code existe déjà.",
       "generic": "Une erreur est survenue.",
       "validation": "Vérifiez les champs."
-    }
+    },
+    "design": "Design",
+    "designTitle": "Design du coupon",
+    "designDesc": "Le coupon tel qu'il apparaîtra dans Apple Wallet et Google Wallet.",
+    "photo": "Photo de fond (optionnelle)",
+    "photoHint": "Image large, 1125 × 432 px. Elle passe derrière l'offre, teintée de la couleur du fond.",
+    "nameLabel": "Nom affiché sur le coupon",
+    "reset": "Utiliser le design de la carte",
+    "resetHint": "Sans design propre, le coupon reprend les couleurs et le logo de la carte de fidélité du client.",
+    "inherits": "Ce coupon utilise le design de la carte de fidélité.",
+    "saved": "Design enregistré. Les coupons déjà offerts se mettent à jour.",
+    "back": "Retour aux coupons",
+    "sampleClient": "Leila",
+    "sampleSubtitle": "sur votre prochaine visite",
+    "sampleNew": "NOUVEAU"
   },
   "tx": {
     "title": "Transactions",

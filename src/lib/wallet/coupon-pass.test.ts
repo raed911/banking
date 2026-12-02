@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { buildCouponPassJson, buildOfferObject, couponHeadline, couponsBackField, validityValue } from "./coupon-pass";
+import { buildCouponPassJson, buildOfferObject, couponHeadline, couponsBackField, resolveCouponDesign, validityValue } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- pass.json is loosely typed on purpose
@@ -50,6 +50,13 @@ describe("wallet coupons", () => {
     expect(f.value).toBe("-20% · Bienvenue");
     expect(f.attributedValue).toContain('href="https://x/k/abc"');
     expect(couponsBackField([], "fr")).toBeNull();
+  });
+
+  it("a coupon's own design wins over the card design, which wins over defaults", () => {
+    const m = { name: "Salon", logo_path: "m/logo.png" };
+    expect(resolveCouponDesign({}, null, m)).toMatchObject({ background_color: "#7C2D4B", logo_text: "Salon", logo_path: "m/logo.png" });
+    expect(resolveCouponDesign({}, { background_color: "#101828", logo_text: "Carte" }, m)).toMatchObject({ background_color: "#101828", logo_text: "Carte" });
+    expect(resolveCouponDesign({ background_color: "#0B3B5C", logo_text: "Fête", strip_path: "m/bg.png" }, { background_color: "#101828" }, m)).toMatchObject({ background_color: "#0B3B5C", logo_text: "Fête", strip_path: "m/bg.png" });
   });
 
   it("renders the strip as a PNG with bundled fonts", async () => {

@@ -13,7 +13,7 @@ import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
 import { renderMessage } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { passAppointment } from "@/lib/appointments/notify";
-import { buildCouponPassJson, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
+import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
@@ -170,7 +170,7 @@ export async function refreshAppleMerchant(merchantId: string) {
 export async function loadIssuedCoupon(issuedId: string) {
   const db = createAdminClient();
   const { data: ic } = await db.from("issued_coupons")
-    .select("id, merchant_id, card_id, serial, public_token, status, expires_at, reminded_at, created_at, customer:customers(first_name), coupon:coupons!inner(id, name, code, kind, value, description, terms, min_purchase_millimes), card:loyalty_cards(program_id)")
+    .select("id, merchant_id, card_id, serial, public_token, status, expires_at, reminded_at, created_at, customer:customers(first_name), coupon:coupons!inner(id, name, code, kind, value, description, terms, min_purchase_millimes, background_color, foreground_color, label_color, accent_color, logo_text, logo_path, strip_path), card:loyalty_cards(program_id)")
     .eq("id", issuedId).single();
   if (!ic) throw new Error("coupon_not_found");
   const programId = ic.card?.program_id ?? null;
@@ -179,16 +179,18 @@ export async function loadIssuedCoupon(issuedId: string) {
     programId ? db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path").eq("program_id", programId).maybeSingle() : Promise.resolve({ data: null }),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", ic.merchant_id),
   ]);
-  return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: d, locations: locs ?? [] };
+  return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: resolveCouponDesign(ic.coupon, d, m!), locations: locs ?? [] };
 }
 
 export async function couponStripPng(x: Awaited<ReturnType<typeof loadIssuedCoupon>>, withBadge: boolean, height = 432) {
   const { ic, merchant: m, design: d } = x;
   const fresh = ic.status === "active" && Date.now() - +new Date(ic.created_at) < 3 * 86400000;
+  const photo = await download(d.strip_path);
   return renderCouponStrip({
     headline: couponHeadline(ic.coupon.kind, ic.coupon.value, m.locale), subtitle: couponSubtitle(m.locale),
     badge: withBadge && fresh ? couponBadge(m.locale) : null,
-    background: d?.background_color ?? "#7C2D4B", foreground: d?.foreground_color ?? "#FFFFFF", accent: d?.accent_color ?? "#C6F36B", height,
+    background: d.background_color, foreground: d.foreground_color, accent: d.accent_color, height,
+    backgroundImage: photo ? `data:image/jpeg;base64,${(await sharp(photo).resize(1125, height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()).toString("base64")}` : null,
   });
 }
 
@@ -196,12 +198,12 @@ export async function buildAppleCouponPass(issuedId: string, creds: AppleCreds) 
   const x = await loadIssuedCoupon(issuedId);
   const { ic, merchant: m, design: d } = x;
   const passJson = buildCouponPassJson(
-    { appUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d ? { background_color: d.background_color, foreground_color: d.foreground_color, label_color: d.label_color, logo_text: d.logo_text } : null, locations: x.locations },
+    { appUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d, locations: x.locations },
     { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, reminded_at: ic.reminded_at, authenticationToken: appleAuthToken(ic.serial), customerName: ic.customer?.first_name ?? "", coupon: ic.coupon },
   );
-  const bg = d?.background_color ?? "#7C2D4B";
+  const bg = d.background_color;
   const files: Record<string, Buffer> = { "pass.json": Buffer.from(JSON.stringify(passJson)) };
-  const logo = await download(d?.logo_path ?? m.logo_path);
+  const logo = await download(d.logo_path);
   const iconSrc = logo ?? Buffer.from(DEFAULT_ICON_PNG_BASE64, "base64");
   for (const [suffix, size] of [["", 29], ["@2x", 58], ["@3x", 87]] as const) {
     files[`icon${suffix}.png`] = await sharp(iconSrc).resize(size, size, { fit: "contain", background: bg }).flatten({ background: bg }).png().toBuffer();
