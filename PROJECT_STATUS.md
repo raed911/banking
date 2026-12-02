@@ -43,6 +43,7 @@ Google `merchantLocations` builders (unit-tested), automatic pass-refresh jobs, 
 See `docs/SERVICES_AND_CREDENTIALS.md`. Configured: **Supabase**, **Vercel** (token as environment network secret) — URL + publishable key in `.env.local` (git-ignored); management access token stored as an encrypted environment network secret (never in code). Connection and SQL execution verified 2026-11-22.
 
 ## Open decisions
+- White-label partners (to build after the partner signs): prepaid credit 10 000 TND deducted at the full sale price, VAYRO share fixed at 50% of the reference price (99 / 499 / 999 TND), price below reference only with admin approval, graduated suspension after 30 days unpaid. Admin access to a partner console: FULL rights, the partner IS notified, access ends by itself (like merchant support access) or when the admin leaves.
 - ✅ Payments: Tunisia, TND, cash collected manually and recorded by the super admin. Plans: 99 TND/month, 499 TND/6 months, 999 TND/year (per point of sale). Brand references in `docs/brand/`.
 - Interface language: French by default, Arabic (RTL) and English available (proposed, awaiting confirmation).
 - Wallet model: platform-level Apple/Google credentials with optional merchant override (proposed default).
