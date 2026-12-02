@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Gift, Lock, MapPin, Navigation, Phone, Sparkles, Star } from "lucide-react";
+import { Gift, Lock, MapPin, Navigation, Phone, Sparkles, Star, Ticket } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { WalletCard } from "@/components/loyalty/wallet-card";
 import { LiveQr } from "@/components/loyalty/live-qr";
@@ -13,6 +13,7 @@ import { publicAssetUrl } from "@/lib/storage";
 import { walletAvailability } from "@/lib/integrations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
+import { couponHeadline, type CouponKind } from "@/lib/wallet/coupon-pass";
 
 const msUntil = (iso: string) => Date.parse(iso) - Date.now();
 
@@ -37,14 +38,17 @@ export default async function CardPage({ params, searchParams }: { params: Promi
   const ready = rewards.filter((r) => r.cost <= card.balance);
   const bg = design?.background_color ?? "#101828";
   const db = createAdminClient();
-  const [wallets, { data: announcement }, referral, { data: booking }, { data: appts }, { data: mtz }] = await Promise.all([
+  const [wallets, { data: announcement }, referral, { data: booking }, { data: appts }, { data: mtz }, { data: myCoupons }] = await Promise.all([
     walletAvailability(card.merchant_id), db.rpc("card_announcement", { p_card_id: card.id }),
     program.referral_enabled ? referralInfo(card) : Promise.resolve(null),
     db.from("booking_settings").select("enabled, code, cancel_limit_minutes").eq("merchant_id", card.merchant_id).maybeSingle(),
     db.from("appointments").select("id, status, starts_at, note, merchant_note, customer_id").eq("merchant_id", card.merchant_id).in("status", ["pending", "confirmed"])
       .gte("starts_at", new Date().toISOString()).order("starts_at").limit(5).eq("customer_id", card.customer_id),
     db.from("merchants").select("timezone").eq("id", card.merchant_id).single(),
+    db.from("issued_coupons").select("public_token, expires_at, coupon:coupons!inner(name, kind, value)").eq("merchant_id", card.merchant_id).eq("customer_id", card.customer_id)
+      .eq("status", "active").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(10),
   ]);
+  const tc = await getTranslations("public.card.coupons");
   const cancelLimit = (booking?.cancel_limit_minutes ?? 180) * 60_000;
   const myAppointments = (appts ?? []).map((a) => ({ id: a.id, status: a.status as "pending" | "confirmed", starts_at: a.starts_at, note: a.note, merchant_note: a.merchant_note,
     cancellable: a.status === "pending" || msUntil(a.starts_at) >= cancelLimit }));
@@ -125,6 +129,23 @@ export default async function CardPage({ params, searchParams }: { params: Promi
         </section>
       ) : (
         <section className="mt-4 rounded-3xl border border-border bg-surface p-5 text-sm text-fg-muted">{wallets.google && isIos ? t("appleSoon") : t("walletSoon")}</section>
+      )}
+
+      {active && (myCoupons ?? []).length > 0 && (
+        <section className="mt-4 rounded-3xl border border-border bg-surface p-5" data-testid="my-coupons">
+          <h2 className="mb-3 flex items-center gap-2 font-semibold"><Ticket className="size-5" />{tc("title")}</h2>
+          <ul className="space-y-2">
+            {myCoupons!.map((c) => (
+              <li key={c.public_token}>
+                <a href={`/k/${c.public_token}`} className="flex items-center gap-3 rounded-2xl p-3 text-white" style={{ background: bg }}>
+                  <span className="font-display text-2xl leading-none" dir="ltr">{couponHeadline(c.coupon.kind as CouponKind, c.coupon.value, merchant.locale)}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.coupon.name}</span>{c.expires_at && <span className="text-xs opacity-75">{tc("until", { date: format.dateTime(new Date(c.expires_at), { day: "numeric", month: "short" }) })}</span>}</span>
+                  <span className="text-sm font-semibold">{tc("open")} →</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {active && <MyAppointments token={token} tz={mtz?.timezone ?? "Africa/Tunis"} items={myAppointments} bookUrl={bookUrl} />}

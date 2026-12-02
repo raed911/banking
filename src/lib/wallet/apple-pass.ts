@@ -20,7 +20,7 @@ export type ApplePassContext = {
   locations: GeoLocation[];
   campaign: ActiveLocationCampaign | null;
 };
-export type ApplePassCard = { serial: string; balance: number; public_token: string; status: string; customerName: string; authenticationToken: string; news: string | null; referralUrl?: string | null; appointment?: { text: string; relevantDate: string | null } | null };
+export type ApplePassCard = { serial: string; balance: number; public_token: string; status: string; customerName: string; authenticationToken: string; news: string | null; referralUrl?: string | null; appointment?: { text: string; relevantDate: string | null } | null; couponsField?: Record<string, string> | null };
 
 type L = "fr" | "ar" | "en";
 const lang = (l: string): L => (l === "ar" || l === "en" ? l : "fr");
@@ -91,6 +91,7 @@ export function buildPassJson(ctx: ApplePassContext, card: ApplePassCard) {
       secondaryFields: secondary,
       backFields: [
         ...(card.appointment ? [{ key: "appointment", label: TXT.appointment[l], value: card.appointment.text, changeMessage: "%@" }] : []),
+        ...(card.couponsField ? [card.couponsField] : []),
         { key: "news", label: TXT.news[l], value: news, changeMessage: "%@" },
         { key: "card", label: TXT.myCard[l], value: cardUrl, attributedValue: `<a href="${cardUrl}">${TXT.open[l]}</a>` },
         ...(ctx.merchant.review_url ? [{ key: "review", label: TXT.review[l], value: ctx.merchant.review_url, attributedValue: `<a href="${ctx.merchant.review_url}">${TXT.reviewLink[l]}</a>` }] : []),

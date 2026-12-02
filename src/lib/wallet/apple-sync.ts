@@ -13,6 +13,8 @@ import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
 import { renderMessage } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { passAppointment } from "@/lib/appointments/notify";
+import { buildCouponPassJson, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
+import { renderCouponStrip } from "./coupon-image";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 
@@ -55,6 +57,13 @@ async function latestNews(customerId: string, programId: string, merchantName: s
   return body ? renderMessage(body, { prenom: firstName, commerce: merchantName }) : null;
 }
 
+/** Active personal coupons of a customer, for the back of their loyalty card. */
+async function activeCouponsField(customerId: string, merchantId: string, locale: string) {
+  const { data } = await createAdminClient().from("issued_coupons").select("public_token, coupon:coupons!inner(name, kind, value)")
+    .eq("customer_id", customerId).eq("merchant_id", merchantId).eq("status", "active").order("created_at", { ascending: false }).limit(5);
+  return couponsBackField((data ?? []).map((c) => ({ headline: couponHeadline(c.coupon.kind as CouponKind, c.coupon.value, locale), name: c.coupon.name, url: `${appUrl()}/k/${c.public_token}` })), locale);
+}
+
 /** Builds the signed .pkpass for a card, from the current database state. */
 export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const db = createAdminClient();
@@ -78,6 +87,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
     serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: firstName,
     authenticationToken: appleAuthToken(card.serial), news: await latestNews(card.customer_id, card.program_id, m!.name, firstName),
     appointment: await passAppointment(card.customer_id, m!.timezone, m!.locale),
+    couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale),
     referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code) : null)) : null,
   });
 
@@ -153,4 +163,70 @@ export async function refreshAppleMerchant(merchantId: string) {
   if (!creds) return { skipped: "apple_not_configured" };
   const { data } = await createAdminClient().from("wallet_passes").select("id").eq("merchant_id", merchantId).eq("platform", "apple").is("removed_at", null).limit(5000);
   return notifyApplePasses((data ?? []).map((p) => p.id), creds);
+}
+
+// ───────────── Coupons (style "coupon": Apple draws the perforated ticket edge) ─────────────
+
+export async function loadIssuedCoupon(issuedId: string) {
+  const db = createAdminClient();
+  const { data: ic } = await db.from("issued_coupons")
+    .select("id, merchant_id, card_id, serial, public_token, status, expires_at, reminded_at, created_at, customer:customers(first_name), coupon:coupons!inner(id, name, code, kind, value, description, terms, min_purchase_millimes), card:loyalty_cards(program_id)")
+    .eq("id", issuedId).single();
+  if (!ic) throw new Error("coupon_not_found");
+  const programId = ic.card?.program_id ?? null;
+  const [{ data: m }, { data: d }, { data: locs }] = await Promise.all([
+    db.from("merchants").select("id, name, locale, logo_path, maps_url, review_url").eq("id", ic.merchant_id).single(),
+    programId ? db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path").eq("program_id", programId).maybeSingle() : Promise.resolve({ data: null }),
+    db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", ic.merchant_id),
+  ]);
+  return { ic: { ...ic, status: ic.status as IssuedStatus, coupon: { ...ic.coupon, kind: ic.coupon.kind as CouponKind } }, merchant: m!, design: d, locations: locs ?? [] };
+}
+
+export async function couponStripPng(x: Awaited<ReturnType<typeof loadIssuedCoupon>>, withBadge: boolean) {
+  const { ic, merchant: m, design: d } = x;
+  const fresh = ic.status === "active" && Date.now() - +new Date(ic.created_at) < 3 * 86400000;
+  return renderCouponStrip({
+    headline: couponHeadline(ic.coupon.kind, ic.coupon.value, m.locale), subtitle: couponSubtitle(m.locale),
+    badge: withBadge && fresh ? couponBadge(m.locale) : null,
+    background: d?.background_color ?? "#7C2D4B", foreground: d?.foreground_color ?? "#FFFFFF", accent: d?.accent_color ?? "#C6F36B",
+  });
+}
+
+export async function buildAppleCouponPass(issuedId: string, creds: AppleCreds) {
+  const x = await loadIssuedCoupon(issuedId);
+  const { ic, merchant: m, design: d } = x;
+  const passJson = buildCouponPassJson(
+    { appUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d ? { background_color: d.background_color, foreground_color: d.foreground_color, label_color: d.label_color, logo_text: d.logo_text } : null, locations: x.locations },
+    { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, reminded_at: ic.reminded_at, authenticationToken: appleAuthToken(ic.serial), customerName: ic.customer?.first_name ?? "", coupon: ic.coupon },
+  );
+  const bg = d?.background_color ?? "#7C2D4B";
+  const files: Record<string, Buffer> = { "pass.json": Buffer.from(JSON.stringify(passJson)) };
+  const logo = await download(d?.logo_path ?? m.logo_path);
+  const iconSrc = logo ?? Buffer.from(DEFAULT_ICON_PNG_BASE64, "base64");
+  for (const [suffix, size] of [["", 29], ["@2x", 58], ["@3x", 87]] as const) {
+    files[`icon${suffix}.png`] = await sharp(iconSrc).resize(size, size, { fit: "contain", background: bg }).flatten({ background: bg }).png().toBuffer();
+  }
+  if (logo) {
+    for (const [suffix, w, h] of [["", 160, 50], ["@2x", 320, 100], ["@3x", 480, 150]] as const) {
+      files[`logo${suffix}.png`] = await sharp(logo).resize(w, h, { fit: "inside" }).png().toBuffer();
+    }
+  }
+  const strip = await couponStripPng(x, true);
+  files["strip@3x.png"] = strip;
+  files["strip@2x.png"] = await sharp(strip).resize(750, 246).png().toBuffer();
+  files["strip.png"] = await sharp(strip).resize(375, 123).png().toBuffer();
+  return { pkpass: packagePass(files, { certPem: creds.certPem, keyPem: creds.keyPem }, await appleWwdrPem()), ic };
+}
+
+export async function ensureAppleCouponPass(ic: { id: string; merchant_id: string; serial: string }, creds: AppleCreds) {
+  const db = createAdminClient();
+  const { data: existing } = await db.from("wallet_passes").select("id").eq("issued_coupon_id", ic.id).eq("platform", "apple").maybeSingle();
+  if (existing) { await db.from("wallet_passes").update({ pass_type_identifier: creds.passTypeIdentifier, removed_at: null }).eq("id", existing.id); return existing; }
+  const { data } = await db.from("wallet_passes").insert({ merchant_id: ic.merchant_id, issued_coupon_id: ic.id, platform: "apple", serial_number: ic.serial, pass_type_identifier: creds.passTypeIdentifier, auth_token_hash: tokenHash(appleAuthToken(ic.serial)) }).select("id").single();
+  return data!;
+}
+
+export async function refreshAppleCouponIfIssued(issuedId: string) {
+  const { data } = await createAdminClient().from("wallet_passes").select("id").eq("issued_coupon_id", issuedId).eq("platform", "apple").is("removed_at", null).maybeSingle();
+  if (data) await notifyApplePasses([data.id]);
 }

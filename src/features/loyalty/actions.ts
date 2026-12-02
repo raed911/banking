@@ -101,6 +101,16 @@ export async function redeem(cardId: string, rewardId: string, idempotencyKey: s
 export async function applyCoupon(cardId: string | null, code: string, idempotencyKey: string, locationId?: string | null): Promise<OpResult> {
   const { merchantId } = await requireMerchant("coupons.redeem");
   const supabase = await createClient();
+  // a personal Wallet coupon typed by its number (C + 9 characters) is redeemed as such
+  const typed = code.trim().toUpperCase();
+  if (/^C[A-Z2-9]{9}$/.test(typed)) {
+    const { data: issued } = await supabase.from("issued_coupons").select("id").eq("merchant_id", merchantId).eq("serial", typed).maybeSingle();
+    if (issued) {
+      const { data, error } = await supabase.rpc("redeem_issued_coupon", { p_merchant_id: merchantId, p_serial: typed, p_idempotency_key: key.parse(idempotencyKey), p_location_id: locationId ? uuid.parse(locationId) : undefined });
+      if (!error && (data as { ok?: boolean } | null)?.ok) after(() => new Promise((r) => setTimeout(r, 2500)).then(() => import("@/lib/jobs")).then((m) => m.runDueJobs(10, 20_000)).then(() => undefined).catch(() => undefined));
+      return error ? { ok: false, error: "generic" } : done(data);
+    }
+  }
   const { data, error } = await supabase.rpc("redeem_coupon", {
     p_merchant_id: merchantId, p_code: z.string().trim().min(3).max(24).parse(code), p_card_id: cardId ? uuid.parse(cardId) : (null as unknown as string),
     p_idempotency_key: key.parse(idempotencyKey), p_location_id: locationId ? uuid.parse(locationId) : undefined,

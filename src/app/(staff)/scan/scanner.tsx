@@ -2,9 +2,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Minus, Plus, Check, Flashlight, Gift, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
+import { ArrowLeft, Camera, Minus, Plus, TicketPlus, Check, Flashlight, Gift, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
 import type QrScannerType from "qr-scanner";
 import { applyCoupon, earn, redeem, resolveCard, type OpResult, type ScannedCard } from "@/features/loyalty/actions";
+import { giveCoupon, listGiftableCoupons, previewWalletCoupon, redeemWalletCoupon, type GiftableCoupon, type WalletCouponPreview } from "@/features/coupons/wallet-actions";
+import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { can } from "@/lib/permissions";
@@ -15,6 +17,7 @@ const LOCATION_KEY = "vayro.scan.location";
 
 export function Scanner({ merchantName, locations, permissions }: { merchantName: string; locations: { id: string; name: string }[]; permissions: string[] }) {
   const t = useTranslations("scan");
+  const tw = useTranslations("scan.wc");
   const format = useFormatter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScannerType | null>(null);
@@ -29,6 +32,8 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
   const [purchase, setPurchase] = useState("");
   const [coupon, setCoupon] = useState("");
   const [qty, setQty] = useState(1);
+  const [walletCoupon, setWalletCoupon] = useState<WalletCouponPreview | null>(null);
+  const [gift, setGift] = useState<{ list: GiftableCoupon[] | null; couponId: string; days: number; done: { name: string; qr: string } | null } | null>(null);
   const [pending, start] = useTransition();
   const [locationId, setLocationId] = useState<string | null>(() => {
     if (locations.length === 1) return locations[0]!.id;
@@ -48,6 +53,15 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
     busy.current = true;
     setFeedback(null);
     start(async () => {
+      if (value.startsWith("VYC.")) {
+        const w = await previewWalletCoupon(value.slice(4));
+        busy.current = false;
+        if (!w.ok) { setFeedback({ tone: "error", text: errorText(w) }); navigator.vibrate?.(200); return; }
+        scannerRef.current?.stop();
+        navigator.vibrate?.(40);
+        setWalletCoupon(w.coupon);
+        return;
+      }
       const r = await resolveCard(value);
       busy.current = false;
       if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.(200); return; }
@@ -59,7 +73,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
 
   // camera lifecycle
   useEffect(() => {
-    if (mode !== "camera" || card || cards) return;
+    if (mode !== "camera" || card || cards || walletCoupon) return;
     let cancelled = false;
     (async () => {
       const { default: QrScanner } = await import("qr-scanner");
@@ -76,9 +90,9 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
       }
     })();
     return () => { cancelled = true; scannerRef.current?.destroy(); scannerRef.current = null; };
-  }, [mode, card, cards, lookup, t]);
+  }, [mode, card, cards, walletCoupon, lookup, t]);
 
-  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setQty(1); setFeedback(null); }
+  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setQty(1); setFeedback(null); setWalletCoupon(null); setGift(null); }
 
   function run(op: () => Promise<OpResult>, success: (d: Record<string, unknown>) => Feedback) {
     start(async () => {
@@ -148,7 +162,7 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
       </div>
 
       {/* mode switch */}
-      {!card && (
+      {!card && !walletCoupon && (
         <div className="relative z-10 flex flex-wrap justify-center gap-2 px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-4">
           {(can(permissions, "coupons.redeem") ? (["camera", "manual", "coupon"] as const) : (["camera", "manual"] as const)).map((m) => (
             <button key={m} onClick={() => { setMode(m); setFeedback(null); setCoupon(""); }} className={cn("flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition", mode === m ? "bg-white text-ink-900" : "bg-white/10 text-white")}>
@@ -247,6 +261,77 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
               </form>
             )}
 
+            {can(permissions, "coupons.redeem") && (
+              <div className="rounded-2xl border border-border p-3">
+                {!gift ? (
+                  <Button variant="secondary" className="w-full" onClick={() => { setGift({ list: null, couponId: "", days: 30, done: null }); start(async () => { const list = await listGiftableCoupons(); setGift((g) => g && { ...g, list, couponId: list[0]?.id ?? "" }); }); }}><TicketPlus className="size-4" />{tw("give")}</Button>
+                ) : gift.done ? (
+                  <div className="space-y-3 text-center" data-testid="gift-done">
+                    <p className="font-semibold">{tw("given", { name: card.customer.first_name })}</p>
+                    <p className="text-sm text-fg-muted">{tw("givenSub")}</p>
+                    <div className="mx-auto w-44 rounded-2xl bg-white p-2 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: gift.done.qr }} />
+                    <Button variant="secondary" className="w-full" onClick={() => setGift(null)}>{tw("done")}</Button>
+                  </div>
+                ) : gift.list === null ? (
+                  <div className="grid place-items-center py-3"><Loader2 className="size-5 animate-spin" /></div>
+                ) : gift.list.length === 0 ? (
+                  <p className="text-sm text-fg-muted">{tw("none")}</p>
+                ) : (
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-semibold">{tw("give")}</h3>
+                    <select value={gift.couponId} onChange={(e) => setGift({ ...gift, couponId: e.target.value })} aria-label={tw("choose")} className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm">
+                      {gift.list.map((c) => <option key={c.id} value={c.id}>{c.headline} · {c.name}</option>)}
+                    </select>
+                    <label className="flex items-center justify-between gap-3 text-sm">
+                      <span className="text-fg-muted">{tw("validity")}</span>
+                      <select value={gift.days} onChange={(e) => setGift({ ...gift, days: Number(e.target.value) })} aria-label={tw("validity")} className="h-10 rounded-xl border border-border bg-surface px-3">
+                        {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{tw("days", { count: d })}</option>)}
+                      </select>
+                    </label>
+                    <Button variant="accent" className="w-full" loading={pending} disabled={!gift.couponId} onClick={() => start(async () => {
+                      const r = await giveCoupon(card.id, gift.couponId, gift.days);
+                      if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); return; }
+                      const qr = await QRCode.toString(r.url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#101828", light: "#FFFFFF" } });
+                      setGift({ ...gift, done: { name: gift.list!.find((c) => c.id === gift.couponId)?.name ?? "", qr } });
+                    })}><TicketPlus className="size-4" />{tw("giveBtn")}</Button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <Button variant="primary" size="lg" className="w-full" onClick={reset}><ScanLine />{t("scanNext")}</Button>
+          </div>
+        </Sheet>
+      )}
+
+      {/* a personal coupon scanned from the customer's Wallet */}
+      {walletCoupon && (
+        <Sheet onClose={reset} title={tw("walletCoupon")}>
+          <div className="space-y-4">
+            <div className="flex items-center gap-4 rounded-2xl bg-ink-900 p-5 text-white">
+              <div className="font-display text-5xl leading-none" dir="ltr">{walletCoupon.headline}</div>
+              <div className="min-w-0"><div className="truncate font-semibold">{walletCoupon.name}</div>{walletCoupon.customer && <div className="text-sm text-ink-300">{tw("customer", { name: walletCoupon.customer })}</div>}</div>
+            </div>
+            {walletCoupon.expires_at && walletCoupon.status === "active" && <p className="text-sm text-fg-muted">{tw("expires", { date: format.dateTime(new Date(walletCoupon.expires_at), { day: "numeric", month: "short", year: "numeric" }) })}</p>}
+            {feedback && (
+              <div role="status" className={cn("flex items-center gap-3 rounded-2xl px-4 py-3", feedback.tone === "success" ? "bg-lime-300 text-ink-900" : "bg-danger-50 text-danger-700")}>
+                {feedback.tone === "success" ? <Check className="size-5" /> : <X className="size-5" />}<span className="font-semibold">{feedback.text}</span>
+              </div>
+            )}
+            {walletCoupon.status === "active" ? (
+              <Button size="xl" variant="accent" className="h-16 w-full text-lg" loading={pending} onClick={() => {
+                const wc = walletCoupon;
+                start(async () => {
+                  const r = await redeemWalletCoupon(wc.serial, crypto.randomUUID(), locationId);
+                  if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.([80, 60, 80]); return; }
+                  navigator.vibrate?.(60);
+                  setWalletCoupon({ ...wc, status: "used" });
+                  setFeedback({ tone: "success", text: tw("usedOk", { name: wc.name }) });
+                });
+              }}><Ticket className="!size-5" />{tw("use")}</Button>
+            ) : !feedback && (
+              <p className="rounded-2xl bg-danger-50 px-4 py-3 font-semibold text-danger-700">{tw(`status_${walletCoupon.status}` as "status_used")}</p>
+            )}
             <Button variant="primary" size="lg" className="w-full" onClick={reset}><ScanLine />{t("scanNext")}</Button>
           </div>
         </Sheet>

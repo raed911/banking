@@ -2,7 +2,9 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { effectiveCredentials } from "@/lib/integrations";
 import { currentCampaign } from "./relevance";
-import { googleIds, upsert, type GoogleCreds } from "./google";
+import { addObjectMessage, googleIds, upsert, type GoogleCreds } from "./google";
+import { buildOfferClass, buildOfferObject } from "./coupon-pass";
+import { loadIssuedCoupon } from "./apple-sync";
 import { buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 
@@ -56,8 +58,56 @@ export async function refreshGoogleMerchant(merchantId: string) {
   const creds = await googleCredsFor(merchantId);
   if (!creds) return { skipped: "google_not_configured" };
   const db = createAdminClient();
-  const { data: passes } = await db.from("wallet_passes").select("card_id").eq("merchant_id", merchantId).eq("platform", "google").is("removed_at", null).limit(2000);
+  const { data: passes } = await db.from("wallet_passes").select("card_id").eq("merchant_id", merchantId).eq("platform", "google").is("removed_at", null).not("card_id", "is", null).limit(2000);
   let updated = 0;
-  for (const p of passes ?? []) { await syncGoogleCard(p.card_id, creds); updated++; }
+  for (const p of passes ?? []) { await syncGoogleCard(p.card_id!, creds); updated++; }
   return { updated };
+}
+
+// ───────────── Coupons (Google "Offer") ─────────────
+
+export const offerIds = (issuerId: string, couponId: string, serial: string) => ({
+  classId: `${issuerId}.vayro_offer_${couponId.replace(/-/g, "")}`,
+  objectId: `${issuerId}.vayro_coupon_${serial}`,
+});
+
+/** Creates/updates the offer class (one per coupon) and this customer's offer object. */
+export async function syncGoogleCoupon(issuedId: string, creds?: GoogleCreds | null) {
+  const x = await loadIssuedCoupon(issuedId);
+  const { ic, merchant: m, design: d } = x;
+  creds ??= await googleCredsFor(ic.merchant_id);
+  if (!creds) throw new Error("google_not_configured");
+  const { classId, objectId } = offerIds(creds.issuerId, ic.coupon.id, ic.serial);
+  await upsert(creds, "offerClass", classId, buildOfferClass(classId, { appUrl: appUrl(), merchantId: m.id, merchantName: m.name, locale: m.locale, background: d?.background_color ?? null, heroUrl: `${appUrl()}/api/wallet/coupon-image/${ic.public_token}` }, ic.coupon));
+  await upsert(creds, "offerObject", objectId, buildOfferObject(objectId, classId, { serial: ic.serial, public_token: ic.public_token, status: ic.status, expires_at: ic.expires_at, customerName: ic.customer?.first_name ?? "" }, appUrl(), m.locale));
+  const db = createAdminClient();
+  const { data: existing } = await db.from("wallet_passes").select("id, version").eq("issued_coupon_id", ic.id).eq("platform", "google").maybeSingle();
+  if (existing) await db.from("wallet_passes").update({ version: existing.version + 1, last_updated_at: new Date().toISOString(), removed_at: null }).eq("id", existing.id);
+  else await db.from("wallet_passes").insert({ merchant_id: ic.merchant_id, issued_coupon_id: ic.id, platform: "google", serial_number: objectId, google_object_id: objectId, google_class_id: classId });
+  return { objectId, creds, ic, locale: m.locale };
+}
+
+export async function refreshGoogleCouponIfIssued(issuedId: string, remind = false) {
+  const { data } = await createAdminClient().from("wallet_passes").select("id").eq("issued_coupon_id", issuedId).eq("platform", "google").is("removed_at", null).maybeSingle();
+  if (!data) return;
+  const { objectId, creds, ic, locale } = await syncGoogleCoupon(issuedId);
+  if (remind && ic.status === "active") {
+    const l = locale === "ar" ? "ar" : locale === "en" ? "en" : "fr";
+    const now = new Date();
+    await addObjectMessage(creds, objectId, {
+      id: `remind_${ic.serial}`, header: l === "ar" ? "كوبونك ينتهي قريبًا ⏰" : l === "en" ? "Your coupon expires soon ⏰" : "Votre coupon expire bientôt ⏰",
+      body: ic.coupon.name, notify: true, start: now, end: ic.expires_at ? new Date(ic.expires_at) : new Date(+now + 86400000),
+    }, "offerObject");
+  }
+}
+
+/** Tells a customer with a Google loyalty card that a coupon is waiting (notification + link on the card). */
+export async function announceCouponOnGoogleCard(cardId: string, issued: { serial: string; title: string; body: string }) {
+  const db = createAdminClient();
+  const { data: pass } = await db.from("wallet_passes").select("google_object_id, merchant_id").eq("card_id", cardId).eq("platform", "google").is("removed_at", null).maybeSingle();
+  if (!pass?.google_object_id) return;
+  const creds = await googleCredsFor(pass.merchant_id);
+  if (!creds) return;
+  const now = new Date();
+  await addObjectMessage(creds, pass.google_object_id, { id: `coupon_${issued.serial}`, header: issued.title, body: issued.body, notify: true, start: now, end: new Date(+now + 30 * 86400000) });
 }

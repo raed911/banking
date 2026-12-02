@@ -102,11 +102,14 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
     await expect(page.getByText(/\+1 ajouté|\+1 added/)).toBeVisible();
     await expect.poll(async () => (await request.get(`${ws}/devices/${device}/registrations/pass.app.vayro.e2e?passesUpdatedSince=${body1.lastUpdated}`)).status(), { timeout: 30_000 }).toBe(200);
 
-    const fresh = await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`, { headers: auth });
-    expect(fresh.status()).toBe(200);
-    const freshPass = JSON.parse(unzip(Buffer.from(await fresh.body())).get("pass.json")!.toString());
-    expect(freshPass.storeCard.headerFields[0].value).toBe("1 / 5");
-    expect((await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`, { headers: { ...auth, "if-modified-since": fresh.headers()["last-modified"]! } })).status()).toBe(304);
+    // the stamp can mark the pass updated twice in a row (immediate push + queue worker): retry until the 304 holds
+    await expect(async () => {
+      const fresh = await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`, { headers: auth });
+      expect(fresh.status()).toBe(200);
+      const freshPass = JSON.parse(unzip(Buffer.from(await fresh.body())).get("pass.json")!.toString());
+      expect(freshPass.storeCard.headerFields[0].value).toBe("1 / 5");
+      expect((await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`, { headers: { ...auth, "if-modified-since": fresh.headers()["last-modified"]! } })).status()).toBe(304);
+    }).toPass({ timeout: 20_000 });
     expect((await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`)).status()).toBe(401);
 
     expect((await request.delete(`${ws}/devices/${device}/registrations/pass.app.vayro.e2e/${serial}`, { headers: auth })).status()).toBe(200);
@@ -114,6 +117,53 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
     expect(row?.installed_at).toBeTruthy();
     expect(row?.removed_at).toBeTruthy();
     expect((await request.post(`${ws}/log`, { data: { logs: ["e2e log line"] } })).status()).toBe(200);
+
+    // 5) Wallet coupon: staff gives a coupon at the scanner → its own pass (style "coupon") → used once → voided
+    const { data: mem } = await admin().from("merchant_members").select("merchant_id").eq("user_id", owner.id).single();
+    await admin().from("coupons").insert({ merchant_id: mem!.merchant_id, name: "Bienvenue", code: "BIENVENUE", kind: "percent", value: 20, status: "active", terms: "Hors promotions" });
+    await page.getByRole("button", { name: /offrir un coupon|give a coupon/i }).click();
+    await expect(page.getByRole("combobox", { name: /choisir un coupon|choose a coupon/i })).toContainText("-20% · Bienvenue");
+    await page.getByRole("button", { name: /offrir le coupon|give the coupon/i }).click();
+    await expect(page.getByTestId("gift-done")).toContainText(/Lina/);
+    const { data: issued } = await admin().from("issued_coupons").select("serial, public_token, status, expires_at").eq("merchant_id", mem!.merchant_id).single();
+    expect(issued!.status).toBe("active");
+    expect(Date.parse(issued!.expires_at!) - Date.now()).toBeGreaterThan(29 * 86400000);
+
+    await customer.goto(`/k/${issued!.public_token}`);
+    await expect(customer.getByTestId("coupon-ticket")).toContainText("-20%");
+    await expect(customer.getByTestId("coupon-ticket")).toContainText(/NOUVEAU|NEW/);
+    const addCoupon = customer.getByRole("link", { name: /apple wallet/i });
+    const cres = await customer.request.get((await addCoupon.getAttribute("href"))!);
+    expect(cres.headers()["content-type"]).toBe("application/vnd.apple.pkpass");
+    const cfiles = unzip(Buffer.from(await cres.body()));
+    for (const f of ["pass.json", "strip.png", "strip@3x.png", "signature"]) expect(cfiles.has(f), f).toBe(true);
+    const cpass = JSON.parse(cfiles.get("pass.json")!.toString());
+    expect(cpass.coupon).toBeDefined();
+    expect(cpass.barcodes[0].message).toBe(`VYC.${issued!.serial}`);
+    expect(cpass.expirationDate).toBeTruthy();
+    expect(cpass.voided).toBeUndefined();
+    // the loyalty card lists the coupon (back of the pass + web card page)
+    const withCoupon = JSON.parse(unzip(Buffer.from(await (await request.get(`${ws}/passes/pass.app.vayro.e2e/${serial}`, { headers: auth })).body())).get("pass.json")!.toString());
+    expect(withCoupon.storeCard.backFields.find((f: { key: string }) => f.key === "coupons")?.value).toBe("-20% · Bienvenue");
+    await customer.goBack();
+    await customer.reload();
+    await expect(customer.getByTestId("my-coupons")).toContainText("Bienvenue");
+
+    // staff types the coupon number (same as scanning it) → used; a second time is refused
+    await page.getByRole("button", { name: /scanner le client suivant|scan next/i }).click();
+    await page.getByRole("button", { name: /coupon sans carte|coupon without card/i }).click();
+    await page.getByRole("textbox", { name: /coupon/i }).fill(issued!.serial);
+    await page.getByRole("button", { name: /^(appliquer|apply)$/i }).click();
+    await expect(page.getByText(/coupon appliqué : bienvenue|coupon applied: bienvenue/i)).toBeVisible();
+    await page.getByRole("textbox", { name: /coupon/i }).fill(issued!.serial);
+    await page.getByRole("button", { name: /^(appliquer|apply)$/i }).click();
+    await expect(page.getByText(/déjà utilisé|already used/i)).toBeVisible();
+    const { data: usedRow } = await admin().from("issued_coupons").select("status").eq("serial", issued!.serial).single();
+    expect(usedRow!.status).toBe("used");
+    const voided = JSON.parse(unzip(Buffer.from(await (await request.get(`${ws}/passes/pass.app.vayro.e2e/${issued!.serial}`, { headers: { authorization: `ApplePass ${cpass.authenticationToken}` } })).body())).get("pass.json")!.toString());
+    expect(voided.voided).toBe(true);
+    await customer.goto(`/k/${issued!.public_token}`);
+    await expect(customer.getByTestId("coupon-ticket")).toContainText(/utilisé|used/i);
     await phoneCtx.close();
   } finally {
     await deleteUserAndMerchants(owner.id);

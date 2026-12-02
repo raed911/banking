@@ -378,7 +378,31 @@
         "stats": "{invited, plural, one {# ami invité} other {# amis invités}} · {completed, plural, one {# venu} other {# venus}}"
       },
       "review": "Laisser un avis",
-      "directions": "Itinéraire"
+      "directions": "Itinéraire",
+      "coupons": {
+        "title": "Mes coupons",
+        "until": "jusqu'au {date}",
+        "open": "Ouvrir"
+      }
+    },
+    "coupon": {
+      "title": "Votre coupon",
+      "subtitle": "sur votre prochaine visite",
+      "isNew": "NOUVEAU",
+      "offer": "Offre",
+      "validUntil": "Valable jusqu'au",
+      "client": "Client",
+      "code": "Coupon",
+      "show": "Présentez ce QR en caisse. Il ne peut être utilisé qu'une seule fois.",
+      "used": "Ce coupon a été utilisé le {date}. Merci !",
+      "expired": "Ce coupon a expiré.",
+      "cancelled": "Ce coupon a été annulé.",
+      "addApple": "Ajouter à Apple Wallet",
+      "addGoogle": "Ajouter à Google Wallet",
+      "walletError": "Impossible d'ajouter le coupon pour le moment. Réessayez dans quelques minutes.",
+      "myCard": "Voir ma carte de fidélité",
+      "minPurchase": "Achat minimum : {amount} TND",
+      "terms": "Conditions"
     }
   },
   "scan": {
@@ -445,7 +469,26 @@
     "qtyVisits": "passages à ajouter",
     "qtyLess": "Un de moins",
     "qtyMore": "Un de plus",
-    "qtyHint": "Pour ajouter plusieurs tampons d'un coup, augmentez « Maximum par passage » dans Programmes."
+    "qtyHint": "Pour ajouter plusieurs tampons d'un coup, augmentez « Maximum par passage » dans Programmes.",
+    "wc": {
+      "give": "Offrir un coupon",
+      "choose": "Choisir un coupon",
+      "validity": "Validité",
+      "days": "{count} jours",
+      "giveBtn": "Offrir le coupon",
+      "none": "Aucun coupon actif. Créez-en un dans Coupons.",
+      "given": "Coupon offert à {name}",
+      "givenSub": "Il apparaît sur sa carte Wallet. Il peut aussi scanner ce QR pour l'ajouter :",
+      "done": "Terminé",
+      "walletCoupon": "Coupon Wallet",
+      "use": "Utiliser le coupon",
+      "usedOk": "Coupon utilisé : {name}",
+      "expires": "Expire le {date}",
+      "customer": "Client : {name}",
+      "status_used": "Déjà utilisé",
+      "status_expired": "Expiré",
+      "status_cancelled": "Annulé"
+    }
   },
   "customers": {
     "title": "Clients",

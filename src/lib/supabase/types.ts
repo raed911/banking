@@ -27,6 +27,7 @@ export type Database = {
           revoked_at: string | null
           scopes: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -69,6 +70,7 @@ export type Database = {
           pass_id: string
           push_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_library_identifier: string
@@ -115,6 +117,7 @@ export type Database = {
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_millimes?: number | null
           canceled_by?: string | null
@@ -187,19 +190,20 @@ export type Database = {
           actor_id: string | null
           actor_type: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity_id: string | null
           entity_type: string | null
           id: number
           ip: unknown
           merchant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           actor_type?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type?: string | null
           id?: never
@@ -211,7 +215,7 @@ export type Database = {
           actor_id?: string | null
           actor_type?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type?: string | null
           id?: never
@@ -244,6 +248,7 @@ export type Database = {
           total_sent: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channel?: Database["public"]["Enums"]["campaign_channel"]
           cooldown_days?: number
@@ -297,7 +302,7 @@ export type Database = {
           capacity: number
           code: string
           enabled: boolean
-          hours: Json
+          hours: NonNullable<Json>
           max_days_ahead: number
           merchant_id: string
           min_notice_minutes: number
@@ -308,12 +313,13 @@ export type Database = {
           updated_at: string
           welcome_text: string | null
         }
+        ComputedFields: never
         Insert: {
           cancel_limit_minutes?: number
           capacity?: number
           code?: string
           enabled?: boolean
-          hours?: Json
+          hours?: NonNullable<Json>
           max_days_ahead?: number
           merchant_id: string
           min_notice_minutes?: number
@@ -329,7 +335,7 @@ export type Database = {
           capacity?: number
           code?: string
           enabled?: boolean
-          hours?: Json
+          hours?: NonNullable<Json>
           max_days_ahead?: number
           merchant_id?: string
           min_notice_minutes?: number
@@ -368,6 +374,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -416,7 +423,7 @@ export type Database = {
         Row: {
           automation_id: string | null
           channel: Database["public"]["Enums"]["campaign_channel"]
-          content: Json
+          content: NonNullable<Json>
           coupon_id: string | null
           created_at: string
           created_by: string | null
@@ -425,17 +432,18 @@ export type Database = {
           name: string
           program_id: string | null
           scheduled_at: string | null
-          segment: Json
+          segment: NonNullable<Json>
           sent_at: string | null
-          stats: Json
+          stats: NonNullable<Json>
           status: Database["public"]["Enums"]["campaign_status"]
           subject: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           automation_id?: string | null
           channel: Database["public"]["Enums"]["campaign_channel"]
-          content?: Json
+          content?: NonNullable<Json>
           coupon_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -444,9 +452,9 @@ export type Database = {
           name: string
           program_id?: string | null
           scheduled_at?: string | null
-          segment?: Json
+          segment?: NonNullable<Json>
           sent_at?: string | null
-          stats?: Json
+          stats?: NonNullable<Json>
           status?: Database["public"]["Enums"]["campaign_status"]
           subject?: string | null
           updated_at?: string
@@ -454,7 +462,7 @@ export type Database = {
         Update: {
           automation_id?: string | null
           channel?: Database["public"]["Enums"]["campaign_channel"]
-          content?: Json
+          content?: NonNullable<Json>
           coupon_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -463,9 +471,9 @@ export type Database = {
           name?: string
           program_id?: string | null
           scheduled_at?: string | null
-          segment?: Json
+          segment?: NonNullable<Json>
           sent_at?: string | null
-          stats?: Json
+          stats?: NonNullable<Json>
           status?: Database["public"]["Enums"]["campaign_status"]
           subject?: string | null
           updated_at?: string
@@ -504,7 +512,7 @@ export type Database = {
       card_designs: {
         Row: {
           accent_color: string
-          back_fields: Json
+          back_fields: NonNullable<Json>
           background_color: string
           barcode_format: string
           foreground_color: string
@@ -515,14 +523,15 @@ export type Database = {
           logo_text: string | null
           merchant_id: string
           program_id: string
-          secondary_fields: Json
+          secondary_fields: NonNullable<Json>
           stamp_icon: string
           strip_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string
-          back_fields?: Json
+          back_fields?: NonNullable<Json>
           background_color?: string
           barcode_format?: string
           foreground_color?: string
@@ -533,14 +542,14 @@ export type Database = {
           logo_text?: string | null
           merchant_id: string
           program_id: string
-          secondary_fields?: Json
+          secondary_fields?: NonNullable<Json>
           stamp_icon?: string
           strip_path?: string | null
           updated_at?: string
         }
         Update: {
           accent_color?: string
-          back_fields?: Json
+          back_fields?: NonNullable<Json>
           background_color?: string
           barcode_format?: string
           foreground_color?: string
@@ -551,7 +560,7 @@ export type Database = {
           logo_text?: string | null
           merchant_id?: string
           program_id?: string
-          secondary_fields?: Json
+          secondary_fields?: NonNullable<Json>
           stamp_icon?: string
           strip_path?: string | null
           updated_at?: string
@@ -585,6 +594,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           business?: string | null
           created_at?: string
@@ -621,6 +631,7 @@ export type Database = {
           merchant_id: string
           redeemed_by: string | null
         }
+        ComputedFields: never
         Insert: {
           card_id?: string | null
           coupon_id: string
@@ -702,6 +713,7 @@ export type Database = {
           updated_at: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -785,6 +797,7 @@ export type Database = {
           total_visits: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           birthday?: string | null
           consent_at?: string | null
@@ -870,6 +883,7 @@ export type Database = {
           updated_at: string
           uses: number
         }
+        ComputedFields: never
         Insert: {
           code?: string
           collect_birthday?: boolean
@@ -944,6 +958,7 @@ export type Database = {
           updated_at: string
           warranty_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expense_entry_id?: string | null
@@ -1017,6 +1032,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_millimes: number
           attachment_path?: string | null
@@ -1110,6 +1126,7 @@ export type Database = {
           last_month: string | null
           merchant_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           amount_millimes: number
@@ -1157,6 +1174,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date?: string | null
@@ -1201,7 +1219,7 @@ export type Database = {
           card_id: string | null
           created_at: string
           customer_id: string | null
-          details: Json
+          details: NonNullable<Json>
           id: string
           merchant_id: string
           reviewed_at: string | null
@@ -1209,12 +1227,13 @@ export type Database = {
           rule: string
           severity: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           card_id?: string | null
           created_at?: string
           customer_id?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           merchant_id: string
           reviewed_at?: string | null
@@ -1227,7 +1246,7 @@ export type Database = {
           card_id?: string | null
           created_at?: string
           customer_id?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           merchant_id?: string
           reviewed_at?: string | null
@@ -1261,7 +1280,7 @@ export type Database = {
       }
       integrations: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           last_error: string | null
@@ -1269,13 +1288,14 @@ export type Database = {
           merchant_id: string | null
           provider: string
           secret_ciphertext: string | null
-          secret_hints: Json
+          secret_hints: NonNullable<Json>
           status: Database["public"]["Enums"]["integration_status"]
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           last_error?: string | null
@@ -1283,13 +1303,13 @@ export type Database = {
           merchant_id?: string | null
           provider: string
           secret_ciphertext?: string | null
-          secret_hints?: Json
+          secret_hints?: NonNullable<Json>
           status?: Database["public"]["Enums"]["integration_status"]
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           last_error?: string | null
@@ -1297,7 +1317,7 @@ export type Database = {
           merchant_id?: string | null
           provider?: string
           secret_ciphertext?: string | null
-          secret_hints?: Json
+          secret_hints?: NonNullable<Json>
           status?: Database["public"]["Enums"]["integration_status"]
           updated_at?: string
           updated_by?: string | null
@@ -1326,6 +1346,7 @@ export type Database = {
           role_id: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1376,7 +1397,7 @@ export type Database = {
           due_at: string | null
           id: string
           issued_at: string
-          line_items: Json
+          line_items: NonNullable<Json>
           merchant_id: string
           number: string
           paid_at: string | null
@@ -1388,13 +1409,14 @@ export type Database = {
           tax_millimes: number
           total_millimes: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
           due_at?: string | null
           id?: string
           issued_at?: string
-          line_items?: Json
+          line_items?: NonNullable<Json>
           merchant_id: string
           number: string
           paid_at?: string | null
@@ -1412,7 +1434,7 @@ export type Database = {
           due_at?: string | null
           id?: string
           issued_at?: string
-          line_items?: Json
+          line_items?: NonNullable<Json>
           merchant_id?: string
           number?: string
           paid_at?: string | null
@@ -1441,6 +1463,100 @@ export type Database = {
           },
         ]
       }
+      issued_coupons: {
+        Row: {
+          card_id: string | null
+          coupon_id: string
+          created_at: string
+          customer_id: string
+          expires_at: string | null
+          id: string
+          issued_by: string | null
+          merchant_id: string
+          public_token: string
+          redemption_id: string | null
+          reminded_at: string | null
+          serial: string
+          status: string
+          updated_at: string
+          used_at: string | null
+          used_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          card_id?: string | null
+          coupon_id: string
+          created_at?: string
+          customer_id: string
+          expires_at?: string | null
+          id?: string
+          issued_by?: string | null
+          merchant_id: string
+          public_token?: string
+          redemption_id?: string | null
+          reminded_at?: string | null
+          serial?: string
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          card_id?: string | null
+          coupon_id?: string
+          created_at?: string
+          customer_id?: string
+          expires_at?: string | null
+          id?: string
+          issued_by?: string | null
+          merchant_id?: string
+          public_token?: string
+          redemption_id?: string | null
+          reminded_at?: string | null
+          serial?: string
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "issued_coupons_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issued_coupons_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issued_coupons_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issued_coupons_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issued_coupons_redemption_id_fkey"
+            columns: ["redemption_id"]
+            isOneToOne: false
+            referencedRelation: "coupon_redemptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       location_campaigns: {
         Row: {
           coupon_id: string | null
@@ -1459,6 +1575,7 @@ export type Database = {
           status: Database["public"]["Enums"]["location_campaign_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coupon_id?: string | null
           created_at?: string
@@ -1528,6 +1645,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -1590,6 +1708,7 @@ export type Database = {
           status: Database["public"]["Enums"]["card_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -1663,7 +1782,7 @@ export type Database = {
           referral_enabled: boolean
           referral_reward: number
           reward_title: string | null
-          settings: Json
+          settings: NonNullable<Json>
           stamps_required: number | null
           status: Database["public"]["Enums"]["program_status"]
           terms: string | null
@@ -1671,6 +1790,7 @@ export type Database = {
           updated_at: string
           welcome_bonus: number
         }
+        ComputedFields: never
         Insert: {
           cooldown_minutes?: number
           created_at?: string
@@ -1685,7 +1805,7 @@ export type Database = {
           referral_enabled?: boolean
           referral_reward?: number
           reward_title?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           stamps_required?: number | null
           status?: Database["public"]["Enums"]["program_status"]
           terms?: string | null
@@ -1707,7 +1827,7 @@ export type Database = {
           referral_enabled?: boolean
           referral_reward?: number
           reward_title?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           stamps_required?: number | null
           status?: Database["public"]["Enums"]["program_status"]
           terms?: string | null
@@ -1737,7 +1857,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["ledger_kind"]
           location_id: string | null
           merchant_id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           note: string | null
           performed_by: string | null
           program_id: string
@@ -1746,6 +1866,7 @@ export type Database = {
           reward_id: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
@@ -1757,7 +1878,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["ledger_kind"]
           location_id?: string | null
           merchant_id: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           note?: string | null
           performed_by?: string | null
           program_id: string
@@ -1777,7 +1898,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["ledger_kind"]
           location_id?: string | null
           merchant_id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           note?: string | null
           performed_by?: string | null
           program_id?: string
@@ -1852,6 +1973,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1916,7 +2038,7 @@ export type Database = {
           onboarding_completed_at: string | null
           phone: string | null
           review_url: string | null
-          settings: Json
+          settings: NonNullable<Json>
           slug: string
           status: Database["public"]["Enums"]["merchant_status"]
           suspended_at: string | null
@@ -1926,6 +2048,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string
           address?: string | null
@@ -1946,7 +2069,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           phone?: string | null
           review_url?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           slug: string
           status?: Database["public"]["Enums"]["merchant_status"]
           suspended_at?: string | null
@@ -1976,7 +2099,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           phone?: string | null
           review_url?: string | null
-          settings?: Json
+          settings?: NonNullable<Json>
           slug?: string
           status?: Database["public"]["Enums"]["merchant_status"]
           suspended_at?: string | null
@@ -2000,6 +2123,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -2038,17 +2162,18 @@ export type Database = {
           error: string | null
           event_id: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           provider: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
           event_id: string
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           provider: string
           type: string
@@ -2058,7 +2183,7 @@ export type Database = {
           error?: string | null
           event_id?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           provider?: string
           type?: string
@@ -2080,6 +2205,7 @@ export type Database = {
           received_by: string | null
           reference: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_millimes: number
           created_at?: string
@@ -2138,6 +2264,7 @@ export type Database = {
           period: Database["public"]["Enums"]["billing_period"]
           plan_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_millimes: number
           badge?: string | null
@@ -2176,26 +2303,27 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
-          features: Json
+          features: NonNullable<Json>
           id: string
           is_active: boolean
           is_public: boolean
           key: string
-          limits: Json
+          limits: NonNullable<Json>
           name: string
           sort: number
           trial_days: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           is_active?: boolean
           is_public?: boolean
           key: string
-          limits?: Json
+          limits?: NonNullable<Json>
           name: string
           sort?: number
           trial_days?: number
@@ -2204,12 +2332,12 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           is_active?: boolean
           is_public?: boolean
           key?: string
-          limits?: Json
+          limits?: NonNullable<Json>
           name?: string
           sort?: number
           trial_days?: number
@@ -2223,6 +2351,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           role?: string
@@ -2240,19 +2369,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -2270,6 +2400,7 @@ export type Database = {
           stock_qty: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           buy_price_millimes?: number
@@ -2317,6 +2448,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           created_at?: string
@@ -2361,6 +2493,7 @@ export type Database = {
           reward: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -2448,6 +2581,7 @@ export type Database = {
           status: Database["public"]["Enums"]["redemption_status"]
           transaction_id: string | null
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           code?: string
@@ -2539,6 +2673,7 @@ export type Database = {
           updated_at: string
           valid_days: number | null
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -2598,6 +2733,7 @@ export type Database = {
           permissions: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2640,6 +2776,7 @@ export type Database = {
           unit_cost_millimes: number
           unit_price_millimes: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -2692,6 +2829,7 @@ export type Database = {
           status: string
           total_millimes: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2754,6 +2892,7 @@ export type Database = {
           sale_id: string | null
           unit_price_millimes: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2821,6 +2960,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           canceled_at?: string | null
@@ -2883,15 +3023,16 @@ export type Database = {
       }
       system_logs: {
         Row: {
-          context: Json
+          context: NonNullable<Json>
           created_at: string
           id: number
           level: string
           message: string
           source: string
         }
+        ComputedFields: never
         Insert: {
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           id?: never
           level: string
@@ -2899,7 +3040,7 @@ export type Database = {
           source: string
         }
         Update: {
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           id?: never
           level?: string
@@ -2918,6 +3059,7 @@ export type Database = {
           reason: string | null
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2949,12 +3091,13 @@ export type Database = {
       wallet_passes: {
         Row: {
           auth_token_hash: string | null
-          card_id: string
+          card_id: string | null
           created_at: string
           google_class_id: string | null
           google_object_id: string | null
           id: string
           installed_at: string | null
+          issued_coupon_id: string | null
           last_pushed_at: string | null
           last_updated_at: string
           merchant_id: string
@@ -2964,14 +3107,16 @@ export type Database = {
           serial_number: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           auth_token_hash?: string | null
-          card_id: string
+          card_id?: string | null
           created_at?: string
           google_class_id?: string | null
           google_object_id?: string | null
           id?: string
           installed_at?: string | null
+          issued_coupon_id?: string | null
           last_pushed_at?: string | null
           last_updated_at?: string
           merchant_id: string
@@ -2983,12 +3128,13 @@ export type Database = {
         }
         Update: {
           auth_token_hash?: string | null
-          card_id?: string
+          card_id?: string | null
           created_at?: string
           google_class_id?: string | null
           google_object_id?: string | null
           id?: string
           installed_at?: string | null
+          issued_coupon_id?: string | null
           last_pushed_at?: string | null
           last_updated_at?: string
           merchant_id?: string
@@ -3004,6 +3150,13 @@ export type Database = {
             columns: ["card_id"]
             isOneToOne: false
             referencedRelation: "loyalty_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_passes_issued_coupon_id_fkey"
+            columns: ["issued_coupon_id"]
+            isOneToOne: false
+            referencedRelation: "issued_coupons"
             referencedColumns: ["id"]
           },
           {
@@ -3030,7 +3183,7 @@ export type Database = {
         Returns: undefined
       }
       admin_location_marketing: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campaigns_active: number
           campaigns_total: number
@@ -3128,6 +3281,7 @@ export type Database = {
         }
         Returns: Json
       }
+      cancel_issued_coupon: { Args: { p_id: string }; Returns: Json }
       cancel_my_appointment: {
         Args: { p_appointment_id: string; p_card_token: string }
         Returns: Json
@@ -3210,8 +3364,15 @@ export type Database = {
       invitation_preview: { Args: { p_token_hash: string }; Returns: Json }
       invoice_sale: { Args: { p_sale_id: string }; Returns: Json }
       is_merchant_member: { Args: { mid: string }; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
-      is_platform_admin_account: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_platform_admin_account: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      issue_coupon: {
+        Args: { p_card_id: string; p_coupon_id: string; p_valid_days?: number }
+        Returns: Json
+      }
       location_campaign_stats: {
         Args: { p_campaign_id: string }
         Returns: Json
@@ -3294,6 +3455,15 @@ export type Database = {
           p_idempotency_key: string
           p_location_id?: string
           p_merchant_id: string
+        }
+        Returns: Json
+      }
+      redeem_issued_coupon: {
+        Args: {
+          p_idempotency_key: string
+          p_location_id?: string
+          p_merchant_id: string
+          p_serial: string
         }
         Returns: Json
       }

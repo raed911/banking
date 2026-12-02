@@ -61,7 +61,7 @@ export const googleIds = (issuerId: string, merchantSlug: string, programId: str
 });
 
 /** Insert-or-update (PUT after 404 → POST). */
-export async function upsert(creds: GoogleCreds, kind: "loyaltyClass" | "loyaltyObject", id: string, resource: Record<string, unknown>) {
+export async function upsert(creds: GoogleCreds, kind: "loyaltyClass" | "loyaltyObject" | "offerClass" | "offerObject", id: string, resource: Record<string, unknown>) {
   const existing = await call(creds, "GET", `/${kind}/${encodeURIComponent(id)}`);
   const r = existing.status === 200
     ? await call(creds, "PUT", `/${kind}/${encodeURIComponent(id)}`, { ...resource, id })
@@ -70,14 +70,14 @@ export async function upsert(creds: GoogleCreds, kind: "loyaltyClass" | "loyalty
   return r.data;
 }
 
-export function saveToWalletUrl(creds: GoogleCreds, objectId: string, origins: string[]) {
-  const jwt = signJwtRS256({ iss: creds.serviceAccountEmail, aud: "google", typ: "savetowallet", origins, iat: Math.floor(Date.now() / 1000), payload: { loyaltyObjects: [{ id: objectId }] } }, normalizePrivateKey(creds.privateKey));
+export function saveToWalletUrl(creds: GoogleCreds, objectId: string, origins: string[], kind: "loyaltyObjects" | "offerObjects" = "loyaltyObjects") {
+  const jwt = signJwtRS256({ iss: creds.serviceAccountEmail, aud: "google", typ: "savetowallet", origins, iat: Math.floor(Date.now() / 1000), payload: { [kind]: [{ id: objectId }] } }, normalizePrivateKey(creds.privateKey));
   return `https://pay.google.com/gp/v/save/${jwt}`;
 }
 
 /** Adds a message to a loyalty object; TEXT_AND_NOTIFY also pushes a notification (Google rate-limits these per pass). */
-export async function addObjectMessage(creds: GoogleCreds, objectId: string, message: { id: string; header: string; body: string; notify: boolean; start: Date; end: Date }) {
-  const r = await call<{ error?: { message?: string } }>(creds, "POST", `/loyaltyObject/${encodeURIComponent(objectId)}/addMessage`, {
+export async function addObjectMessage(creds: GoogleCreds, objectId: string, message: { id: string; header: string; body: string; notify: boolean; start: Date; end: Date }, kind: "loyaltyObject" | "offerObject" = "loyaltyObject") {
+  const r = await call<{ error?: { message?: string } }>(creds, "POST", `/${kind}/${encodeURIComponent(objectId)}/addMessage`, {
     message: {
       id: message.id, header: message.header.slice(0, 60), body: message.body.slice(0, 500),
       messageType: message.notify ? "TEXT_AND_NOTIFY" : "TEXT",

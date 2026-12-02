@@ -378,7 +378,31 @@
         "stats": "{invited, plural, one {# friend invited} other {# friends invited}} · {completed} came"
       },
       "review": "Leave a review",
-      "directions": "Directions"
+      "directions": "Directions",
+      "coupons": {
+        "title": "My coupons",
+        "until": "until {date}",
+        "open": "Open"
+      }
+    },
+    "coupon": {
+      "title": "Your coupon",
+      "subtitle": "on your next visit",
+      "isNew": "NEW",
+      "offer": "Offer",
+      "validUntil": "Valid until",
+      "client": "Customer",
+      "code": "Coupon",
+      "show": "Show this QR at checkout. It can only be used once.",
+      "used": "This coupon was used on {date}. Thank you!",
+      "expired": "This coupon has expired.",
+      "cancelled": "This coupon was cancelled.",
+      "addApple": "Add to Apple Wallet",
+      "addGoogle": "Add to Google Wallet",
+      "walletError": "Couldn't add the coupon right now. Try again in a few minutes.",
+      "myCard": "See my loyalty card",
+      "minPurchase": "Minimum purchase: {amount} TND",
+      "terms": "Terms"
     }
   },
   "scan": {
@@ -445,7 +469,26 @@
     "qtyVisits": "visits to add",
     "qtyLess": "One less",
     "qtyMore": "One more",
-    "qtyHint": "To add several stamps at once, raise “Maximum per visit” in Programs."
+    "qtyHint": "To add several stamps at once, raise “Maximum per visit” in Programs.",
+    "wc": {
+      "give": "Give a coupon",
+      "choose": "Choose a coupon",
+      "validity": "Valid for",
+      "days": "{count} days",
+      "giveBtn": "Give the coupon",
+      "none": "No active coupon. Create one in Coupons.",
+      "given": "Coupon given to {name}",
+      "givenSub": "It shows on their Wallet card. They can also scan this QR to add it:",
+      "done": "Done",
+      "walletCoupon": "Wallet coupon",
+      "use": "Use the coupon",
+      "usedOk": "Coupon used: {name}",
+      "expires": "Expires on {date}",
+      "customer": "Customer: {name}",
+      "status_used": "Already used",
+      "status_expired": "Expired",
+      "status_cancelled": "Cancelled"
+    }
   },
   "customers": {
     "title": "Customers",
