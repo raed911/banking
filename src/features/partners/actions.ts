@@ -111,3 +111,19 @@ export async function savePartnerLanding(_: ActionState, form: FormData): Promis
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Partner sets the prices it displays to its merchants (empty = reference price). */
+export async function savePartnerPrices(_: ActionState, form: FormData): Promise<ActionState> {
+  const { partner } = await requirePartner();
+  const supabase = await createClient();
+  const { data: plans } = await supabase.from("partner_plans").select("id").eq("partner_id", partner.id).eq("active", true);
+  for (const p of plans ?? []) {
+    const raw = String(form.get(`price_${p.id}`) ?? "").trim().replace(",", ".");
+    const value = raw === "" ? null : Number(raw);
+    if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100000)) return { error: "validation" };
+    const { error } = await supabase.rpc("partner_set_display_price", { p_plan_id: p.id, p_price_millimes: value === null ? null : Math.round(value * 1000) } as never);
+    if (error) return { error: "generic" };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

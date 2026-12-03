@@ -29,6 +29,7 @@ export default async function BillingPage() {
   const tone = { trialing: "lime", active: "success", past_due: "warning", expired: "danger", canceled: "neutral" } as const;
   // businesses sold by a partner: the partner renews them; no VAYRO prices or invoices here
   const partner = await brandForMerchant(merchantId);
+  const partnerPrices = partner.partnerId ? (await createAdminClient().rpc("partner_public_prices", { p_partner_id: partner.partnerId })).data ?? [] : [];
 
   return (
     <div className="space-y-6">
@@ -74,6 +75,10 @@ export default async function BillingPage() {
       )}
 
       {!partner.partnerId && <PlanPicker prices={prices ?? []} quantity={sub?.quantity ?? 1} />}
+      {partner.partnerId && partnerPrices.length > 0 && (
+        <PlanPicker partnerName={partner.name} quantity={sub?.quantity ?? 1}
+          prices={partnerPrices.map((p) => ({ id: p.id, period: "", interval_months: p.months, amount_millimes: p.price_millimes, label: p.label, badge: null }))} />
+      )}
 
       <Card>
         <CardHeader><CardTitle>{t("invoices")}</CardTitle></CardHeader>

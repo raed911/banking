@@ -3,25 +3,26 @@ import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Minus, Plus } from "lucide-react";
-import { requestInvoice } from "@/features/billing/actions";
+import { requestInvoice, requestPartnerPlan } from "@/features/billing/actions";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
 import { cn } from "@/lib/utils";
 
 type Price = { id: string; period: string; interval_months: number; amount_millimes: number; label: string | null; badge: string | null };
 
-export function PlanPicker({ prices, quantity }: { prices: Price[]; quantity: number }) {
+/** Plan cards: VAYRO prices (creates an invoice) or, for a partner's merchant, the partner's prices (sends a request to the partner). */
+export function PlanPicker({ prices, quantity, partnerName }: { prices: Price[]; quantity: number; partnerName?: string }) {
   const t = useTranslations("billing");
-  const [state, action] = useActionState(requestInvoice, null);
+  const [state, action] = useActionState(partnerName ? requestPartnerPlan : requestInvoice, null);
   const [selected, setSelected] = useState(prices.find((p) => p.interval_months === 12)?.id ?? prices[0]?.id);
   const [qty, setQty] = useState(quantity);
   const price = prices.find((p) => p.id === selected);
   const suffix = (m: number) => (m === 1 ? t("perMonth") : m === 3 ? t("per3") : m === 6 ? t("per6") : t("perYear"));
   return (
-    <ActionForm action={action} className="space-y-4">
-      <div><h2 className="text-lg font-semibold tracking-[-0.02em]">{t("choose")}</h2><p className="text-sm text-fg-muted">{t("chooseDesc")}</p></div>
-      <FormAlert>{state?.error ? t("error") : null}</FormAlert>
-      <FormAlert tone="success">{state?.ok ? t("requested") : null}</FormAlert>
+    <ActionForm action={action} className="space-y-4" data-testid="plan-picker">
+      <div><h2 className="text-lg font-semibold tracking-[-0.02em]">{t("choose")}</h2><p className="text-sm text-fg-muted">{partnerName ? t("partnerChooseDesc", { name: partnerName }) : t("chooseDesc")}</p></div>
+      <FormAlert>{state?.error ? t(state.error === "rate_limited" ? "rateLimited" : "error") : null}</FormAlert>
+      <FormAlert tone="success">{state?.ok ? (partnerName ? t("requestedPartner", { name: partnerName }) : t("requested")) : null}</FormAlert>
       <input type="hidden" name="price_id" value={selected} />
       <input type="hidden" name="quantity" value={qty} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -51,7 +52,7 @@ export function PlanPicker({ prices, quantity }: { prices: Price[]; quantity: nu
         </div>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
           <span className="text-sm text-fg-muted">{t("total")} <span className="tabular ms-1 text-xl font-semibold text-fg">{price ? (price.amount_millimes * qty) / 1000 : 0} TND</span></span>
-          <SubmitButton variant="accent" size="lg">{t("request")}</SubmitButton>
+          <SubmitButton variant="accent" size="lg">{partnerName ? t("requestPartner", { name: partnerName }) : t("request")}</SubmitButton>
         </div>
       </div>
     </ActionForm>

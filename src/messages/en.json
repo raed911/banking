@@ -951,7 +951,11 @@
       "view": "View"
     },
     "partnerTitle": "Subscription managed by {name}",
-    "partnerBody": "Your subscription is activated and renewed by {name}. Contact them to extend it or change plans."
+    "partnerBody": "Your subscription is activated and renewed by {name}. Contact them to extend it or change plans.",
+    "partnerChooseDesc": "Price per point of sale. Pick a plan: {name} will contact you for payment and activation.",
+    "requestPartner": "Ask {name}",
+    "requestedPartner": "Request sent. {name} will contact you for payment and activation.",
+    "rateLimited": "Request already sent. Try again in an hour."
   },
   "settings": {
     "title": "Settings",
@@ -2393,7 +2397,12 @@
     "view": "View the page",
     "locations": "Points of sale",
     "locationsHint": "Every point of sale counts in VAYRO's share, at the reference price. Your sale price stays free.",
-    "locationsCount": "{used}/{paid} point(s) of sale"
+    "locationsCount": "{used}/{paid} point(s) of sale",
+    "pricesTitle": "Prices shown to your merchants",
+    "pricesHint": "Shown on your Pricing page and in your merchants' space. VAYRO's share is still calculated on the reference price.",
+    "pricesReference": "Reference: {price}",
+    "pricesSave": "Save prices",
+    "pricesSaved": "Prices saved."
   },
   "partnerHome": {
     "login": "Sign in",
@@ -2428,6 +2437,11 @@
     "contact": "A question? Contact us",
     "demoMerchant": "Café Lumière",
     "demoProgram": "Coffee card",
-    "demoReward": "Free coffee"
+    "demoReward": "Free coffee",
+    "pricing": "Pricing",
+    "pricingScript": "Our pricing",
+    "pricingTitle": "One simple price, per point of sale",
+    "pricingSubtitle": "Every feature included. {days}-day free trial.",
+    "pricingPay": "Pay {name} directly, no commitment."
   }
 }

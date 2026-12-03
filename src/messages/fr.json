@@ -951,7 +951,11 @@
       "view": "Voir"
     },
     "partnerTitle": "Abonnement géré par {name}",
-    "partnerBody": "Votre abonnement est activé et renouvelé par {name}. Contactez-le pour le prolonger ou changer de formule."
+    "partnerBody": "Votre abonnement est activé et renouvelé par {name}. Contactez-le pour le prolonger ou changer de formule.",
+    "partnerChooseDesc": "Tarif par point de vente. Choisissez une formule : {name} vous contacte pour le paiement et l'activation.",
+    "requestPartner": "Demander à {name}",
+    "requestedPartner": "Demande envoyée. {name} vous contacte pour le paiement et l'activation.",
+    "rateLimited": "Demande déjà envoyée. Réessayez dans une heure."
   },
   "settings": {
     "title": "Paramètres",
@@ -2393,7 +2397,12 @@
     "view": "Voir la page",
     "locations": "Points de vente",
     "locationsHint": "Chaque point de vente compte dans la part VAYRO, au prix de référence. Le prix de vente reste libre.",
-    "locationsCount": "{used}/{paid} point(s) de vente"
+    "locationsCount": "{used}/{paid} point(s) de vente",
+    "pricesTitle": "Prix affichés à vos commerçants",
+    "pricesHint": "Prix montrés sur votre page Tarifs et dans l'espace de vos commerçants. La part VAYRO reste calculée sur le prix de référence.",
+    "pricesReference": "Référence : {price}",
+    "pricesSave": "Enregistrer les prix",
+    "pricesSaved": "Prix enregistrés."
   },
   "partnerHome": {
     "login": "Se connecter",
@@ -2428,6 +2437,11 @@
     "contact": "Une question ? Contactez-nous",
     "demoMerchant": "Café Lumière",
     "demoProgram": "Carte café",
-    "demoReward": "Café offert"
+    "demoReward": "Café offert",
+    "pricing": "Tarifs",
+    "pricingScript": "Nos tarifs",
+    "pricingTitle": "Un prix simple, par point de vente",
+    "pricingSubtitle": "Toutes les fonctionnalités incluses. {days} jours d'essai gratuit.",
+    "pricingPay": "Paiement directement auprès de {name}, sans engagement."
   }
 }

@@ -1,19 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Bell, Check, LayoutDashboard, Mail, Phone, Smartphone, Stamp } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
-import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ArrowRight, Bell, Check, LayoutDashboard, Smartphone, Stamp } from "lucide-react";
+import { PartnerFooter, PartnerHeader, onColor } from "./partner-shell";
 import { WalletCard } from "@/components/loyalty/wallet-card";
 import { partnerLanding, type Brand } from "@/lib/brand";
 
 const ICONS = [Smartphone, Stamp, Bell, LayoutDashboard, Check, Check];
-
-/** Readable text on a coloured surface. */
-function onColor(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? "#0B1220" : "#FFFFFF";
-}
 
 /** Home page of a white-label partner's domain: its name, logo, colours and text — nothing from VAYRO. */
 export async function PartnerHome({ brand }: { brand: Brand }) {
@@ -26,16 +18,7 @@ export async function PartnerHome({ brand }: { brand: Brand }) {
 
   return (
     <div className="min-h-dvh bg-white text-ink-900" data-testid="partner-home">
-      <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/85 backdrop-blur">
-        <div className="container-page flex h-16 items-center justify-between gap-3">
-          <Link href="/" aria-label={brand.name}><Logo size={34} /></Link>
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <LocaleSwitcher />
-            <Link href="/login" className="hidden h-10 items-center rounded-xl px-4 text-sm font-medium text-ink-700 hover:bg-ink-50 sm:inline-flex">{t("login")}</Link>
-            <Link href="/register" className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold shadow-sm" style={cta}>{t("signup")}</Link>
-          </nav>
-        </div>
-      </header>
+      <PartnerHeader brand={brand} />
 
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.09]" style={{ background: gradient }} />
@@ -50,6 +33,7 @@ export async function PartnerHome({ brand }: { brand: Brand }) {
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-[15px] font-semibold shadow-lg" style={cta}>{t("signup")}<ArrowRight className="size-4 rtl:rotate-180" /></Link>
               <Link href="/login" className="inline-flex h-12 items-center rounded-2xl border border-ink-200 bg-white px-6 text-[15px] font-medium text-ink-800 hover:bg-ink-50">{t("login")}</Link>
+              <Link href="/pricing" className="inline-flex h-12 items-center rounded-2xl border border-ink-200 bg-white px-6 text-[15px] font-medium text-ink-800 hover:bg-ink-50" data-testid="partner-home-pricing">{t("pricing")}</Link>
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[380px]" aria-hidden>
@@ -103,19 +87,7 @@ export async function PartnerHome({ brand }: { brand: Brand }) {
         </div>
       </section>
 
-      <footer className="border-t border-ink-100 py-10">
-        <div className="container-page flex flex-col items-center gap-4 text-sm text-ink-600 sm:flex-row sm:justify-between">
-          <Logo size={28} />
-          {(brand.supportEmail || brand.supportPhone) && (
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <span className="font-medium text-ink-800">{t("contact")}</span>
-              {brand.supportEmail && <a href={`mailto:${brand.supportEmail}`} className="inline-flex items-center gap-1.5 hover:underline" dir="ltr"><Mail className="size-4" />{brand.supportEmail}</a>}
-              {brand.supportPhone && <a href={`tel:${brand.supportPhone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1.5 hover:underline" dir="ltr"><Phone className="size-4" />{brand.supportPhone}</a>}
-            </div>
-          )}
-          <span className="text-xs text-ink-400">© {new Date().getFullYear()} {brand.name}</span>
-        </div>
-      </footer>
+      <PartnerFooter brand={brand} />
     </div>
   );
 }

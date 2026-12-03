@@ -951,7 +951,11 @@
       "view": "عرض"
     },
     "partnerTitle": "الاشتراك يديره {name}",
-    "partnerBody": "يتم تفعيل اشتراكك وتجديده من طرف {name}. تواصل معه لتمديده أو تغيير الباقة."
+    "partnerBody": "يتم تفعيل اشتراكك وتجديده من طرف {name}. تواصل معه لتمديده أو تغيير الباقة.",
+    "partnerChooseDesc": "السعر لكل نقطة بيع. اختر باقة وسيتواصل معك {name} للدفع والتفعيل.",
+    "requestPartner": "اطلب من {name}",
+    "requestedPartner": "تم إرسال الطلب. سيتواصل معك {name} للدفع والتفعيل.",
+    "rateLimited": "تم إرسال الطلب مسبقًا. حاول بعد ساعة."
   },
   "settings": {
     "title": "الإعدادات",
@@ -2393,7 +2397,12 @@
     "view": "عرض الصفحة",
     "locations": "نقاط البيع",
     "locationsHint": "كل نقطة بيع تُحتسب في حصة VAYRO بسعر المرجع. سعر البيع يبقى حرًا.",
-    "locationsCount": "{used}/{paid} نقطة بيع"
+    "locationsCount": "{used}/{paid} نقطة بيع",
+    "pricesTitle": "الأسعار المعروضة لتجارك",
+    "pricesHint": "تظهر في صفحة الأسعار وفي حساب تجارك. حصة VAYRO تُحسب دائمًا على السعر المرجعي.",
+    "pricesReference": "المرجع: {price}",
+    "pricesSave": "حفظ الأسعار",
+    "pricesSaved": "تم حفظ الأسعار."
   },
   "partnerHome": {
     "login": "تسجيل الدخول",
@@ -2428,6 +2437,11 @@
     "contact": "عندك سؤال؟ تواصل معنا",
     "demoMerchant": "Café Lumière",
     "demoProgram": "Carte café",
-    "demoReward": "Café offert"
+    "demoReward": "Café offert",
+    "pricing": "الأسعار",
+    "pricingScript": "أسعارنا",
+    "pricingTitle": "سعر بسيط لكل نقطة بيع",
+    "pricingSubtitle": "كل الميزات مشمولة. {days} يومًا تجربة مجانية.",
+    "pricingPay": "الدفع مباشرة لدى {name}، بدون التزام."
   }
 }

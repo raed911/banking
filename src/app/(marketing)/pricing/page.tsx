@@ -1,4 +1,5 @@
-import { redirectIfPartnerDomain } from "@/lib/brand";
+import { getBrand } from "@/lib/brand";
+import { PartnerPricing } from "@/components/marketing/partner-pricing";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 import { Faq, FinalCta } from "@/components/marketing/sections";
@@ -6,12 +7,18 @@ import { PricingCards } from "@/components/marketing/pricing-cards";
 import { getPublicPrices } from "@/lib/plans";
 
 export async function generateMetadata() {
+  const brand = await getBrand();
+  if (brand.partnerId) {
+    const h = await getTranslations("partnerHome");
+    return { title: { absolute: `${h("pricing")} · ${brand.name}` }, description: h("pricingTitle") };
+  }
   const t = await getTranslations("site");
   return { title: t("meta.pricing"), description: t("pricing.subtitle") };
 }
 
 export default async function PricingPage() {
-  await redirectIfPartnerDomain();
+  const brand = await getBrand();
+  if (brand.partnerId) return <PartnerPricing brand={brand} />;
   const t = await getTranslations("site.pricing");
   const prices = await getPublicPrices();
   return (

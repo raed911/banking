@@ -35,8 +35,9 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
     expect(await m.title()).toContain(`Sharikto ${tag}`);
     await expect(m.locator("body")).not.toContainText("VAYRO");
-    await m.goto(`${base}/pricing`); // VAYRO's pages lead back to the partner's home
-    await expect(m.getByTestId("partner-home")).toBeVisible();
+    await m.goto(`${base}/pricing`); // the partner's own prices page, in its colours
+    await expect(m.getByTestId("partner-pricing")).toContainText("999");
+    await expect(m.locator("body")).not.toContainText("VAYRO");
     await m.goto(`${base}/login`);
     await expect(m.locator("[data-brand=partner]").first()).toContainText(`Sharikto ${tag}`);
     await expect(m.locator("body")).not.toContainText("VAYRO"); // footer and side panel too
@@ -55,6 +56,10 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await m.goto(`${base}/dashboard/billing`);
     await expect(m.getByTestId("partner-billing")).toContainText(`Sharikto ${tag}`);
     await expect(m.getByTestId("partner-billing")).toContainText("support@sharikto.example");
+    // the partner's prices, and a request that reaches the partner's console
+    await expect(m.getByTestId("plan-picker")).toContainText("999");
+    await m.getByTestId("plan-picker").getByRole("button", { name: new RegExp(`Sharikto ${tag}`) }).click();
+    await expect(m.getByTestId("plan-picker").getByText(/demande envoyée|request sent/i)).toBeVisible();
 
     // 2) the partner activates one year at 1 100 TND: full price on the credit, VAYRO share 499.5
     const p = await (await browser.newContext()).newPage();
@@ -63,6 +68,7 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await p.goto(`${base}/onboarding`); // a partner never lands on "create your business"
     await p.waitForURL(/\/partner$/);
     await expect(p.getByTestId("partner-merchants")).toContainText("Salon du partenaire");
+    await expect(p.locator("body")).toContainText(/Salon du partenaire demande la formule 12 mois/);
     await p.getByRole("button", { name: /activer \/ renouveler|activate \/ renew/i }).click();
     await p.locator("#pa-plan").selectOption({ index: 1 });
     await p.locator("#pa-locations").fill("2"); // two points of sale: VAYRO's share counts both
@@ -106,6 +112,14 @@ test("partner domain: own brand, merchant attached, activation on credit, specia
     await expect(p.getByTestId("partner-landing-form").getByText(/enregistré|saved/i)).toBeVisible();
     await expect.poll(async () => { await m.goto(base); return m.locator("h1").innerText(); }, { timeout: 90_000, intervals: [3000] }).toContain(`Fidélité par Sharikto ${tag}`);
     await expect(m.getByTestId("partner-home-points").locator("li")).toHaveCount(2);
+
+    // the partner chooses the price it shows (12 months at 899): its pricing page follows
+    const yearField = p.getByTestId("partner-prices-form").getByLabel("12 mois");
+    await yearField.fill("899");
+    await p.getByTestId("partner-prices-form").getByRole("button", { name: /enregistrer|save/i }).click();
+    await expect(p.getByTestId("partner-prices-form").getByText(/enregistrés|saved/i)).toBeVisible();
+    await m.goto(`${base}/pricing`);
+    await expect(m.getByTestId("partner-pricing")).toContainText("899");
 
     // 4) a paid statement frees the credit and is listed for the partner
     // (admin RPCs need an MFA admin session: covered by the SQL tests; here the paid statement is written directly)

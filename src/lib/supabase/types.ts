@@ -2362,6 +2362,7 @@ export type Database = {
       partner_plans: {
         Row: {
           active: boolean
+          display_millimes: number | null
           id: string
           label: string
           months: number
@@ -2371,6 +2372,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          display_millimes?: number | null
           id?: string
           label: string
           months: number
@@ -2379,6 +2381,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          display_millimes?: number | null
           id?: string
           label?: string
           months?: number
@@ -3824,6 +3827,10 @@ export type Database = {
         }
         Returns: Json
       }
+      merchant_request_partner_plan: {
+        Args: { p_locations: number; p_merchant_id: string; p_plan_id: string }
+        Returns: Json
+      }
       merchant_team: {
         Args: { p_merchant_id: string }
         Returns: {
@@ -3869,6 +3876,19 @@ export type Database = {
         }[]
       }
       partner_overview: { Args: { p_partner_id: string }; Returns: Json }
+      partner_public_prices: {
+        Args: { p_partner_id: string }
+        Returns: {
+          id: string
+          label: string
+          months: number
+          price_millimes: number
+        }[]
+      }
+      partner_set_display_price: {
+        Args: { p_plan_id: string; p_price_millimes: number }
+        Returns: undefined
+      }
       partner_start_support: {
         Args: { p_hours?: number; p_merchant_id: string }
         Returns: Json
