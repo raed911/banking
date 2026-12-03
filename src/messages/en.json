@@ -913,7 +913,7 @@
     "request": "Request invoice",
     "popular": "Popular",
     "features": [
-      "QR code + NFC included",
+      "Sign-up QR code included",
       "Card in Apple & Google Wallet",
       "No app to install",
       "Unlimited team and customers"
@@ -955,7 +955,8 @@
     "partnerChooseDesc": "Price per point of sale. Pick a plan: {name} will contact you for payment and activation.",
     "requestPartner": "Ask {name}",
     "requestedPartner": "Request sent. {name} will contact you for payment and activation.",
-    "rateLimited": "Request already sent. Try again in an hour."
+    "rateLimited": "Request already sent. Try again in an hour.",
+    "plate": "Free NFC & QR code plate"
   },
   "settings": {
     "title": "Settings",
@@ -1352,14 +1353,15 @@
       "cta": "Create my workspace",
       "from": "Starting from one location",
       "features": [
-        "QR code + NFC included",
+        "Sign-up QR code included",
         "Card in Apple & Google Wallet",
         "No app to install",
         "Unlimited customers and team",
         "Analytics and coupons",
         "Fast support, always"
       ],
-      "cash": "Pay in cash to our team, no commitment."
+      "cash": "Pay in cash to our team, no commitment.",
+      "plate": "Free NFC & QR code plate"
     },
     "faq": {
       "title": "Frequently asked questions",

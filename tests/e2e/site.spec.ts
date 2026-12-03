@@ -5,7 +5,8 @@ test("public website: home, pricing from database, legal, contact form", async (
   await page.goto("/");
   await expect(page.locator("h1")).toBeVisible();
   await page.goto("/pricing");
-  for (const price of ["99", "499", "999"]) await expect(page.locator("main").getByText(price, { exact: true }).first()).toBeVisible();
+  for (const price of ["99", "297", "499", "999"]) await expect(page.locator("main").getByText(price, { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("plate-gift")).toHaveCount(3); // NFC & QR plate offered from 3 months, not on the monthly plan
   await page.goto("/legal/privacy");
   await expect(page.locator("main h1")).toBeVisible();
   await page.goto("/features");

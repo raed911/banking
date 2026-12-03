@@ -2,7 +2,7 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Gift, Minus, Plus } from "lucide-react";
 import { requestInvoice, requestPartnerPlan } from "@/features/billing/actions";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
@@ -35,6 +35,7 @@ export function PlanPicker({ prices, quantity, partnerName }: { prices: Price[];
               <div className={cn("text-sm font-medium", on ? "text-lime-300" : "text-fg-muted")}>{p.label}</div>
               <div className="mt-3 flex items-end gap-1.5"><span className="font-display text-6xl leading-none">{p.amount_millimes / 1000}</span><span className={cn("pb-1 text-sm", on ? "text-ink-300" : "text-fg-muted")}>TND {suffix(p.interval_months)}</span></div>
               <ul className={cn("mt-5 space-y-2 text-sm", on ? "text-ink-200" : "text-fg-muted")}>
+                {p.interval_months >= 3 && <li className={cn("flex items-center gap-2 font-semibold", on ? "text-lime-300" : "text-fg")} data-testid="plate-gift"><Gift className="size-4" />{t("plate")}</li>}
                 {(t.raw("features") as string[]).map((f) => <li key={f} className="flex items-center gap-2"><Check className={cn("size-4", on ? "text-lime-300" : "text-lime-600")} />{f}</li>)}
               </ul>
             </button>

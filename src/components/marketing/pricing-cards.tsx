@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Check } from "lucide-react";
+import { Check, Gift } from "lucide-react";
 import type { PublicPrice } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,7 @@ export async function PricingCards({ prices }: { prices: PublicPrice[] }) {
           <p className="text-sm text-ink-500">{t("from")}</p>
           {p.badge && <p className="mt-2 inline-block -rotate-2 rounded-lg border-2 border-ink-900 px-2 py-0.5 font-display text-lg uppercase">{p.badge}</p>}
           <ul className="mt-5 space-y-2.5 text-sm font-medium">
+            {p.interval_months >= 3 && <li className="flex items-center gap-2.5 rounded-xl bg-lime-300/40 px-2 py-1.5 font-bold" data-testid="plate-gift"><span className="grid size-5 place-items-center rounded-full bg-ink-900 text-lime-300"><Gift className="size-3" strokeWidth={3} /></span>{t("plate")}</li>}
             {(t.raw("features") as string[]).slice(0, 4).map((f) => <li key={f} className="flex items-center gap-2.5"><span className="grid size-5 place-items-center rounded-full bg-ink-900 text-lime-300"><Check className="size-3" strokeWidth={3} /></span>{f}</li>)}
           </ul>
           <Link href="/register" className="mt-7 flex h-12 items-center justify-center rounded-2xl bg-lime-300 font-bold uppercase tracking-wide ring-2 ring-ink-900 transition hover:bg-lime-200">{t("cta")}</Link>

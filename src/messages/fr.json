@@ -913,7 +913,7 @@
     "request": "Demander la facture",
     "popular": "Populaire",
     "features": [
-      "QR code + NFC inclus",
+      "QR code d'inscription inclus",
       "Carte dans Apple & Google Wallet",
       "Zéro appli à installer",
       "Équipe et clients illimités"
@@ -955,7 +955,8 @@
     "partnerChooseDesc": "Tarif par point de vente. Choisissez une formule : {name} vous contacte pour le paiement et l'activation.",
     "requestPartner": "Demander à {name}",
     "requestedPartner": "Demande envoyée. {name} vous contacte pour le paiement et l'activation.",
-    "rateLimited": "Demande déjà envoyée. Réessayez dans une heure."
+    "rateLimited": "Demande déjà envoyée. Réessayez dans une heure.",
+    "plate": "Plaque NFC & QR code offerte"
   },
   "settings": {
     "title": "Paramètres",
@@ -1352,14 +1353,15 @@
       "cta": "Créer mon espace",
       "from": "À partir d'un point de vente",
       "features": [
-        "QR code + NFC inclus",
+        "QR code d'inscription inclus",
         "Carte dans Apple & Google Wallet",
         "Zéro appli à installer",
         "Clients et équipe illimités",
         "Statistiques et coupons",
         "Support rapide, toujours"
       ],
-      "cash": "Paiement en espèces auprès de notre équipe, sans engagement."
+      "cash": "Paiement en espèces auprès de notre équipe, sans engagement.",
+      "plate": "Plaque NFC & QR code offerte"
     },
     "faq": {
       "title": "Questions fréquentes",
