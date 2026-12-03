@@ -3989,7 +3989,7 @@ export type Database = {
         | "canceled"
         | "completed"
         | "no_show"
-      billing_period: "monthly" | "semiannual" | "annual"
+      billing_period: "monthly" | "quarterly" | "semiannual" | "annual"
       campaign_channel: "email" | "wallet" | "sms" | "card"
       campaign_status:
         | "draft"
@@ -4159,7 +4159,7 @@ export const Constants = {
         "completed",
         "no_show",
       ],
-      billing_period: ["monthly", "semiannual", "annual"],
+      billing_period: ["monthly", "quarterly", "semiannual", "annual"],
       campaign_channel: ["email", "wallet", "sms", "card"],
       campaign_status: [
         "draft",

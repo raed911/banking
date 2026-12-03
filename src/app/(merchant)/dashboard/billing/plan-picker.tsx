@@ -16,7 +16,7 @@ export function PlanPicker({ prices, quantity }: { prices: Price[]; quantity: nu
   const [selected, setSelected] = useState(prices.find((p) => p.interval_months === 12)?.id ?? prices[0]?.id);
   const [qty, setQty] = useState(quantity);
   const price = prices.find((p) => p.id === selected);
-  const suffix = (m: number) => (m === 1 ? t("perMonth") : m === 6 ? t("per6") : t("perYear"));
+  const suffix = (m: number) => (m === 1 ? t("perMonth") : m === 3 ? t("per3") : m === 6 ? t("per6") : t("perYear"));
   return (
     <ActionForm action={action} className="space-y-4">
       <div><h2 className="text-lg font-semibold tracking-[-0.02em]">{t("choose")}</h2><p className="text-sm text-fg-muted">{t("chooseDesc")}</p></div>
@@ -24,7 +24,7 @@ export function PlanPicker({ prices, quantity }: { prices: Price[]; quantity: nu
       <FormAlert tone="success">{state?.ok ? t("requested") : null}</FormAlert>
       <input type="hidden" name="price_id" value={selected} />
       <input type="hidden" name="quantity" value={qty} />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {prices.map((p) => {
           const on = p.id === selected;
           return (

@@ -137,7 +137,7 @@ begin
   -- ── anonymous visitor
   perform set_config('role', 'anon', true);
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-  assert (select count(*) from public.plan_prices) = 3, 'FAIL: anon cannot read prices';
+  assert (select count(*) from public.plan_prices) = 4, 'FAIL: anon cannot read prices';
   begin
     perform count(*) from public.merchants;
     raise exception 'FAIL: anon can read merchants';

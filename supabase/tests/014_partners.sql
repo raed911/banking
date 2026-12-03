@@ -14,7 +14,7 @@ begin
   -- admin creates the partner (credit 1 550 TND for the test) with the standard price list
   perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   pid := public.admin_create_partner('Sharikto', 'sharikto-' || substr(pu::text, 1, 6), 'fid-' || substr(pu::text, 1, 6) || '.example.tn', 1550000, 50, 7);
-  assert (select count(*) from public.partner_plans where partner_id = pid) = 3, 'FAIL: price list';
+  assert (select count(*) from public.partner_plans where partner_id = pid) = 4, 'FAIL: price list';
   select id into plan_year from public.partner_plans where partner_id = pid and months = 12;
   select id into plan_month from public.partner_plans where partner_id = pid and months = 1;
 

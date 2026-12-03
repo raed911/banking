@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 /** Brand pricing cards: tilted white cards on navy, condensed display numbers, lime badge (matches VAYRO price posters). */
 export async function PricingCards({ prices }: { prices: PublicPrice[] }) {
   const t = await getTranslations("site.pricing");
-  const suffix = (m: number) => (m === 1 ? t("perMonth") : m === 6 ? t("per6") : t("perYear"));
-  const tilt = ["md:-rotate-2", "md:rotate-1 md:-translate-y-4", "md:-rotate-1"];
+  const suffix = (m: number) => (m === 1 ? t("perMonth") : m === 3 ? t("per3") : m === 6 ? t("per6") : t("perYear"));
+  const tilt = ["md:-rotate-2", "md:rotate-1 md:-translate-y-4", "md:-rotate-1", "md:rotate-2 md:-translate-y-2"];
   return (
-    <div className="grid gap-8 md:grid-cols-3 md:gap-6">
+    <div className="grid gap-8 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
       {prices.map((p, i) => (
-        <div key={p.id} className={cn("relative rounded-[28px] bg-white p-7 text-ink-900 shadow-xl ring-1 ring-lime-300/30 transition-transform duration-500 hover:rotate-0 hover:-translate-y-2", tilt[i % 3])}>
+        <div key={p.id} className={cn("relative rounded-[28px] bg-white p-7 text-ink-900 shadow-xl ring-1 ring-lime-300/30 transition-transform duration-500 hover:rotate-0 hover:-translate-y-2", tilt[i % 4])}>
           <span className="absolute -end-3 -top-5 grid size-20 rotate-6 place-items-center rounded-full bg-lime-300 text-center text-sm font-bold leading-tight shadow-[0_0_30px_rgba(198,243,107,0.5)] ring-4 ring-ink-900">{p.label}</span>
           <div className="font-display text-[88px] leading-none tracking-tight">{p.amount_millimes / 1000}</div>
           <div className="mt-2 flex items-center gap-2 text-2xl font-bold"><span className="rounded-lg bg-lime-300 px-2">TND</span><span>{suffix(p.interval_months)}</span></div>

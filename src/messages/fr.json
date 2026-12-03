@@ -712,6 +712,7 @@
     },
     "period": {
       "monthly": "Mensuel",
+      "quarterly": "3 mois",
       "semiannual": "6 mois",
       "annual": "Annuel"
     },
@@ -904,6 +905,7 @@
     "choose": "Choisir une formule",
     "chooseDesc": "Tarif par point de vente. Paiement en espèces auprès de l'équipe VAYRO.",
     "perMonth": "/ mois",
+    "per3": "/ 3 mois",
     "per6": "/ 6 mois",
     "perYear": "/ an",
     "quantity": "Points de vente",
@@ -1340,6 +1342,7 @@
       "title": "Un prix simple, par point de vente",
       "subtitle": "Toutes les fonctionnalités incluses. 14 jours d'essai gratuit.",
       "perMonth": "/ mois",
+      "per3": "/ 3 mois",
       "per6": "/ 6 mois",
       "perYear": "/ an",
       "cta": "Créer mon espace",

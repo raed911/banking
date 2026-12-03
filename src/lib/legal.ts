@@ -5,7 +5,7 @@ const fr: Docs = {
   terms: { title: "Conditions d'utilisation", updated: "Dernière mise à jour : novembre 2026", notice: "Modèle à faire valider par un conseiller juridique avant le lancement commercial.", sections: [
     { h: "1. Objet", p: "Les présentes conditions régissent l'utilisation de la plateforme VAYRO, service en ligne permettant aux commerçants de créer et gérer des programmes de fidélité digitaux pour leurs clients." },
     { h: "2. Compte commerçant", p: "Le commerçant fournit des informations exactes et reste responsable de la confidentialité de ses identifiants et des actions réalisées par les membres de son équipe." },
-    { h: "3. Abonnement et paiement", p: "L'accès est proposé sous forme d'abonnement par point de vente (mensuel, semestriel ou annuel), après une période d'essai gratuite. Le paiement est effectué auprès de VAYRO ; l'abonnement est activé à réception. Sans renouvellement, l'accès aux fonctions de scan et d'inscription est suspendu à l'échéance." },
+    { h: "3. Abonnement et paiement", p: "L'accès est proposé sous forme d'abonnement par point de vente (mensuel, trimestriel, semestriel ou annuel), après une période d'essai gratuite. Le paiement est effectué auprès de VAYRO ; l'abonnement est activé à réception. Sans renouvellement, l'accès aux fonctions de scan et d'inscription est suspendu à l'échéance." },
     { h: "4. Utilisation acceptable", p: "Le commerçant s'engage à utiliser VAYRO conformément à la loi, à ne pas tenter de contourner les mesures de sécurité et à informer ses clients de l'utilisation de leurs données." },
     { h: "5. Données des clients finaux", p: "Le commerçant est responsable des données de ses clients ; VAYRO les traite pour son compte, uniquement pour fournir le service, et ne les vend jamais." },
     { h: "6. Disponibilité", p: "VAYRO met en œuvre des moyens raisonnables pour assurer la disponibilité et la sécurité du service, sans garantie d'absence totale d'interruption." },
@@ -24,7 +24,7 @@ const en: Docs = {
   terms: { title: "Terms of service", updated: "Last updated: November 2026", notice: "Template to be reviewed by legal counsel before commercial launch.", sections: [
     { h: "1. Purpose", p: "These terms govern the use of VAYRO, an online service that lets businesses create and run digital loyalty programs for their customers." },
     { h: "2. Merchant account", p: "Merchants provide accurate information and are responsible for their credentials and for actions taken by their team members." },
-    { h: "3. Subscription and payment", p: "Access is sold as a per-location subscription (monthly, 6-month or annual) after a free trial. Payment is made to VAYRO and the subscription is activated on receipt. Without renewal, scanning and sign-up features are suspended at the end of the period." },
+    { h: "3. Subscription and payment", p: "Access is sold as a per-location subscription (monthly, 3-month, 6-month or annual) after a free trial. Payment is made to VAYRO and the subscription is activated on receipt. Without renewal, scanning and sign-up features are suspended at the end of the period." },
     { h: "4. Acceptable use", p: "Merchants agree to use VAYRO lawfully, not to circumvent security measures, and to inform their customers about how their data is used." },
     { h: "5. End-customer data", p: "Merchants control their customers' data; VAYRO processes it on their behalf only to provide the service and never sells it." },
     { h: "6. Availability", p: "VAYRO uses reasonable efforts to keep the service available and secure, without guaranteeing uninterrupted operation." },
@@ -43,7 +43,7 @@ const ar: Docs = {
   terms: { title: "شروط الاستخدام", updated: "آخر تحديث: نوفمبر 2026", notice: "نموذج يجب مراجعته من مستشار قانوني قبل الإطلاق التجاري.", sections: [
     { h: "1. الموضوع", p: "تنظم هذه الشروط استخدام منصة VAYRO، وهي خدمة إلكترونية تتيح للتجار إنشاء وإدارة برامج ولاء رقمية لعملائهم." },
     { h: "2. حساب التاجر", p: "يقدّم التاجر معلومات صحيحة ويتحمّل مسؤولية سرية بيانات الدخول والعمليات التي يقوم بها أعضاء فريقه." },
-    { h: "3. الاشتراك والدفع", p: "يُقدَّم الوصول كاشتراك لكل نقطة بيع (شهري أو نصف سنوي أو سنوي) بعد فترة تجربة مجانية. يتم الدفع لـ VAYRO ويُفعَّل الاشتراك عند الاستلام. عند عدم التجديد تُعلَّق خاصيتا المسح والتسجيل في نهاية المدة." },
+    { h: "3. الاشتراك والدفع", p: "يُقدَّم الوصول كاشتراك لكل نقطة بيع (شهري أو ثلاثي أو نصف سنوي أو سنوي) بعد فترة تجربة مجانية. يتم الدفع لـ VAYRO ويُفعَّل الاشتراك عند الاستلام. عند عدم التجديد تُعلَّق خاصيتا المسح والتسجيل في نهاية المدة." },
     { h: "4. الاستخدام المقبول", p: "يلتزم التاجر باستخدام VAYRO وفق القانون وعدم محاولة تجاوز إجراءات الأمان وإعلام عملائه باستخدام بياناتهم." },
     { h: "5. بيانات العملاء", p: "التاجر مسؤول عن بيانات عملائه، وتعالجها VAYRO نيابة عنه فقط لتقديم الخدمة ولا تبيعها أبدًا." },
     { h: "6. التوفر", p: "تبذل VAYRO جهودًا معقولة لضمان توفر الخدمة وأمانها دون ضمان عدم الانقطاع التام." },

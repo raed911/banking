@@ -712,6 +712,7 @@
     },
     "period": {
       "monthly": "Monthly",
+      "quarterly": "3 months",
       "semiannual": "6 months",
       "annual": "Annual"
     },
@@ -904,6 +905,7 @@
     "choose": "Choose a plan",
     "chooseDesc": "Price per location. Paid in cash to the VAYRO team.",
     "perMonth": "/ month",
+    "per3": "/ 3 months",
     "per6": "/ 6 months",
     "perYear": "/ year",
     "quantity": "Locations",
@@ -1340,6 +1342,7 @@
       "title": "One simple price per location",
       "subtitle": "Every feature included. 14-day free trial.",
       "perMonth": "/ month",
+      "per3": "/ 3 months",
       "per6": "/ 6 months",
       "perYear": "/ year",
       "cta": "Create my workspace",
