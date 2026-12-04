@@ -2069,6 +2069,7 @@ export type Database = {
           partner_id: string | null
           phone: string | null
           review_url: string | null
+          sales_rep_id: string | null
           settings: NonNullable<Json>
           slug: string
           status: Database["public"]["Enums"]["merchant_status"]
@@ -2102,6 +2103,7 @@ export type Database = {
           partner_id?: string | null
           phone?: string | null
           review_url?: string | null
+          sales_rep_id?: string | null
           settings?: NonNullable<Json>
           slug: string
           status?: Database["public"]["Enums"]["merchant_status"]
@@ -2134,6 +2136,7 @@ export type Database = {
           partner_id?: string | null
           phone?: string | null
           review_url?: string | null
+          sales_rep_id?: string | null
           settings?: NonNullable<Json>
           slug?: string
           status?: Database["public"]["Enums"]["merchant_status"]
@@ -2151,6 +2154,13 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchants_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_reps"
             referencedColumns: ["id"]
           },
         ]
@@ -3254,6 +3264,106 @@ export type Database = {
           },
         ]
       }
+      sales_payouts: {
+        Row: {
+          bonus_millimes: number
+          commissions_millimes: number
+          id: string
+          month: string
+          new_customers: number
+          paid_at: string
+          paid_by: string | null
+          rep_id: string
+          salary_millimes: number
+          total_millimes: number
+        }
+        ComputedFields: never
+        Insert: {
+          bonus_millimes: number
+          commissions_millimes: number
+          id?: string
+          month: string
+          new_customers: number
+          paid_at?: string
+          paid_by?: string | null
+          rep_id: string
+          salary_millimes: number
+          total_millimes: number
+        }
+        Update: {
+          bonus_millimes?: number
+          commissions_millimes?: number
+          id?: string
+          month?: string
+          new_customers?: number
+          paid_at?: string
+          paid_by?: string | null
+          rep_id?: string
+          salary_millimes?: number
+          total_millimes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_payouts_rep_id_fkey"
+            columns: ["rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_reps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_reps: {
+        Row: {
+          base_salary_millimes: number
+          code: string
+          created_at: string
+          email: string
+          end_date: string | null
+          first_rate: number
+          full_name: string
+          id: string
+          monthly_target: number
+          phone: string | null
+          renewal_rate: number
+          start_date: string
+          target_bonus_millimes: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base_salary_millimes?: number
+          code: string
+          created_at?: string
+          email: string
+          end_date?: string | null
+          first_rate?: number
+          full_name: string
+          id?: string
+          monthly_target?: number
+          phone?: string | null
+          renewal_rate?: number
+          start_date?: string
+          target_bonus_millimes?: number
+          user_id?: string | null
+        }
+        Update: {
+          base_salary_millimes?: number
+          code?: string
+          created_at?: string
+          email?: string
+          end_date?: string | null
+          first_rate?: number
+          full_name?: string
+          id?: string
+          monthly_target?: number
+          phone?: string | null
+          renewal_rate?: number
+          start_date?: string
+          target_bonus_millimes?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           created_at: string
@@ -3641,6 +3751,10 @@ export type Database = {
           status: string
         }[]
       }
+      admin_pay_sales_month: {
+        Args: { p_month: string; p_rep: string }
+        Returns: undefined
+      }
       admin_record_payment: {
         Args: {
           p_amount_millimes: number
@@ -3653,6 +3767,46 @@ export type Database = {
           p_reference?: string
         }
         Returns: Json
+      }
+      admin_sales_reps: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          commissions_this_month: number
+          email: string
+          end_date: string
+          full_name: string
+          id: string
+          linked: boolean
+          merchants: number
+          monthly_target: number
+          new_this_month: number
+          phone: string
+          total_this_month: number
+          trials_this_month: number
+          unpaid_millimes: number
+        }[]
+      }
+      admin_save_sales_rep: {
+        Args: {
+          p_bonus_millimes: number
+          p_code: string
+          p_email: string
+          p_end: string
+          p_first_rate: number
+          p_full_name: string
+          p_id: string
+          p_phone: string
+          p_renewal_rate: number
+          p_salary_millimes: number
+          p_start: string
+          p_target: number
+        }
+        Returns: string
+      }
+      admin_set_merchant_sales_rep: {
+        Args: { p_merchant_id: string; p_rep: string }
+        Returns: undefined
       }
       admin_set_merchant_status: {
         Args: {
@@ -3682,6 +3836,10 @@ export type Database = {
           p_source?: string
         }
         Returns: Json
+      }
+      attach_sales_rep: {
+        Args: { p_code: string; p_merchant_id: string }
+        Returns: boolean
       }
       book_appointment: {
         Args: {
@@ -3848,6 +4006,7 @@ export type Database = {
         }[]
       }
       my_permissions: { Args: { mid: string }; Returns: string[] }
+      my_sales_rep: { Args: Record<PropertyKey, never>; Returns: string }
       partner_activate: {
         Args: {
           p_locations?: number
@@ -3972,6 +4131,46 @@ export type Database = {
       salary_due: {
         Args: { p_month: string; p_staff_id: string }
         Returns: Json
+      }
+      sales_rep_lines: {
+        Args: { p_rep: string }
+        Returns: {
+          amount_millimes: number
+          commission_millimes: number
+          kind: string
+          merchant_id: string
+          merchant_name: string
+          month: string
+          payment_id: string
+          rate: number
+          received_at: string
+        }[]
+      }
+      sales_rep_merchants: {
+        Args: { p_rep: string }
+        Returns: {
+          city: string
+          commission_millimes: number
+          created_at: string
+          merchant_id: string
+          name: string
+          paid_millimes: number
+          period_end: string
+          sub_status: Database["public"]["Enums"]["subscription_status"]
+          trial_ends_at: string
+        }[]
+      }
+      sales_rep_months: {
+        Args: { p_rep: string }
+        Returns: {
+          bonus_millimes: number
+          commissions_millimes: number
+          month: string
+          new_customers: number
+          paid_at: string
+          salary_millimes: number
+          total_millimes: number
+        }[]
       }
       schedule_campaign: {
         Args: { p_campaign_id: string; p_send_at?: string }

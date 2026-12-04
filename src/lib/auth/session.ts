@@ -76,6 +76,8 @@ export async function requireMerchant(perm?: Permission) {
     // a partner's staff have no business of their own: their home is the partner console
     const { partnerIdForUser } = await import("@/lib/auth/partner");
     if (await partnerIdForUser(user.id)) redirect("/partner");
+    const { salesRepIdForUser } = await import("@/lib/auth/sales");
+    if (await salesRepIdForUser()) redirect("/sales");
     redirect("/onboarding");
   }
   if (perm && !can(membership.role.permissions, perm)) redirect("/dashboard?denied=1");

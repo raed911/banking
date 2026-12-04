@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { getMemberships, requireUser } from "@/lib/auth/session";
 import { OnboardingForm } from "./onboarding-form";
 import { partnerIdForUser } from "@/lib/auth/partner";
+import { salesRepIdForUser } from "@/lib/auth/sales";
 
 export async function generateMetadata() {
   const t = await getTranslations("onboarding");
@@ -17,6 +18,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (!forceNew && (await getMemberships()).length > 0) redirect("/dashboard");
   // a partner's people don't create a business: their home is the partner console
   if (!forceNew && (await partnerIdForUser(user.id))) redirect("/partner");
+  // the sales team doesn't create a business either: their home is the sales portal
+  if (!forceNew && (await salesRepIdForUser())) redirect("/sales");
   return (
     <div className="relative min-h-dvh overflow-hidden">
       <div className="bg-grid-ink pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />

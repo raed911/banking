@@ -2,6 +2,8 @@
 import { getBrand } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SALES_REF_COOKIE } from "@/lib/auth/sales";
 import { z } from "zod";
 import { getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
@@ -39,12 +41,22 @@ export async function createMerchant(_: ActionState, form: FormData): Promise<Ac
       // signed up on a partner's domain → the business belongs to that partner (with the partner's trial length)
       const brand = await getBrand();
       if (brand.partnerId && merchantId) await attachToPartner(merchantId as string, brand.partnerId);
+      // signed up through a sales rep's link → the business is that rep's
+      else if (merchantId) await attachToSalesRep(merchantId as string);
       redirect("/dashboard?welcome=1");
     }
     lastError = error.message.includes("slug_taken") ? "slug_taken" : error.message.includes("merchant_limit_reached") ? "merchant_limit_reached" : "generic";
     if (lastError !== "slug_taken") break;
   }
   return { error: lastError };
+}
+
+async function attachToSalesRep(merchantId: string) {
+  const jar = await cookies();
+  const code = jar.get(SALES_REF_COOKIE)?.value;
+  if (!code) return;
+  await (await createClient()).rpc("attach_sales_rep", { p_merchant_id: merchantId, p_code: code });
+  jar.delete(SALES_REF_COOKIE);
 }
 
 async function attachToPartner(merchantId: string, partnerId: string) {
