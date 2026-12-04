@@ -43,7 +43,12 @@ export async function signIn(_: ActionState, form: FormData): Promise<ActionStat
     return { error: "email_not_confirmed", data: { email: parsed.data.email, verify: true } };
   }
   if (error) return { error: mapAuthError(error.code) };
-  const next = safeNext(form.get("next"));
+  let next = safeNext(form.get("next"));
+  // sales reps own a demo business, but their home after signing in is the sales portal
+  if (next === "/dashboard" && !form.get("next")) {
+    const { data: rep } = await supabase.rpc("my_sales_rep");
+    if (rep) next = "/sales";
+  }
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect(`/account/mfa?next=${encodeURIComponent(next)}`);
   redirect(next);

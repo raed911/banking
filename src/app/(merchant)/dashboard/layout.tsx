@@ -6,6 +6,7 @@ import { accessState, getSubscription } from "@/lib/merchant";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { SupportBanner } from "@/components/dashboard/support-banner";
+import { DemoBanner } from "@/components/dashboard/demo-banner";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, membership, permissions } = await requireMerchant();
@@ -26,10 +27,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-dvh">
       {membership.support_until && <SupportBanner merchantId={membership.merchant.id} name={membership.merchant.name} until={membership.support_until} />}
+      {membership.merchant.is_demo && <DemoBanner />}
       <div className="print:hidden"><Sidebar {...shell} /><MobileNav {...shell} /></div>
       <div className="lg:ps-[264px] print:ps-0">
         <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8 print:p-0">
-          <div className="mb-6 empty:hidden print:hidden"><AccessBanner state={access.state} daysLeft={access.daysLeft} canBill={can(permissions, "billing.manage")} /></div>
+          {!membership.merchant.is_demo && <div className="mb-6 empty:hidden print:hidden"><AccessBanner state={access.state} daysLeft={access.daysLeft} canBill={can(permissions, "billing.manage")} /></div>}
           {children}
         </main>
       </div>

@@ -47,9 +47,23 @@ test("sales rep: personal link attributes the business, commission shows in the 
     // 4) the rep cannot reach the merchant dashboard nor the admin
     await r.goto("/dashboard");
     await r.waitForURL(/\/sales/);
+    // 5) the rep opens their demo business to show prospects: a full merchant dashboard, marked as demo
+    await r.getByTestId("open-demo").click();
+    await r.waitForURL(/\/dashboard$/);
+    await expect(r.getByTestId("demo-banner")).toBeVisible();
+    const { data: demo } = await db.from("sales_reps").select("demo_merchant_id").eq("id", rep!.id).single();
+    expect(demo!.demo_merchant_id).toBeTruthy();
+    await r.goto("/dashboard/programs");
+    await expect(r.getByTestId("demo-banner")).toBeVisible();
+    await r.getByTestId("demo-banner").getByRole("link").click();
+    await r.waitForURL(/\/sales$/);
+    // signing in again still lands in the sales portal, not the demo
+    await r.context().clearCookies();
+    await login(r, repUser);
+    await r.waitForURL(/\/sales$/);
   } finally {
     await deleteUserAndMerchants(merchantUser.id);
     await db.from("sales_reps").delete().eq("id", rep!.id);
-    await db.auth.admin.deleteUser(repUser.id);
+    await deleteUserAndMerchants(repUser.id);
   }
 });

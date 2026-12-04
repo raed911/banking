@@ -2541,6 +2541,14 @@
     "noLines": "Aucune commission pour l'instant.",
     "first": "1er paiement",
     "renewal": "Renouvellement",
-    "ofAmount": "{rate} % de {amount}"
+    "ofAmount": "{rate} % de {amount}",
+    "demo": {
+      "title": "Mon commerce de démonstration",
+      "desc": "Un vrai compte commerçant à vous, pour montrer VAYRO à vos prospects : créez une carte devant eux, scannez, envoyez une campagne… Quand le client est convaincu, il crée son propre compte avec votre lien.",
+      "open": "Ouvrir la démo",
+      "banner": "Mode démo — compte de présentation",
+      "back": "Espace commercial",
+      "error": "Impossible d'ouvrir la démo."
+    }
   }
 }

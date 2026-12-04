@@ -2541,6 +2541,14 @@
     "noLines": "No commissions yet.",
     "first": "First payment",
     "renewal": "Renewal",
-    "ofAmount": "{rate}% of {amount}"
+    "ofAmount": "{rate}% of {amount}",
+    "demo": {
+      "title": "My demo business",
+      "desc": "A real merchant account of your own to show VAYRO to prospects: create a card in front of them, scan, send a campaign… Once convinced, they create their own account with your link.",
+      "open": "Open the demo",
+      "banner": "Demo mode — presentation account",
+      "back": "Sales portal",
+      "error": "Could not open the demo."
+    }
   }
 }

@@ -37,7 +37,7 @@ export async function getAal() {
 }
 
 export type Membership = {
-  merchant: { id: string; name: string; slug: string; logo_path: string | null; status: string; brand_color: string; timezone: string; locale: string; onboarding_completed_at: string | null };
+  merchant: { id: string; name: string; slug: string; logo_path: string | null; status: string; brand_color: string; timezone: string; locale: string; onboarding_completed_at: string | null; is_demo: boolean };
   role: { id: string; key: string; name: string; permissions: string[] };
   /** VAYRO support access (temporary), with its end time */
   support_until: string | null;
@@ -49,7 +49,7 @@ export const getMemberships = cache(async (): Promise<Membership[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("merchant_members")
-    .select("support_until, merchant:merchants!inner(id, name, slug, logo_path, status, brand_color, timezone, locale, onboarding_completed_at), role:roles!inner(id, key, name, permissions)")
+    .select("support_until, merchant:merchants!inner(id, name, slug, logo_path, status, brand_color, timezone, locale, onboarding_completed_at, is_demo), role:roles!inner(id, key, name, permissions)")
     .eq("user_id", user.id)
     .eq("status", "active")
     .order("created_at");

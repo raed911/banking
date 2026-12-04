@@ -58,3 +58,11 @@ export async function paySalesMonth(repId: string, month: string) {
   if (error) return { ok: false as const, error: error.message.includes("already_paid") ? "already_paid" : "generic" };
   return { ok: true as const };
 }
+
+/** The rep opens their demo business (created on first use) to show prospects how it works. */
+export async function openSalesDemo() {
+  const { error } = await (await createClient()).rpc("sales_rep_demo");
+  if (error) redirect("/sales?demo=error");
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}

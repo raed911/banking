@@ -2060,6 +2060,7 @@ export type Database = {
           email: string | null
           id: string
           industry: string | null
+          is_demo: boolean
           legal_name: string | null
           locale: string
           logo_path: string | null
@@ -2094,6 +2095,7 @@ export type Database = {
           email?: string | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           legal_name?: string | null
           locale?: string
           logo_path?: string | null
@@ -2127,6 +2129,7 @@ export type Database = {
           email?: string | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           legal_name?: string | null
           locale?: string
           logo_path?: string | null
@@ -3317,6 +3320,7 @@ export type Database = {
           base_salary_millimes: number
           code: string
           created_at: string
+          demo_merchant_id: string | null
           email: string
           end_date: string | null
           first_rate: number
@@ -3334,6 +3338,7 @@ export type Database = {
           base_salary_millimes?: number
           code: string
           created_at?: string
+          demo_merchant_id?: string | null
           email: string
           end_date?: string | null
           first_rate?: number
@@ -3350,6 +3355,7 @@ export type Database = {
           base_salary_millimes?: number
           code?: string
           created_at?: string
+          demo_merchant_id?: string | null
           email?: string
           end_date?: string | null
           first_rate?: number
@@ -3362,7 +3368,15 @@ export type Database = {
           target_bonus_millimes?: number
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sales_reps_demo_merchant_id_fkey"
+            columns: ["demo_merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_movements: {
         Row: {
@@ -4132,6 +4146,7 @@ export type Database = {
         Args: { p_month: string; p_staff_id: string }
         Returns: Json
       }
+      sales_rep_demo: { Args: Record<PropertyKey, never>; Returns: string }
       sales_rep_lines: {
         Args: { p_rep: string }
         Returns: {
