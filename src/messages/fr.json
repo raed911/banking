@@ -129,7 +129,8 @@
       "more": "Plus",
       "locationMarketing": "Proximité",
       "appointments": "Rendez-vous",
-      "finance": "Comptabilité"
+      "finance": "Comptabilité",
+      "assistant": "Assistant IA"
     },
     "user": {
       "account": "Mon compte",
@@ -1788,7 +1789,9 @@
       "signature_failed": "La signature de test a échoué avec ce certificat.",
       "invalid_api_key": "Clé API invalide : elle commence par re_.",
       "no_admin_email": "Votre compte n'a pas d'adresse e-mail pour le test.",
-      "forbidden": "Action non autorisée."
+      "forbidden": "Action non autorisée.",
+      "meta_rejected": "Meta a refusé cet App ID / App Secret.",
+      "anthropic_unavailable": "Anthropic ne répond pas, réessayez."
     },
     "resend": {
       "title": "E-mails (Resend)",
@@ -1799,6 +1802,32 @@
       "fromEmailHint": "Sur un domaine vérifié chez Resend, ex. no-reply@vayrocard.company",
       "fromName": "Nom d'expéditeur par défaut",
       "testHint": "« Tester la connexion » vous envoie un vrai e-mail de test."
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "meta": {
+      "title": "Meta (Facebook & Instagram)",
+      "desc": "L'application Meta de VAYRO : les commerçants y connectent leur page Facebook et leur compte Instagram pour l'assistant IA.",
+      "appId": "App ID",
+      "version": "Version de l'API Graph",
+      "versionHint": "Ex. v26.0",
+      "appSecret": "App Secret",
+      "appSecretHint": "developers.facebook.com → votre app → Paramètres de l'app → Général → Clé secrète → Afficher",
+      "pasteInMeta": "À coller dans votre app Meta :",
+      "redirectUri": "URI de redirection OAuth valide (Facebook Login → Paramètres)",
+      "webhookUrl": "URL de rappel du webhook (Messenger et Instagram)",
+      "verifyToken": "Jeton de vérification du webhook"
+    },
+    "anthropic": {
+      "title": "Claude (Anthropic)",
+      "desc": "L'IA qui rédige les réponses de l'assistant. Facturée à l'usage sur votre compte Anthropic.",
+      "apiKey": "Clé API Anthropic",
+      "apiKeyHint": "console.anthropic.com → API Keys → Create Key. Commence par sk-ant-",
+      "model": "Modèle",
+      "modelHint": "Modèle de secours automatique activé si le modèle choisi est indisponible.",
+      "best": "Claude Opus 5.5 — meilleure qualité",
+      "balanced": "Claude Sonnet 5.5 — équilibré",
+      "cheapest": "Claude Haiku 5.5 — le moins cher"
     }
   },
   "auto": {
@@ -2549,6 +2578,85 @@
       "banner": "Mode démo — compte de présentation",
       "back": "Espace commercial",
       "error": "Impossible d'ouvrir la démo."
+    }
+  },
+  "assistant": {
+    "title": "Assistant IA",
+    "subtitle": "Une IA répond à vos clients sur Facebook et Instagram, 24h/24, et prend leurs rendez-vous.",
+    "notReady": "L'assistant n'est pas encore disponible : la plateforme doit d'abord configurer Meta et Claude.",
+    "metaErrors": {
+      "state": "La connexion a expiré, recommencez.",
+      "denied": "Connexion annulée sur Facebook.",
+      "not_configured": "La connexion Facebook n'est pas encore configurée.",
+      "exchange": "Facebook n'a pas validé la connexion, recommencez."
+    },
+    "channels": "Comptes connectés",
+    "connect": "Connecter Facebook / Instagram",
+    "noChannels": "Aucun compte connecté.",
+    "igHint": "Instagram : le compte doit être professionnel, lié à votre page Facebook, avec « Autoriser l'accès aux messages » activé.",
+    "loadingPages": "Chargement de vos pages…",
+    "noPages": "Aucune page trouvée. Vérifiez que vous êtes administrateur de la page et que vous l'avez cochée sur Facebook.",
+    "choose": "Choisir",
+    "connected": "Page connectée",
+    "channelError": "Problème de connexion : reconnectez la page.",
+    "channelStatus": {
+      "active": "Actif",
+      "error": "Erreur",
+      "disconnected": "Déconnecté"
+    },
+    "disconnect": "Déconnecter",
+    "disconnectConfirm": "Déconnecter ce compte ? L'assistant ne répondra plus sur ce compte.",
+    "usage": "Utilisation ce mois-ci",
+    "usageValue": "{used} / {cap} réponses",
+    "settings": "Réglages de l'assistant",
+    "enabled": "Assistant activé",
+    "enabledHint": "L'IA répond automatiquement aux nouveaux messages.",
+    "info": "Informations sur votre commerce",
+    "infoHint": "L'assistant répond uniquement avec ces informations. Plus elles sont complètes, meilleures sont les réponses.",
+    "infoPlaceholder": "Activité : salon de coiffure\nAdresse : ...\nHoraires : lun–sam 9h–19h, fermé dimanche\nPrestations et prix : coupe homme 15 DT, barbe 8 DT...\nPaiement : espèces, carte\nInfos utiles : parking, réservation conseillée le week-end...",
+    "tone": "Ton",
+    "toneHint": "Optionnel. Ex. tutoiement, chaleureux, en derja.",
+    "tonePlaceholder": "Chaleureux et professionnel",
+    "booking": "Prise de rendez-vous",
+    "bookingHint": "L'assistant propose les créneaux libres et crée la demande de rendez-vous dans VAYRO.",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "conversations": "Conversations",
+    "noConversations": "Les messages de vos clients apparaîtront ici.",
+    "unknownContact": "Client",
+    "needsYou": "À traiter",
+    "status": {
+      "bot": "Assistant",
+      "human": "Équipe",
+      "closed": "Clôturée"
+    },
+    "back": "Conversations",
+    "author": {
+      "assistant": "Assistant",
+      "staff": "Équipe",
+      "system": "Système",
+      "customer": "Client"
+    },
+    "giveToBot": "Rendre à l'assistant",
+    "takeOver": "Prendre la main",
+    "close": "Clôturer",
+    "noMessages": "Aucun message.",
+    "replyPlaceholder": "Votre réponse…",
+    "send": "Envoyer",
+    "replyHint": "Quand vous répondez, l'assistant s'arrête pour cette conversation.",
+    "windowClosed": "Plus de 24 h depuis le dernier message du client : Meta ne permet plus de lui répondre d'ici. Il faut qu'il vous réécrive.",
+    "errors": {
+      "generic": "Une erreur est survenue.",
+      "validation": "Vérifiez les champs.",
+      "info_required": "Ajoutez les informations de votre commerce avant d'activer l'assistant.",
+      "not_configured": "Meta n'est pas configuré.",
+      "expired": "La connexion Facebook a expiré, recommencez.",
+      "page_not_found": "Page introuvable.",
+      "page_taken": "Cette page est déjà connectée à un autre commerce.",
+      "subscribe_failed": "Facebook a refusé l'abonnement de la page. Vérifiez vos droits sur la page.",
+      "window_closed": "Plus de 24 h depuis le dernier message du client.",
+      "send_failed": "Envoi refusé par Meta.",
+      "not_found": "Conversation introuvable."
     }
   }
 }

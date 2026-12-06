@@ -129,7 +129,8 @@
       "more": "More",
       "locationMarketing": "Location marketing",
       "appointments": "Appointments",
-      "finance": "Accounting"
+      "finance": "Accounting",
+      "assistant": "AI assistant"
     },
     "user": {
       "account": "My account",
@@ -1788,7 +1789,9 @@
       "signature_failed": "The test signature failed with this certificate.",
       "invalid_api_key": "Invalid API key: it starts with re_.",
       "no_admin_email": "Your account has no email address for the test.",
-      "forbidden": "Not allowed."
+      "forbidden": "Not allowed.",
+      "meta_rejected": "Meta rejected this App ID / App Secret.",
+      "anthropic_unavailable": "Anthropic is not responding, try again."
     },
     "resend": {
       "title": "Emails (Resend)",
@@ -1799,6 +1802,32 @@
       "fromEmailHint": "On a domain verified at Resend, e.g. no-reply@vayrocard.company",
       "fromName": "Default sender name",
       "testHint": "\"Test connection\" sends you a real test email."
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "meta": {
+      "title": "Meta (Facebook & Instagram)",
+      "desc": "VAYRO's Meta app: businesses connect their Facebook page and Instagram account through it for the AI assistant.",
+      "appId": "App ID",
+      "version": "Graph API version",
+      "versionHint": "E.g. v26.0",
+      "appSecret": "App Secret",
+      "appSecretHint": "developers.facebook.com → your app → App settings → Basic → App secret → Show",
+      "pasteInMeta": "Paste into your Meta app:",
+      "redirectUri": "Valid OAuth redirect URI (Facebook Login → Settings)",
+      "webhookUrl": "Webhook callback URL (Messenger and Instagram)",
+      "verifyToken": "Webhook verify token"
+    },
+    "anthropic": {
+      "title": "Claude (Anthropic)",
+      "desc": "The AI that writes the assistant's replies. Billed per use on your Anthropic account.",
+      "apiKey": "Anthropic API key",
+      "apiKeyHint": "console.anthropic.com → API Keys → Create Key. Starts with sk-ant-",
+      "model": "Model",
+      "modelHint": "Automatic fallback model enabled if the chosen model is unavailable.",
+      "best": "Claude Opus 5.5 — best quality",
+      "balanced": "Claude Sonnet 5.5 — balanced",
+      "cheapest": "Claude Haiku 5.5 — cheapest"
     }
   },
   "auto": {
@@ -2549,6 +2578,85 @@
       "banner": "Demo mode — presentation account",
       "back": "Sales portal",
       "error": "Could not open the demo."
+    }
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "subtitle": "An AI answers your customers on Facebook and Instagram, 24/7, and books their appointments.",
+    "notReady": "The assistant is not available yet: the platform must first set up Meta and Claude.",
+    "metaErrors": {
+      "state": "The connection expired, start again.",
+      "denied": "Connection cancelled on Facebook.",
+      "not_configured": "Facebook connection is not set up yet.",
+      "exchange": "Facebook did not validate the connection, start again."
+    },
+    "channels": "Connected accounts",
+    "connect": "Connect Facebook / Instagram",
+    "noChannels": "No account connected.",
+    "igHint": "Instagram: the account must be professional, linked to your Facebook page, with \"Allow access to messages\" turned on.",
+    "loadingPages": "Loading your pages…",
+    "noPages": "No page found. Check that you are an admin of the page and that you ticked it on Facebook.",
+    "choose": "Choose",
+    "connected": "Page connected",
+    "channelError": "Connection problem: reconnect the page.",
+    "channelStatus": {
+      "active": "Active",
+      "error": "Error",
+      "disconnected": "Disconnected"
+    },
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect this account? The assistant will stop answering on it.",
+    "usage": "Usage this month",
+    "usageValue": "{used} / {cap} replies",
+    "settings": "Assistant settings",
+    "enabled": "Assistant on",
+    "enabledHint": "The AI answers new messages automatically.",
+    "info": "About your business",
+    "infoHint": "The assistant only answers with this information. The more complete, the better the answers.",
+    "infoPlaceholder": "Business: hair salon\nAddress: ...\nHours: Mon–Sat 9am–7pm, closed Sunday\nServices and prices: men's cut 15 TND, beard 8 TND...\nPayment: cash, card\nUseful info: parking, booking advised on weekends...",
+    "tone": "Tone",
+    "toneHint": "Optional. E.g. informal, warm, in Derja.",
+    "tonePlaceholder": "Warm and professional",
+    "booking": "Appointment booking",
+    "bookingHint": "The assistant offers free slots and creates the appointment request in VAYRO.",
+    "save": "Save",
+    "saved": "Saved",
+    "conversations": "Conversations",
+    "noConversations": "Your customers' messages will appear here.",
+    "unknownContact": "Customer",
+    "needsYou": "Needs you",
+    "status": {
+      "bot": "Assistant",
+      "human": "Team",
+      "closed": "Closed"
+    },
+    "back": "Conversations",
+    "author": {
+      "assistant": "Assistant",
+      "staff": "Team",
+      "system": "System",
+      "customer": "Customer"
+    },
+    "giveToBot": "Hand back to assistant",
+    "takeOver": "Take over",
+    "close": "Close",
+    "noMessages": "No messages.",
+    "replyPlaceholder": "Your reply…",
+    "send": "Send",
+    "replyHint": "When you reply, the assistant stops for this conversation.",
+    "windowClosed": "More than 24 h since the customer's last message: Meta no longer allows replying from here. They need to write to you again.",
+    "errors": {
+      "generic": "Something went wrong.",
+      "validation": "Check the fields.",
+      "info_required": "Add your business information before turning the assistant on.",
+      "not_configured": "Meta is not set up.",
+      "expired": "The Facebook connection expired, start again.",
+      "page_not_found": "Page not found.",
+      "page_taken": "This page is already connected to another business.",
+      "subscribe_failed": "Facebook refused to subscribe the page. Check your rights on the page.",
+      "window_closed": "More than 24 h since the customer's last message.",
+      "send_failed": "Meta refused the message.",
+      "not_found": "Conversation not found."
     }
   }
 }

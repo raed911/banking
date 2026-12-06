@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import { runAssistantLoop, systemPrompt, toClaudeMessages } from "./loop";
+
+const usage = { input_tokens: 100, output_tokens: 20, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+const msg = (content: unknown[], stop_reason: string) => ({ id: "m", type: "message", role: "assistant", model: "x", content, stop_reason, usage }) as never;
+
+describe("toClaudeMessages", () => {
+  it("starts with the customer, merges consecutive turns and labels staff replies", () => {
+    const out = toClaudeMessages([
+      { direction: "out", author: "assistant", body: "old" },
+      { direction: "in", author: "customer", body: "Salam" },
+      { direction: "in", author: "customer", body: "9adech el prix?" },
+      { direction: "out", author: "staff", body: "20 DT" },
+      { direction: "in", author: "customer", body: "merci" },
+    ]);
+    expect(out.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(out[0]!.content).toBe("Salam\n9adech el prix?");
+    expect(String(out[1]!.content)).toContain("équipe");
+  });
+});
+
+describe("runAssistantLoop", () => {
+  it("runs a tool then returns the answer, adding up tokens", async () => {
+    const create = vi.fn()
+      .mockResolvedValueOnce(msg([{ type: "tool_use", id: "t1", name: "check_availability", input: { day: "2026-12-10" } }], "tool_use"))
+      .mockResolvedValueOnce(msg([{ type: "text", text: "Nhar el khmis 10h wala 14h?" }], "end_turn"));
+    const execute = vi.fn().mockResolvedValue({ text: "Free times: 10:00, 14:00" });
+    const r = await runAssistantLoop({ client: { beta: { messages: { create } } }, model: "claude-opus-5-5", system: [], messages: [{ role: "user", content: "nheb rendez-vous" }], execute });
+    expect(execute).toHaveBeenCalledWith("check_availability", { day: "2026-12-10" });
+    expect(r).toMatchObject({ reply: "Nhar el khmis 10h wala 14h?", handoff: null, inputTokens: 200, outputTokens: 40 });
+    const second = create.mock.calls[1]![0];
+    expect(second.messages.at(-1).content[0]).toMatchObject({ type: "tool_result", tool_use_id: "t1" });
+    expect(second.fallbacks).toBe("default");
+  });
+  it("reports a hand-over and a refusal", async () => {
+    const create = vi.fn()
+      .mockResolvedValueOnce(msg([{ type: "tool_use", id: "t2", name: "handoff_to_human", input: { reason: "réclamation" } }], "tool_use"))
+      .mockResolvedValueOnce(msg([{ type: "text", text: "Un membre de l'équipe vous répond bientôt." }], "end_turn"));
+    const r = await runAssistantLoop({ client: { beta: { messages: { create } } }, model: "m", system: [], messages: [{ role: "user", content: "x" }], execute: async () => ({ text: "ok", handoff: true }) });
+    expect(r.handoff).toBe("réclamation");
+    expect(r.reply).toContain("équipe");
+    const refused = await runAssistantLoop({ client: { beta: { messages: { create: vi.fn().mockResolvedValue(msg([], "refusal")) } } }, model: "m", system: [], messages: [{ role: "user", content: "x" }], execute: async () => ({ text: "" }) });
+    expect(refused).toMatchObject({ refused: true, reply: null });
+  });
+  it("a failing tool becomes an error result instead of crashing", async () => {
+    const create = vi.fn()
+      .mockResolvedValueOnce(msg([{ type: "tool_use", id: "t3", name: "book_appointment", input: {} }], "tool_use"))
+      .mockResolvedValueOnce(msg([{ type: "text", text: "Désolé" }], "end_turn"));
+    const r = await runAssistantLoop({ client: { beta: { messages: { create } } }, model: "m", system: [], messages: [{ role: "user", content: "x" }], execute: async () => { throw new Error("db down"); } });
+    expect(r.reply).toBe("Désolé");
+    expect(create.mock.calls[1]![0].messages.at(-1).content[0].is_error).toBe(true);
+  });
+});
+
+describe("systemPrompt", () => {
+  it("contains the business facts and the booking rules only when booking is on", () => {
+    expect(systemPrompt({ name: "Salon Y", info: "Brushing 20 DT", tone: "", booking: true, brand: "VAYRO" })).toContain("check_availability");
+    const off = systemPrompt({ name: "Salon Y", info: "Brushing 20 DT", tone: "", booking: false, brand: "VAYRO" });
+    expect(off).toContain("Brushing 20 DT");
+    expect(off).not.toContain("call check_availability");
+  });
+});

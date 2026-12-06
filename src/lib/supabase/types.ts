@@ -184,6 +184,78 @@ export type Database = {
           },
         ]
       }
+      assistant_settings: {
+        Row: {
+          booking_enabled: boolean
+          business_info: string
+          enabled: boolean
+          merchant_id: string
+          monthly_reply_cap: number
+          tone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_enabled?: boolean
+          business_info?: string
+          enabled?: boolean
+          merchant_id: string
+          monthly_reply_cap?: number
+          tone?: string
+          updated_at?: string
+        }
+        Update: {
+          booking_enabled?: boolean
+          business_info?: string
+          enabled?: boolean
+          merchant_id?: string
+          monthly_reply_cap?: number
+          tone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_settings_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_usage: {
+        Row: {
+          input_tokens: number
+          merchant_id: string
+          month: string
+          output_tokens: number
+          replies: number
+        }
+        ComputedFields: never
+        Insert: {
+          input_tokens?: number
+          merchant_id: string
+          month: string
+          output_tokens?: number
+          replies?: number
+        }
+        Update: {
+          input_tokens?: number
+          merchant_id?: string
+          month?: string
+          output_tokens?: number
+          replies?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_usage_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -618,6 +690,126 @@ export type Database = {
           phone?: string | null
         }
         Relationships: []
+      }
+      conversation_messages: {
+        Row: {
+          author: string
+          body: string
+          conversation_id: string
+          created_at: string
+          direction: string
+          external_id: string | null
+          id: string
+          merchant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          body: string
+          conversation_id: string
+          created_at?: string
+          direction: string
+          external_id?: string | null
+          id?: string
+          merchant_id: string
+        }
+        Update: {
+          author?: string
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          direction?: string
+          external_id?: string | null
+          id?: string
+          merchant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_messages_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          channel_id: string
+          contact_name: string | null
+          created_at: string
+          customer_id: string | null
+          external_user_id: string
+          handoff_reason: string | null
+          id: string
+          last_inbound_at: string | null
+          last_message_at: string
+          merchant_id: string
+          platform: string
+          status: string
+          unread: number
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          contact_name?: string | null
+          created_at?: string
+          customer_id?: string | null
+          external_user_id: string
+          handoff_reason?: string | null
+          id?: string
+          last_inbound_at?: string | null
+          last_message_at?: string
+          merchant_id: string
+          platform: string
+          status?: string
+          unread?: number
+        }
+        Update: {
+          channel_id?: string
+          contact_name?: string | null
+          created_at?: string
+          customer_id?: string | null
+          external_user_id?: string
+          handoff_reason?: string | null
+          id?: string
+          last_inbound_at?: string | null
+          last_message_at?: string
+          merchant_id?: string
+          platform?: string
+          status?: string
+          unread?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       coupon_redemptions: {
         Row: {
@@ -3378,6 +3570,60 @@ export type Database = {
           },
         ]
       }
+      social_channels: {
+        Row: {
+          connected_by: string | null
+          created_at: string
+          external_id: string
+          id: string
+          last_error: string | null
+          merchant_id: string
+          name: string
+          page_id: string
+          platform: string
+          status: string
+          token_ciphertext: string | null
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          connected_by?: string | null
+          created_at?: string
+          external_id: string
+          id?: string
+          last_error?: string | null
+          merchant_id: string
+          name?: string
+          page_id: string
+          platform: string
+          status?: string
+          token_ciphertext?: string | null
+          username?: string | null
+        }
+        Update: {
+          connected_by?: string | null
+          created_at?: string
+          external_id?: string
+          id?: string
+          last_error?: string | null
+          merchant_id?: string
+          name?: string
+          page_id?: string
+          platform?: string
+          status?: string
+          token_ciphertext?: string | null
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_channels_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_movements: {
         Row: {
           created_at: string
@@ -3850,6 +4096,10 @@ export type Database = {
           p_source?: string
         }
         Returns: Json
+      }
+      assistant_take_reply: {
+        Args: { p_input: number; p_merchant: string; p_output: number }
+        Returns: boolean
       }
       attach_sales_rep: {
         Args: { p_code: string; p_merchant_id: string }

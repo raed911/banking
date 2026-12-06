@@ -17,3 +17,11 @@ export async function rateLimit(key: string, max: number, windowSeconds: number)
     return true;
   }
 }
+
+/** Origin the visitor is on (https://host), from the proxy headers. */
+export async function appOrigin() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host")?.split(",")[0]?.trim() ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}

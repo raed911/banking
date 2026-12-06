@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { isPlatformAdmin, requireMerchant, requirePlatformAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,7 +12,7 @@ import { appleWwdrPem } from "@/lib/wallet/apple-wwdr";
 import { signManifest } from "@/lib/wallet/apple-pass";
 import type { ActionState } from "@/lib/action";
 
-type Provider = "google_wallet" | "apple_wallet" | "resend";
+type Provider = "google_wallet" | "apple_wallet" | "resend" | "meta" | "anthropic";
 type Scope = { kind: "platform" } | { kind: "merchant" };
 
 async function resolveScope(scope: Scope) {
@@ -23,12 +24,26 @@ async function resolveScope(scope: Scope) {
 }
 export async function saveIntegration(scope: Scope, provider: Provider, _: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId, userId } = await resolveScope(scope);
-  if (provider === "resend" && merchantId) return { error: "forbidden" }; // email sending is a platform service
+  if ((provider === "resend" || provider === "meta" || provider === "anthropic") && merchantId) return { error: "forbidden" }; // platform services
   const existing = await current(provider, merchantId);
   const prevSecrets = existing?.secret_ciphertext ? (JSON.parse(decryptSecret(existing.secret_ciphertext, aad(provider, merchantId))) as Record<string, string>) : {};
   const s = (k: string) => String(form.get(k) ?? "").trim();
   let config: Record<string, string>, secrets: Record<string, string>, hints: Record<string, string>;
-  if (provider === "resend") {
+  if (provider === "meta") {
+    const p = z.object({ appId: z.string().regex(/^\d{6,25}$/), graphVersion: z.string().regex(/^v\d{2}\.0$/) }).safeParse({ appId: s("appId"), graphVersion: s("graphVersion") || "v26.0" });
+    if (!p.success) return { error: "validation" };
+    const appSecret = s("appSecret") || prevSecrets.appSecret || "";
+    if (!/^[a-f0-9]{32}$/i.test(appSecret)) return { error: "invalid_api_key" };
+    // the webhook verify token is ours (random), kept across saves; it is pasted in Meta's webhook settings
+    const verifyToken = (existing?.config as Record<string, string> | undefined)?.verifyToken || randomBytes(24).toString("base64url");
+    config = { ...p.data, verifyToken }; secrets = { appSecret }; hints = { appSecret: hint(appSecret) };
+  } else if (provider === "anthropic") {
+    const p = z.object({ model: z.enum(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]) }).safeParse({ model: s("model") || "claude-opus-5-5" });
+    if (!p.success) return { error: "validation" };
+    const apiKey = s("apiKey") || prevSecrets.apiKey || "";
+    if (!/^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(apiKey)) return { error: "invalid_api_key" };
+    config = p.data; secrets = { apiKey }; hints = { apiKey: hint(apiKey) };
+  } else if (provider === "resend") {
     const p = z.object({ fromEmail: z.email().max(120), fromName: z.string().trim().min(1).max(60) }).safeParse({ fromEmail: s("fromEmail").toLowerCase(), fromName: s("fromName") || "VAYRO" });
     if (!p.success) return { error: "validation" };
     const apiKey = s("apiKey") || prevSecrets.apiKey || "";
@@ -76,6 +91,10 @@ export async function testIntegration(scope: Scope, provider: Provider): Promise
   if (!creds) return { ok: false, error: "not_configured" };
   const result = provider === "resend"
     ? await testResend(creds, email)
+    : provider === "meta"
+    ? await testMeta(creds)
+    : provider === "anthropic"
+    ? await testAnthropic(creds)
     : provider === "google_wallet"
     ? await verifyGoogleCredentials({ issuerId: creds.config.issuerId!, serviceAccountEmail: creds.config.serviceAccountEmail!, privateKey: creds.secrets.privateKey! })
     : await testApple(creds);
@@ -93,6 +112,28 @@ export async function removeIntegration(scope: Scope, provider: Provider) {
   await (merchantId ? q.eq("merchant_id", merchantId) : q.is("merchant_id", null));
   await db.from("audit_logs").insert({ merchant_id: merchantId, actor_id: userId, actor_type: scope.kind === "platform" ? "admin" : "user", action: "integration.removed", entity_type: "integration", entity_id: provider });
   revalidatePath(scope.kind === "platform" ? "/admin/integrations" : "/dashboard/integrations");
+}
+
+/** Meta: the App ID + App Secret pair, checked with an app access token. */
+async function testMeta(creds: { config: Record<string, string>; secrets: Record<string, string> }) {
+  const { verifyApp, META_DEFAULT_VERSION } = await import("@/lib/meta/graph");
+  try {
+    const name = await verifyApp({ appId: creds.config.appId!, appSecret: creds.secrets.appSecret!, version: creds.config.graphVersion || META_DEFAULT_VERSION, verifyToken: "" });
+    return { ok: true as const, issuerName: name };
+  } catch {
+    return { ok: false as const, error: "meta_rejected" };
+  }
+}
+
+/** Claude: the key can read the chosen model. */
+async function testAnthropic(creds: { config: Record<string, string>; secrets: Record<string, string> }) {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  try {
+    const m = await new Anthropic({ apiKey: creds.secrets.apiKey! }).models.retrieve(creds.config.model || "claude-opus-5-5");
+    return { ok: true as const, issuerName: m.display_name };
+  } catch (e) {
+    return { ok: false as const, error: e instanceof Anthropic.AuthenticationError ? "invalid_api_key" : "anthropic_unavailable" };
+  }
 }
 
 /** Resend: a real test email to the admin who clicks "Test" (proves the key, the sender domain and delivery). */

@@ -19,7 +19,7 @@ type Scope = { kind: "platform" } | { kind: "merchant" };
 const TONE = { not_configured: "neutral", configured: "warning", verified: "success", error: "danger" } as const;
 const ICON = { not_configured: CircleDashed, configured: CircleAlert, verified: CheckCircle2, error: CircleAlert };
 
-function Shell({ icon, title, desc, state, scope, provider, children }: { icon: React.ReactNode; title: string; desc: string; state: IntegrationState; scope: Scope; provider: "google_wallet" | "apple_wallet" | "resend"; children: React.ReactNode }) {
+export function Shell({ icon, title, desc, state, scope, provider, children }: { icon: React.ReactNode; title: string; desc: string; state: IntegrationState; scope: Scope; provider: "google_wallet" | "apple_wallet" | "resend" | "meta" | "anthropic"; children: React.ReactNode }) {
   const t = useTranslations("integ");
   const format = useFormatter();
   const [pending, start] = useTransition();
