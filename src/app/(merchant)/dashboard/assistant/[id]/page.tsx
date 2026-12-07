@@ -10,6 +10,7 @@ import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { ConversationControls, ReplyForm } from "../assistant-forms";
+import { LiveRefresh } from "../live-refresh";
 
 const DAY = 24 * 3600 * 1000;
 
@@ -29,6 +30,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      <LiveRefresh merchantId={merchantId} conversationId={conv.id} />
       <Link href="/dashboard/assistant" className="inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"><ArrowLeft className="size-4 rtl:rotate-180" />{t("back")}</Link>
       <div className="flex flex-wrap items-center gap-3">
         {conv.platform === "instagram" ? <InstagramIcon className="size-5 text-[#E1306C]" /> : <FacebookIcon className="size-5 text-[#1877F2]" />}

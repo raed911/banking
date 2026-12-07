@@ -13,6 +13,7 @@ import { can } from "@/lib/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { AssistantSettingsForm, DisconnectButton, PagePicker } from "./assistant-forms";
+import { LiveRefresh } from "./live-refresh";
 
 const META_ERRORS = ["state", "denied", "not_configured", "exchange"];
 
@@ -39,6 +40,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
+      <LiveRefresh merchantId={merchantId} />
       <PageHeader title={t("title")} description={t("subtitle")} />
       {!ready && <FormAlert>{t("notReady")}</FormAlert>}
       {ready && !aiReady && <div className="rounded-xl border border-info-500/20 bg-info-50 px-3.5 py-3 text-sm text-info-700 dark:bg-info-500/10" data-testid="ai-off">{t("aiOff")}</div>}

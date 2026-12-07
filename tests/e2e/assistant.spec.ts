@@ -44,6 +44,9 @@ test("assistant: settings, connected channel, conversation thread and take over 
     await expect(page.getByTestId("conversations")).toContainText("Amira");
     await page.getByTestId("conversations").getByText("Amira").click();
     await expect(page.getByTestId("thread")).toContainText("15 DT");
+    // a new customer message shows up live, without reloading (Realtime; the polling fallback is 20 s)
+    await db.from("conversation_messages").insert({ conversation_id: c!.id, merchant_id: m!.id, direction: "in", author: "customer", body: "Et la barbe ?" });
+    await expect(page.getByTestId("thread")).toContainText("Et la barbe ?", { timeout: 12_000 });
     await expect.poll(async () => (await db.from("conversations").select("unread").eq("id", c!.id).single()).data!.unread).toBe(0);
     await page.getByRole("button", { name: /Rendre à l'assistant|Hand back|إرجاعها/ }).click();
     await expect.poll(async () => (await db.from("conversations").select("status").eq("id", c!.id).single()).data!.status).toBe("bot");
