@@ -13,6 +13,9 @@ This file only tracks **which** services are needed and their status.
 | 6 | **Apple Developer Program** (developer.apple.com) | Team ID, Pass Type ID, signing certificate | $99/yr | 7 | ✅ Active (Individual, Team ATP9UG29MN). Pass Type ID `pass.app.vayro.loyalty`; certificate (VAYRO-generated key, stored encrypted) valid until **2027-12-24** — create a new one before then via Admin → Intégrations. Plan: convert to Organization once the company exists (same Team ID) |
 | 7 | **Payment provider** (Stripe / Paddle / Lemon Squeezy / regional) | Subscription billing | % per transaction | 8 | ✅ Decided: **cash payments recorded by super admin** (no provider needed). Online gateway (Konnect / Flouci / Paymee) optional later. |
 | 8 | Sentry (sentry.io) — optional | Error monitoring | Free tier | 11 | Optional |
+| 9 | **ImprovMX** (improvmx.com) | Inbound email forwarding for `*@vayrocard.company` (catch-all → owner's mailbox) | Free plan | — | ✅ Since 2026-12-07 · MX mx1/mx2.improvmx.com + SPF TXT on Vercel DNS (apex). Resend records stay on `send`/`resend._domainkey` |
+| 10 | **Meta app "VAYRO Assistant"** (developers.facebook.com) | Facebook/Instagram messaging for the AI assistant | Free | — | ✅ Created 2026-12-07, development mode; App ID + Secret in Admin → Intégrations. Pending: Business portfolio, Business Verification, Tech Provider, App Review |
+| 11 | **Anthropic API** (console.anthropic.com) | Claude for the assistant replies | Pay as you go | — | Not yet (no key) |
 
 ## Values VAYRO generates itself (never asked from you)
 
