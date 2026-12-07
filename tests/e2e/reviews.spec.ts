@@ -30,10 +30,14 @@ test("reviews: Google link, automatic request settings, equal choice page, priva
     await auto.locator("button[type=submit]").click();
     await expect(auto.getByRole("alert")).toContainText("{avis}");
     await page.locator("#review-msg").fill("Merci {prenom} ! Votre avis : {avis}");
-    await page.locator("#delay_hours").fill("3");
+    await page.locator("#delay_value").fill("0"); // right after the visit
     await auto.locator("button[type=submit]").click();
-    await expect.poll(async () => (await db.from("automations").select("enabled, delay_hours, channel").eq("merchant_id", m!.id).eq("kind", "review").maybeSingle()).data)
-      .toEqual({ enabled: true, delay_hours: 3, channel: "wallet" });
+    await expect.poll(async () => (await db.from("automations").select("enabled, delay_minutes, channel").eq("merchant_id", m!.id).eq("kind", "review").maybeSingle()).data)
+      .toEqual({ enabled: true, delay_minutes: 0, channel: "wallet" });
+    await page.locator("#delay_value").fill("3");
+    await auto.locator("select[name=delay_unit]").selectOption("hours");
+    await auto.locator("button[type=submit]").click();
+    await expect.poll(async () => (await db.from("automations").select("delay_minutes").eq("merchant_id", m!.id).eq("kind", "review").single()).data!.delay_minutes).toBe(180);
 
     // a customer with a card
     const { data: prog, error: e1 } = await db.from("loyalty_programs").insert({ merchant_id: m!.id, name: "Carte", type: "stamps", status: "active", stamps_required: 8 }).select("id").single();

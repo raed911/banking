@@ -2714,15 +2714,18 @@
       "title": "Automatic request after a visit",
       "enabled": "Turn on",
       "enabledHint": "A notification on the customer's Wallet card, a few hours after their visit.",
-      "delay": "Delay after the visit (hours)",
-      "delayHint": "Between 1 and 72 h.",
+      "delay": "Delay after the visit",
+      "delayHint": "0 = right away (about 1–2 minutes after the scan). Up to 72 hours.",
       "cooldown": "At most one request every (days)",
       "cooldownHint": "Avoids asking regulars again and again.",
       "message": "Message",
       "messageHint": "{prenom} = first name, {commerce} = your name, {avis} = link to the review page (required).",
       "default": "Thanks for your visit {prenom}! Your opinion matters to {commerce}: {avis}",
       "policy": "Follows Google's rules: every customer sees both choices (Google review or private message), with no filtering and no reward.",
-      "noWallet": "No Wallet (Apple or Google) is connected: requests can't be sent."
+      "noWallet": "No Wallet (Apple or Google) is connected: requests can't be sent.",
+      "unit": "Unit",
+      "minutes": "minutes",
+      "hours": "hours"
     },
     "qr": {
       "title": "QR code for the counter",

@@ -24,7 +24,7 @@ export default async function ReviewsPage() {
   const since = daysAgo(30);
   const [{ data: m }, { data: auto }, { data: feedback }, { count: clicks }, { count: messages }, { data: integ }, base] = await Promise.all([
     supabase.from("merchants").select("name, review_url").eq("id", merchantId).single(),
-    supabase.from("automations").select("id, enabled, delay_hours, cooldown_days, message").eq("merchant_id", merchantId).eq("kind", "review").maybeSingle(),
+    supabase.from("automations").select("id, enabled, delay_minutes, cooldown_days, message").eq("merchant_id", merchantId).eq("kind", "review").maybeSingle(),
     supabase.from("customer_feedback").select("id, rating, message, contact, source, status, created_at, customer:customers(first_name, last_name, phone)").eq("merchant_id", merchantId).order("created_at", { ascending: false }).limit(50),
     db.from("review_clicks").select("id", { count: "exact", head: true }).eq("merchant_id", merchantId).gte("created_at", since),
     db.from("customer_feedback").select("id", { count: "exact", head: true }).eq("merchant_id", merchantId).gte("created_at", since),

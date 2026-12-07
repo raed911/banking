@@ -88,11 +88,12 @@ begin
     update public.customer_feedback set message = 'edited';
     raise exception 'FAIL: message editable';
   exception when insufficient_privilege then null; end;
-  insert into public.automations (merchant_id, kind, enabled, channel, cooldown_days, delay_hours, message)
-  values (m1, 'review', true, 'wallet', 30, 2, 'Merci {prenom} ! Votre avis : {avis}') returning id into aid;
+  insert into public.automations (merchant_id, kind, enabled, channel, cooldown_days, delay_minutes, message)
+  values (m1, 'review', true, 'wallet', 30, 120, 'Merci {prenom} ! Votre avis : {avis}') returning id into aid;
 
   -- Review requests: c1 visited 2.5 h ago with a pass (asked), c2 same but reversed, c3 no pass, c4 visited 5 h ago.
   perform set_config('role', 'postgres', true);
+  update public.automations set created_at = now0 - interval '1 day' where id = aid;
   insert into public.wallet_passes (merchant_id, card_id, platform, serial_number) values
     (m1, k1, 'google', 'rv-' || k1), (m1, k2, 'google', 'rv-' || k2), (m1, k4, 'apple', 'rv-' || k4);
   insert into public.loyalty_transactions (merchant_id, card_id, customer_id, program_id, kind, amount, balance_after, idempotency_key, created_at)
@@ -104,7 +105,7 @@ begin
   insert into public.loyalty_transactions (merchant_id, card_id, customer_id, program_id, kind, amount, balance_after, idempotency_key, created_at)
   values (m1, k3, c3, prog, 'earn', 1, 1, 'rv-3', now0 - interval '150 minutes');
   insert into public.loyalty_transactions (merchant_id, card_id, customer_id, program_id, kind, amount, balance_after, idempotency_key, created_at)
-  values (m1, k4, c4, prog, 'earn', 1, 1, 'rv-4', now0 - interval '5 hours');
+  values (m1, k4, c4, prog, 'earn', 1, 1, 'rv-4', now0 - interval '6 hours');
 
   r := private.run_review_requests(now0);
   select id into cid from public.campaigns where automation_id = aid;
@@ -113,9 +114,9 @@ begin
   assert (select array_agg(customer_id) from public.campaign_deliveries where campaign_id = cid) = array[c1], 'FAIL: review recipients';
   assert exists (select 1 from private.job_queue where kind = 'campaign.send' and payload ->> 'campaign_id' = cid::text), 'FAIL: job not enqueued';
 
-  -- Cooldown: next hour c1 visits again -> not asked again; last_run guard blocks an immediate rerun.
+  -- Cooldown: an immediate rerun or a new visit by c1 does not ask again.
   r := private.run_review_requests(now0);
-  assert (r ->> 'recipients')::int = 0, 'FAIL: rerun within the hour';
+  assert (r ->> 'recipients')::int = 0, 'FAIL: rerun asked again';
   insert into public.loyalty_transactions (merchant_id, card_id, customer_id, program_id, kind, amount, balance_after, idempotency_key, created_at)
   values (m1, k1, c1, prog, 'earn', 1, 1, 'rv-5', now0 - interval '30 minutes');
   r := private.run_review_requests(now0 + interval '2 hours');
@@ -129,10 +130,17 @@ begin
   r := private.run_review_requests(now0 + interval '3 hours 30 minutes');
   assert (r ->> 'recipients')::int = 0, 'FAIL: requests without review_url';
 
+  -- Delay 0 = right after the visit (next minute's run).
+  update public.merchants set review_url = 'https://g.page/r/test/review' where id = m1;
+  update public.automations set delay_minutes = 0 where id = aid;
+  r := private.run_review_requests(now0 + interval '1 hour 1 minute');
+  assert (r ->> 'recipients')::int = 1, 'FAIL: immediate request ' || r;
+  assert exists (select 1 from public.campaign_deliveries d join public.campaigns x on x.id = d.campaign_id where x.automation_id = aid and d.customer_id = c4), 'FAIL: c4 not asked';
+
   -- Daily automations ignore the review kind.
   update public.automations set last_run_at = null where id = aid;
   perform private.run_automations();
-  assert (select count(*) from public.campaigns where automation_id = aid) = 1, 'FAIL: daily run picked review';
+  assert (select count(*) from public.campaigns where automation_id = aid) = 2, 'FAIL: daily run picked review';
 
   raise exception 'ALL_TESTS_PASSED';
 end $$;

@@ -11,7 +11,7 @@ export default async function CampaignsPage() {
   const t = await getTranslations("camp");
   const supabase = await createClient();
   const [{ data: campaigns }, { data: programs }, { data: coupons }, { data: customers }, { data: integ }, { data: automations }] = await Promise.all([
-    supabase.from("campaigns").select("id, name, channel, status, segment, subject, content, coupon_id, scheduled_at, stats, created_at").eq("merchant_id", merchantId).order("created_at", { ascending: false }).limit(100),
+    supabase.from("campaigns").select("id, name, channel, status, segment, subject, content, coupon_id, scheduled_at, stats, created_at").eq("merchant_id", merchantId).or("segment->>type.is.null,segment->>type.neq.review") /* review requests: see /dashboard/reviews */.order("created_at", { ascending: false }).limit(100),
     supabase.from("loyalty_programs").select("id, name").eq("merchant_id", merchantId).neq("status", "archived"),
     supabase.from("coupons").select("id, name").eq("merchant_id", merchantId).eq("status", "active"),
     supabase.from("customers").select("tags").eq("merchant_id", merchantId).is("deleted_at", null).not("tags", "eq", "{}").limit(1000),

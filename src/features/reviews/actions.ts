@@ -20,7 +20,8 @@ export async function saveReviewLink(_: ActionState, form: FormData): Promise<Ac
 }
 
 const AutoSchema = z.object({
-  delay_hours: z.coerce.number().int().min(1).max(72),
+  delay_value: z.coerce.number().int().min(0).max(4320),
+  delay_unit: z.enum(["minutes", "hours"]),
   cooldown_days: z.coerce.number().int().min(7).max(365),
   message: z.string().trim().min(3).max(300),
 });
@@ -37,7 +38,9 @@ export async function saveReviewAutomation(_: ActionState, form: FormData): Prom
     const { data: m } = await supabase.from("merchants").select("review_url").eq("id", merchantId).single();
     if (!m?.review_url) return { error: "link_missing" };
   }
-  const row = { ...p.data, enabled, channel: "wallet" as const };
+  const delay_minutes = p.data.delay_unit === "hours" ? p.data.delay_value * 60 : p.data.delay_value;
+  if (delay_minutes > 4320) return { error: "validation" };
+  const row = { cooldown_days: p.data.cooldown_days, message: p.data.message, delay_minutes, enabled, channel: "wallet" as const };
   const { data: existing } = await supabase.from("automations").select("id").eq("merchant_id", merchantId).eq("kind", "review").maybeSingle();
   const { error } = existing ? await supabase.from("automations").update(row).eq("id", existing.id) : await supabase.from("automations").insert({ ...row, merchant_id: merchantId, kind: "review" });
   if (error) return { error: "generic" };

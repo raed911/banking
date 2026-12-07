@@ -310,7 +310,7 @@ export type Database = {
           cooldown_days: number
           coupon_id: string | null
           created_at: string
-          delay_hours: number
+          delay_minutes: number
           enabled: boolean
           id: string
           inactive_days: number
@@ -327,7 +327,7 @@ export type Database = {
           cooldown_days?: number
           coupon_id?: string | null
           created_at?: string
-          delay_hours?: number
+          delay_minutes?: number
           enabled?: boolean
           id?: string
           inactive_days?: number
@@ -343,7 +343,7 @@ export type Database = {
           cooldown_days?: number
           coupon_id?: string | null
           created_at?: string
-          delay_hours?: number
+          delay_minutes?: number
           enabled?: boolean
           id?: string
           inactive_days?: number

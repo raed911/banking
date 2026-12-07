@@ -46,10 +46,12 @@ export function ReviewLinkForm({ url, canEdit }: { url: string | null; canEdit: 
   );
 }
 
-export function ReviewAutomationForm({ a, canEdit }: { a: { enabled: boolean; delay_hours: number; cooldown_days: number; message: string } | null; canEdit: boolean }) {
+export function ReviewAutomationForm({ a, canEdit }: { a: { enabled: boolean; delay_minutes: number; cooldown_days: number; message: string } | null; canEdit: boolean }) {
   const t = useTranslations("reviews");
   const err = useErr();
   const [state, action] = useActionState(saveReviewAutomation, null);
+  const mins = a?.delay_minutes ?? 120;
+  const inHours = mins >= 60 && mins % 60 === 0;
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-4" data-testid="review-auto-form">
@@ -58,7 +60,16 @@ export function ReviewAutomationForm({ a, canEdit }: { a: { enabled: boolean; de
         <Switch name="enabled" defaultChecked={a?.enabled ?? false} disabled={!canEdit} aria-label={t("auto.enabled")} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("auto.delay")} htmlFor="delay_hours" hint={t("auto.delayHint")}><Input id="delay_hours" name="delay_hours" type="number" min={1} max={72} defaultValue={a?.delay_hours ?? 2} disabled={!canEdit} /></Field>
+        <Field label={t("auto.delay")} htmlFor="delay_value" hint={t("auto.delayHint")}>
+          <div className="flex gap-2">
+            <Input id="delay_value" name="delay_value" type="number" min={0} max={4320} required defaultValue={inHours ? mins / 60 : mins} disabled={!canEdit} className="min-w-0 flex-1" />
+            <select name="delay_unit" aria-label={t("auto.unit")} defaultValue={inHours ? "hours" : "minutes"} disabled={!canEdit}
+              className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm">
+              <option value="minutes">{t("auto.minutes")}</option>
+              <option value="hours">{t("auto.hours")}</option>
+            </select>
+          </div>
+        </Field>
         <Field label={t("auto.cooldown")} htmlFor="cooldown_days" hint={t("auto.cooldownHint")}><Input id="cooldown_days" name="cooldown_days" type="number" min={7} max={365} defaultValue={a?.cooldown_days ?? 60} disabled={!canEdit} /></Field>
       </div>
       <Field label={t("auto.message")} htmlFor="review-msg" hint={String(t.raw("auto.messageHint"))}>

@@ -2714,15 +2714,18 @@
       "title": "Demande automatique après la visite",
       "enabled": "Activer",
       "enabledHint": "Une notification sur la carte Wallet du client, quelques heures après son passage.",
-      "delay": "Délai après la visite (heures)",
-      "delayHint": "Entre 1 et 72 h.",
+      "delay": "Délai après la visite",
+      "delayHint": "0 = tout de suite (environ 1 à 2 minutes après le scan). Maximum 72 heures.",
       "cooldown": "Pas plus d'une demande tous les (jours)",
       "cooldownHint": "Évite de redemander aux habitués.",
       "message": "Message",
       "messageHint": "{prenom} = prénom, {commerce} = votre nom, {avis} = lien vers la page d'avis (obligatoire).",
       "default": "Merci pour votre visite {prenom} ! Votre avis compte pour {commerce} : {avis}",
       "policy": "Conforme aux règles Google : chaque client voit les deux choix (avis Google ou message privé), sans filtre et sans récompense.",
-      "noWallet": "Aucun Wallet (Apple ou Google) n'est connecté : les demandes ne pourront pas être envoyées."
+      "noWallet": "Aucun Wallet (Apple ou Google) n'est connecté : les demandes ne pourront pas être envoyées.",
+      "unit": "Unité",
+      "minutes": "minutes",
+      "hours": "heures"
     },
     "qr": {
       "title": "QR code pour le comptoir",
