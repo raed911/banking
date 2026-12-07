@@ -73,9 +73,9 @@ export function AnthropicForm({ state }: { state: IntegrationState }) {
         </Field>
         <Field label={t("anthropic.model")} htmlFor="an-model" hint={t("anthropic.modelHint")}>
           <select id="an-model" name="model" defaultValue={state?.config.model ?? "claude-opus-5-5"} className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm">
-            <option value="claude-opus-5-5">Claude Opus 5.5 — {t("anthropic.best")}</option>
-            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — {t("anthropic.balanced")}</option>
-            <option value="claude-haiku-5-5">Claude Haiku 5.5 — {t("anthropic.cheapest")}</option>
+            <option value="claude-opus-5-5">{t("anthropic.best")}</option>
+            <option value="claude-sonnet-5-5">{t("anthropic.balanced")}</option>
+            <option value="claude-haiku-5-5">{t("anthropic.cheapest")}</option>
           </select>
         </Field>
         <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
