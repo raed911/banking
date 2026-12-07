@@ -55,7 +55,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
                 {channels.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
                     {Icon(c.platform)}
-                    <span className="min-w-0 flex-1"><span className="font-medium">{c.name}</span>{c.username && <span className="ms-2 text-fg-muted">@{c.username}</span>}
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.name}</span>{c.username && <span className="block truncate text-xs text-fg-muted">@{c.username}</span>}
                       {c.status === "error" && <span className="block text-xs text-danger-600">{t("channelError")}</span>}</span>
                     <Badge tone={c.status === "active" ? "success" : "danger"}>{t(`channelStatus.${c.status}` as "channelStatus.active")}</Badge>
                     {canSetup && <DisconnectButton id={c.id} />}
