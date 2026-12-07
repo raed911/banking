@@ -1791,7 +1791,8 @@
       "no_admin_email": "حسابك ليس له بريد للاختبار.",
       "forbidden": "غير مسموح.",
       "meta_rejected": "رفضت Meta هذا الـ App ID / App Secret.",
-      "anthropic_unavailable": "Anthropic لا تستجيب، حاول مرة أخرى."
+      "anthropic_unavailable": "Anthropic لا تستجيب، حاول مرة أخرى.",
+      "meta_webhook_failed": "تطبيق Meta صحيح، لكن فشل الاشتراك في الـ Webhook. تأكد أن الموقع يعمل ثم أعد المحاولة."
     },
     "resend": {
       "title": "البريد الإلكتروني (Resend)",

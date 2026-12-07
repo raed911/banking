@@ -1791,7 +1791,8 @@
       "no_admin_email": "Your account has no email address for the test.",
       "forbidden": "Not allowed.",
       "meta_rejected": "Meta rejected this App ID / App Secret.",
-      "anthropic_unavailable": "Anthropic is not responding, try again."
+      "anthropic_unavailable": "Anthropic is not responding, try again.",
+      "meta_webhook_failed": "Meta app is valid, but the webhook subscription failed. Check the site is online and try again."
     },
     "resend": {
       "title": "Emails (Resend)",

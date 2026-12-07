@@ -116,13 +116,22 @@ export async function removeIntegration(scope: Scope, provider: Provider) {
 
 /** Meta: the App ID + App Secret pair, checked with an app access token. */
 async function testMeta(creds: { config: Record<string, string>; secrets: Record<string, string> }) {
-  const { verifyApp, META_DEFAULT_VERSION } = await import("@/lib/meta/graph");
+  const { verifyApp, subscribeAppWebhooks, META_DEFAULT_VERSION } = await import("@/lib/meta/graph");
+  const { appOrigin } = await import("@/lib/request");
+  const c = { appId: creds.config.appId!, appSecret: creds.secrets.appSecret!, version: creds.config.graphVersion || META_DEFAULT_VERSION, verifyToken: creds.config.verifyToken ?? "" };
+  let name: string;
   try {
-    const name = await verifyApp({ appId: creds.config.appId!, appSecret: creds.secrets.appSecret!, version: creds.config.graphVersion || META_DEFAULT_VERSION, verifyToken: "" });
-    return { ok: true as const, issuerName: name };
+    name = await verifyApp(c);
   } catch {
     return { ok: false as const, error: "meta_rejected" };
   }
+  // also (re)subscribe the app to Messenger + Instagram message events on our webhook
+  try {
+    await subscribeAppWebhooks(c, `${await appOrigin()}/api/meta/webhook`);
+  } catch {
+    return { ok: false as const, error: "meta_webhook_failed" };
+  }
+  return { ok: true as const, issuerName: name };
 }
 
 /** Claude: the key can read the chosen model. */

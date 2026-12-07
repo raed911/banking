@@ -92,6 +92,15 @@ export async function contactName(creds: MetaCreds, platform: "facebook" | "inst
   }
 }
 
+/** App-level webhook subscriptions (Messenger "page" + Instagram), so page events reach callbackUrl. Meta calls the webhook's GET to verify it. */
+export async function subscribeAppWebhooks(creds: MetaCreds, callbackUrl: string) {
+  const appToken = `${creds.appId}|${creds.appSecret}`;
+  const objects: [string, string][] = [["page", "messages,messaging_postbacks,message_echoes"], ["instagram", "messages,messaging_postbacks"]];
+  for (const [object, fields] of objects) {
+    await graph(creds, `${creds.appId}/subscriptions`, { method: "POST", params: { access_token: appToken, object, callback_url: callbackUrl, verify_token: creds.verifyToken, fields, include_values: "true" } });
+  }
+}
+
 /** Checks the App ID + App Secret pair with an app access token. */
 export async function verifyApp(creds: MetaCreds) {
   const r = await graph<{ id: string; name?: string }>(creds, creds.appId, { params: { fields: "id,name", access_token: `${creds.appId}|${creds.appSecret}` } });
