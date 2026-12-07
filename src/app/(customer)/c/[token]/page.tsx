@@ -156,7 +156,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
       {(merchant.review_url || merchant.maps_url) && (
         <section className="mt-4 grid grid-cols-2 gap-2" data-testid="place-links">
           {merchant.review_url && (
-            <a href={merchant.review_url} target="_blank" rel="noopener noreferrer nofollow" className={cn("flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-sm font-medium", !merchant.maps_url && "col-span-2")}>
+            <a href={`/c/${token}/avis`} data-testid="card-review" className={cn("flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-sm font-medium", !merchant.maps_url && "col-span-2")}>
               <Star className="size-4 fill-amber-400 text-amber-400" />{t("review")}
             </a>
           )}

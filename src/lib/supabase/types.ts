@@ -310,6 +310,7 @@ export type Database = {
           cooldown_days: number
           coupon_id: string | null
           created_at: string
+          delay_hours: number
           enabled: boolean
           id: string
           inactive_days: number
@@ -326,6 +327,7 @@ export type Database = {
           cooldown_days?: number
           coupon_id?: string | null
           created_at?: string
+          delay_hours?: number
           enabled?: boolean
           id?: string
           inactive_days?: number
@@ -341,6 +343,7 @@ export type Database = {
           cooldown_days?: number
           coupon_id?: string | null
           created_at?: string
+          delay_hours?: number
           enabled?: boolean
           id?: string
           inactive_days?: number
@@ -980,6 +983,68 @@ export type Database = {
             columns: ["program_id"]
             isOneToOne: false
             referencedRelation: "loyalty_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_feedback: {
+        Row: {
+          card_id: string | null
+          contact: string | null
+          created_at: string
+          customer_id: string | null
+          id: string
+          merchant_id: string
+          message: string
+          rating: number | null
+          source: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id?: string | null
+          contact?: string | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          merchant_id: string
+          message: string
+          rating?: number | null
+          source?: string
+          status?: string
+        }
+        Update: {
+          card_id?: string | null
+          contact?: string | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          merchant_id?: string
+          message?: string
+          rating?: number | null
+          source?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_feedback_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_feedback_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_feedback_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
             referencedColumns: ["id"]
           },
         ]
@@ -3139,6 +3204,46 @@ export type Database = {
           },
         ]
       }
+      review_clicks: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          id: number
+          merchant_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          id?: never
+          merchant_id: string
+          source?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          id?: never
+          merchant_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_clicks_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_clicks_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reward_redemptions: {
         Row: {
           card_id: string
@@ -4392,6 +4497,14 @@ export type Database = {
         Args: { p_reason: string; p_transaction_id: string }
         Returns: Json
       }
+      review_google: {
+        Args: { p_merchant?: string; p_token?: string }
+        Returns: string
+      }
+      review_page: {
+        Args: { p_merchant?: string; p_token?: string }
+        Returns: Json
+      }
       salary_due: {
         Args: { p_month: string; p_staff_id: string }
         Returns: Json
@@ -4443,6 +4556,16 @@ export type Database = {
       }
       set_appointment_status: {
         Args: { p_id: string; p_status: string }
+        Returns: Json
+      }
+      submit_feedback: {
+        Args: {
+          p_contact: string
+          p_merchant: string
+          p_message: string
+          p_rating: number
+          p_token: string
+        }
         Returns: Json
       }
       worker_claim_jobs: {

@@ -130,7 +130,8 @@
       "locationMarketing": "Proximité",
       "appointments": "Rendez-vous",
       "finance": "Comptabilité",
-      "assistant": "Assistant IA"
+      "assistant": "Assistant IA",
+      "reviews": "Avis clients"
     },
     "user": {
       "account": "Mon compte",
@@ -428,6 +429,31 @@
       "confirm": "Me désinscrire",
       "doneTitle": "C'est fait",
       "doneBody": "Vous ne recevrez plus d'e-mails de {name}. Votre carte de fidélité reste active."
+    },
+    "review": {
+      "metaTitle": "Votre avis · {name}",
+      "title": "Comment s'est passée votre visite chez {name} ?",
+      "subtitle": "Votre retour nous aide. Choisissez ce qui vous convient.",
+      "google": "Laisser un avis sur Google",
+      "googleHint": "Public, visible sur Google Maps.",
+      "private": "Écrire à {name}",
+      "privateHint": "Privé : seul le commerce le lit.",
+      "rating": "Note (facultatif)",
+      "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+      "message": "Votre message",
+      "messagePlaceholder": "Ce qui vous a plu, ce qu'on peut améliorer…",
+      "contact": "Téléphone ou e-mail (facultatif)",
+      "contactHint": "Pour qu'on puisse vous répondre.",
+      "send": "Envoyer",
+      "sent": "Merci ! {name} a bien reçu votre message.",
+      "alsoGoogle": "Vous pouvez aussi laisser un avis public sur Google",
+      "back": "Retour à ma carte",
+      "errors": {
+        "validation": "Écrivez un message (1000 caractères max).",
+        "too_many": "Vous avez déjà envoyé plusieurs messages. Réessayez plus tard.",
+        "not_found": "Cette page n'existe plus.",
+        "generic": "Envoi impossible. Réessayez."
+      }
     }
   },
   "scan": {
@@ -2660,5 +2686,71 @@
       "not_found": "Conversation introuvable."
     },
     "aiOff": "L'IA n'est pas encore activée sur la plateforme : vous pouvez déjà connecter vos comptes, recevoir les messages ici et y répondre vous-même. L'assistant répondra automatiquement dès qu'elle sera activée."
+  },
+  "reviews": {
+    "title": "Avis clients",
+    "subtitle": "Demandez un avis après chaque visite, recevez les messages privés et suivez les clics vers Google.",
+    "noLink": "Ajoutez d'abord le lien d'avis Google de votre commerce pour activer les demandes.",
+    "saved": "Enregistré",
+    "copy": "Copier",
+    "copied": "Lien copié",
+    "stats": {
+      "asked": "Demandes envoyées (30 j)",
+      "clicks": "Clics vers Google (30 j)",
+      "messages": "Messages privés (30 j)",
+      "note": "Google ne partage pas qui a laissé un avis : nous comptons les clics sur le bouton, pas les avis publiés."
+    },
+    "link": {
+      "title": "Lien d'avis Google",
+      "label": "Lien « Demander des avis »",
+      "hint": "Le lien qui ouvre directement le formulaire d'avis de votre fiche Google.",
+      "howTitle": "Où trouver ce lien ?",
+      "how1": "Ouvrez business.google.com (ou cherchez le nom de votre commerce sur Google, connecté au compte propriétaire).",
+      "how2": "Cliquez sur « Demander des avis » (Ask for reviews).",
+      "how3": "Copiez le lien affiché (il commence par https://g.page/r/…).",
+      "how4": "Collez-le ici puis enregistrez."
+    },
+    "auto": {
+      "title": "Demande automatique après la visite",
+      "enabled": "Activer",
+      "enabledHint": "Une notification sur la carte Wallet du client, quelques heures après son passage.",
+      "delay": "Délai après la visite (heures)",
+      "delayHint": "Entre 1 et 72 h.",
+      "cooldown": "Pas plus d'une demande tous les (jours)",
+      "cooldownHint": "Évite de redemander aux habitués.",
+      "message": "Message",
+      "messageHint": "{prenom} = prénom, {commerce} = votre nom, {avis} = lien vers la page d'avis (obligatoire).",
+      "default": "Merci pour votre visite {prenom} ! Votre avis compte pour {commerce} : {avis}",
+      "policy": "Conforme aux règles Google : chaque client voit les deux choix (avis Google ou message privé), sans filtre et sans récompense.",
+      "noWallet": "Aucun Wallet (Apple ou Google) n'est connecté : les demandes ne pourront pas être envoyées."
+    },
+    "qr": {
+      "title": "QR code pour le comptoir",
+      "hint": "Imprimez-le et posez-le à la caisse : le client scanne et choisit entre un avis Google ou un message privé.",
+      "download": "Télécharger le QR"
+    },
+    "inbox": {
+      "title": "Messages privés",
+      "new": "{count, plural, one {# nouveau} other {# nouveaux}}",
+      "empty": "Aucun message pour l'instant",
+      "emptyHint": "Les messages privés de vos clients apparaîtront ici.",
+      "anonymous": "Client (QR code)",
+      "rating": "{count} sur 5",
+      "source": {
+        "card": "Carte",
+        "qr": "QR"
+      },
+      "statusNew": "Nouveau",
+      "markHandled": "Traité",
+      "reopen": "Rouvrir"
+    },
+    "errors": {
+      "invalid_link": "Lien invalide : il doit commencer par https://",
+      "validation": "Vérifiez les champs.",
+      "avis_missing": "Ajoutez {avis} dans le message : c'est le lien vers la page d'avis.",
+      "link_missing": "Ajoutez d'abord le lien d'avis Google.",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "save": "Enregistrer"
   }
 }

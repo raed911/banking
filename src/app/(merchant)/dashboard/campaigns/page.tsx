@@ -16,7 +16,7 @@ export default async function CampaignsPage() {
     supabase.from("coupons").select("id, name").eq("merchant_id", merchantId).eq("status", "active"),
     supabase.from("customers").select("tags").eq("merchant_id", merchantId).is("deleted_at", null).not("tags", "eq", "{}").limit(1000),
     createAdminClient().from("integrations").select("provider, status").in("provider", ["resend", "apple_wallet", "google_wallet"]).or(`merchant_id.is.null,merchant_id.eq.${merchantId}`),
-    supabase.from("automations").select("kind, enabled, channel, inactive_days, cooldown_days, message, coupon_id, total_sent, last_run_at").eq("merchant_id", merchantId),
+    supabase.from("automations").select("kind, enabled, channel, inactive_days, cooldown_days, message, coupon_id, total_sent, last_run_at").eq("merchant_id", merchantId).in("kind", ["winback", "birthday"]),
   ]);
   const ok = (p: string) => (integ ?? []).some((i) => i.provider === p && i.status === "verified");
   const tags = [...new Set((customers ?? []).flatMap((c) => c.tags))].sort();

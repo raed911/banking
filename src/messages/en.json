@@ -130,7 +130,8 @@
       "locationMarketing": "Location marketing",
       "appointments": "Appointments",
       "finance": "Accounting",
-      "assistant": "AI assistant"
+      "assistant": "AI assistant",
+      "reviews": "Reviews"
     },
     "user": {
       "account": "My account",
@@ -428,6 +429,31 @@
       "confirm": "Unsubscribe me",
       "doneTitle": "Done",
       "doneBody": "You will no longer receive emails from {name}. Your loyalty card stays active."
+    },
+    "review": {
+      "metaTitle": "Your feedback · {name}",
+      "title": "How was your visit to {name}?",
+      "subtitle": "Your feedback helps. Pick whatever suits you.",
+      "google": "Leave a Google review",
+      "googleHint": "Public, shown on Google Maps.",
+      "private": "Write to {name}",
+      "privateHint": "Private: only the business reads it.",
+      "rating": "Rating (optional)",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "message": "Your message",
+      "messagePlaceholder": "What you liked, what we can improve…",
+      "contact": "Phone or email (optional)",
+      "contactHint": "So we can reply to you.",
+      "send": "Send",
+      "sent": "Thank you! {name} received your message.",
+      "alsoGoogle": "You can also leave a public review on Google",
+      "back": "Back to my card",
+      "errors": {
+        "validation": "Write a message (1000 characters max).",
+        "too_many": "You've already sent several messages. Try again later.",
+        "not_found": "This page no longer exists.",
+        "generic": "Couldn't send. Try again."
+      }
     }
   },
   "scan": {
@@ -2660,5 +2686,71 @@
       "not_found": "Conversation not found."
     },
     "aiOff": "AI is not switched on for the platform yet: you can already connect your accounts, receive messages here and reply yourself. The assistant will answer automatically once it is on."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "subtitle": "Ask for a review after each visit, receive private messages and track clicks to Google.",
+    "noLink": "First add your business's Google review link to turn on review requests.",
+    "saved": "Saved",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "stats": {
+      "asked": "Requests sent (30 d)",
+      "clicks": "Clicks to Google (30 d)",
+      "messages": "Private messages (30 d)",
+      "note": "Google doesn't share who left a review: we count clicks on the button, not published reviews."
+    },
+    "link": {
+      "title": "Google review link",
+      "label": "\"Ask for reviews\" link",
+      "hint": "The link that opens the review form of your Google profile directly.",
+      "howTitle": "Where do I find this link?",
+      "how1": "Open business.google.com (or search your business name on Google while signed in as the owner).",
+      "how2": "Click \"Ask for reviews\".",
+      "how3": "Copy the link shown (it starts with https://g.page/r/…).",
+      "how4": "Paste it here and save."
+    },
+    "auto": {
+      "title": "Automatic request after a visit",
+      "enabled": "Turn on",
+      "enabledHint": "A notification on the customer's Wallet card, a few hours after their visit.",
+      "delay": "Delay after the visit (hours)",
+      "delayHint": "Between 1 and 72 h.",
+      "cooldown": "At most one request every (days)",
+      "cooldownHint": "Avoids asking regulars again and again.",
+      "message": "Message",
+      "messageHint": "{prenom} = first name, {commerce} = your name, {avis} = link to the review page (required).",
+      "default": "Thanks for your visit {prenom}! Your opinion matters to {commerce}: {avis}",
+      "policy": "Follows Google's rules: every customer sees both choices (Google review or private message), with no filtering and no reward.",
+      "noWallet": "No Wallet (Apple or Google) is connected: requests can't be sent."
+    },
+    "qr": {
+      "title": "QR code for the counter",
+      "hint": "Print it and place it at the till: customers scan it and choose between a Google review or a private message.",
+      "download": "Download QR"
+    },
+    "inbox": {
+      "title": "Private messages",
+      "new": "{count} new",
+      "empty": "No messages yet",
+      "emptyHint": "Your customers' private messages will appear here.",
+      "anonymous": "Customer (QR code)",
+      "rating": "{count} out of 5",
+      "source": {
+        "card": "Card",
+        "qr": "QR"
+      },
+      "statusNew": "New",
+      "markHandled": "Handled",
+      "reopen": "Reopen"
+    },
+    "errors": {
+      "invalid_link": "Invalid link: it must start with https://",
+      "validation": "Check the fields.",
+      "avis_missing": "Add {avis} to the message: it's the link to the review page.",
+      "link_missing": "First add your Google review link.",
+      "generic": "Something went wrong. Try again."
+    },
+    "save": "Save"
   }
 }

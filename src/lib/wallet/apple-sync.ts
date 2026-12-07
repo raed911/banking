@@ -10,7 +10,7 @@ import { appleWwdrPem } from "./apple-wwdr";
 import { pushPassUpdates } from "./apns";
 import { buildPassJson, packagePass, stampStripSvg, type ApplePassContext } from "./apple-pass";
 import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
-import { renderMessage } from "@/lib/campaign-message";
+import { renderMessage, reviewPageUrl } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { passAppointment } from "@/lib/appointments/notify";
 import { baseUrlForMerchant } from "@/lib/brand";
@@ -47,7 +47,7 @@ async function download(path: string | null | undefined) {
 }
 
 /** Latest Wallet campaign message for this customer (last 7 days), shown on the back of the pass. */
-async function latestNews(customerId: string, programId: string, merchantName: string, firstName: string) {
+async function latestNews(customerId: string, programId: string, merchantName: string, firstName: string, reviewUrl: string) {
   const { data } = await createAdminClient().from("campaign_deliveries")
     .select("sent_at, campaign:campaigns!inner(channel, program_id, content)")
     .eq("customer_id", customerId).eq("status", "sent").eq("campaign.channel", "wallet")
@@ -55,7 +55,7 @@ async function latestNews(customerId: string, programId: string, merchantName: s
     .order("sent_at", { ascending: false }).limit(5);
   const hit = (data ?? []).find((d) => !d.campaign.program_id || d.campaign.program_id === programId);
   const body = (hit?.campaign.content as { body?: string } | undefined)?.body;
-  return body ? renderMessage(body, { prenom: firstName, commerce: merchantName }) : null;
+  return body ? renderMessage(body, { prenom: firstName, commerce: merchantName, avis: reviewUrl }) : null;
 }
 
 /** Active personal coupons of a customer, for the back of their loyalty card. */
@@ -87,7 +87,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   };
   const passJson = buildPassJson(ctx, {
     serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: firstName,
-    authenticationToken: appleAuthToken(card.serial), news: await latestNews(card.customer_id, card.program_id, m!.name, firstName),
+    authenticationToken: appleAuthToken(card.serial), news: await latestNews(card.customer_id, card.program_id, m!.name, firstName, reviewPageUrl(base, card.public_token)),
     appointment: await passAppointment(card.customer_id, m!.timezone, m!.locale),
     couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale, base),
     referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code, base) : null)) : null,

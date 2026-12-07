@@ -76,7 +76,8 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await page.locator("form button[type=submit]").last().click();
     await expect(page.getByRole("status")).toBeVisible();
     await customer.reload();
-    await expect(customer.getByTestId("place-links").getByRole("link", { name: /avis|review/i })).toHaveAttribute("href", "https://g.page/r/CabcDEF123/review");
+    // the review button opens the choice page (Google review or private message), not Google directly
+    await expect(customer.getByTestId("place-links").getByRole("link", { name: /avis|review/i })).toHaveAttribute("href", /^\/c\/[^/]+\/avis$/);
     await expect(customer.getByTestId("place-links").getByRole("link", { name: /itinéraire|directions/i })).toHaveAttribute("href", "https://maps.app.goo.gl/abcDEF123");
 
     // customer card shows history; dashboard shows the customer

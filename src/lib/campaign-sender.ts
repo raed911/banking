@@ -9,7 +9,7 @@ import { addObjectMessage } from "@/lib/wallet/google";
 import { googleCredsFor } from "@/lib/wallet/google-sync";
 import { appleCredsFor, notifyApplePasses } from "@/lib/wallet/apple-sync";
 
-import { renderMessage } from "@/lib/campaign-message";
+import { renderMessage, reviewPageUrl } from "@/lib/campaign-message";
 export { renderMessage };
 
 type Result = { done: boolean; sent: number; failed: number; skipped: number; waiting?: string };
@@ -32,14 +32,16 @@ export async function sendWalletCampaignBatch(campaignId: string, batch = 200): 
   let sent = 0, failed = 0, skipped = 0;
   const now = new Date(), end = new Date(Date.now() + 7 * 86400000);
   const applePassIds: string[] = [];
+  const base = await baseUrlForMerchant(c.merchant_id);
   for (const d of deliveries ?? []) {
-    const { data: passes } = await db.from("wallet_passes").select("id, platform, google_object_id, card:loyalty_cards!inner(customer_id, program_id)").is("removed_at", null).eq("card.customer_id", d.customer_id);
+    const { data: passes } = await db.from("wallet_passes").select("id, platform, google_object_id, card:loyalty_cards!inner(customer_id, program_id, public_token)").is("removed_at", null).eq("card.customer_id", d.customer_id);
     const mine = (passes ?? []).filter((p) => !c.program_id || p.card.program_id === c.program_id);
     const targets = creds ? mine.filter((p) => p.platform === "google" && p.google_object_id) : [];
     const appleTargets = apple ? mine.filter((p) => p.platform === "apple") : [];
     if (!targets.length && !appleTargets.length) { await db.from("campaign_deliveries").update({ status: "skipped", error: "no_wallet_pass" }).eq("id", d.id); skipped++; continue; }
     try {
-      const body = renderMessage(String((c.content as { body?: string }).body ?? ""), { prenom: d.customer?.first_name ?? "", commerce: c.merchant?.name ?? "" });
+      const body = renderMessage(String((c.content as { body?: string }).body ?? ""), { prenom: d.customer?.first_name ?? "", commerce: c.merchant?.name ?? "",
+        avis: mine[0] ? reviewPageUrl(base, mine[0].card.public_token) : null });
       for (const p of targets) await addObjectMessage(creds!, p.google_object_id!, { id: `campaign-${c.id}`, header: c.merchant?.name ?? c.name, body, notify: true, start: now, end });
       applePassIds.push(...appleTargets.map((p) => p.id));
       await db.from("campaign_deliveries").update({ status: "sent", sent_at: new Date().toISOString(), error: null }).eq("id", d.id); sent++;
@@ -85,7 +87,7 @@ export async function sendEmailCampaignBatch(campaignId: string, batch = 100): P
       await db.from("campaign_deliveries").update({ status: "skipped", error: !cust?.email ? "no_email" : cust.email && isTestAddress(cust.email) ? "test_address" : "no_consent" }).eq("id", d.id); skipped++; continue;
     }
     const { data: card } = await db.from("loyalty_cards").select("public_token").eq("customer_id", d.customer_id).eq("status", "active").match(c.program_id ? { program_id: c.program_id } : {}).limit(1).maybeSingle();
-    const vars = { prenom: cust.first_name ?? "", commerce: m.name };
+    const vars = { prenom: cust.first_name ?? "", commerce: m.name, avis: card ? reviewPageUrl(app, card.public_token) : null };
     const subject = renderMessage(c.subject ?? c.name, vars).slice(0, 150);
     const unsubscribeUrl = `${app}/u/${unsubscribeToken(d.customer_id)}`;
     const { html, text } = renderCampaignEmail({
