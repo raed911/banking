@@ -136,6 +136,31 @@ export async function respondToConversation(conversationId: string, opts: { debo
       const { data: link } = await db.from("enrollment_links").select("code").eq("merchant_id", conv!.merchant_id).eq("is_active", true).order("created_at").limit(1).maybeSingle();
       return { text: link ? `${base}/join/${link.code}` : "This business has no loyalty card link yet." };
     }
+    if (name === "current_offers") {
+      const nowIso = new Date().toISOString();
+      const [{ data: coupons }, { data: programs }] = await Promise.all([
+        db.from("coupons").select("name, kind, value, description, terms, ends_at, min_purchase_millimes, starts_at").eq("merchant_id", conv!.merchant_id).eq("status", "active").or(`ends_at.is.null,ends_at.gt.${nowIso}`).limit(10),
+        db.from("loyalty_programs").select("name, type, stamps_required, points_per_unit, reward_title, welcome_bonus, referral_enabled, referral_reward, description").eq("merchant_id", conv!.merchant_id).eq("status", "active").limit(3),
+      ]);
+      const dt = (n: number) => `${(n / 1000).toLocaleString("fr-TN")} DT`;
+      const c = (coupons ?? []).filter((x) => !x.starts_at || x.starts_at <= nowIso).map((x) => {
+        const v = x.kind === "percent" ? `-${x.value}%` : x.kind === "fixed" && x.value ? `-${dt(x.value)}` : x.kind === "free_item" ? "free item" : "special offer";
+        return `- ${x.name}: ${v}${x.description ? ` (${x.description})` : ""}${x.min_purchase_millimes ? `, from ${dt(x.min_purchase_millimes)} purchase` : ""}${x.ends_at ? `, until ${x.ends_at.slice(0, 10)}` : ""}${x.terms ? `. Terms: ${x.terms}` : ""}`;
+      });
+      const p = (programs ?? []).map((x) => `- Loyalty card "${x.name}" (${x.type}${x.type === "stamps" && x.stamps_required ? `, ${x.stamps_required} stamps` : ""})${x.reward_title ? `, reward: ${x.reward_title}` : ""}${x.welcome_bonus ? `, welcome bonus: ${x.welcome_bonus}` : ""}${x.referral_enabled && x.referral_reward ? `, referral reward: ${x.referral_reward}` : ""}. Free, on the phone (Apple/Google Wallet).`);
+      if (!c.length && !p.length) return { text: "No active coupon or loyalty program right now: do not mention any offer." };
+      return { text: [c.length ? `Active coupons/promotions (get them via the loyalty card or at the counter):\n${c.join("\n")}` : "No active coupon.", p.join("\n")].filter(Boolean).join("\n") };
+    }
+    if (name === "save_lead") {
+      const phone = normalizePhone(String(input.phone ?? ""));
+      if (!phone) return { text: "The phone number is not valid: ask the customer again." };
+      const first = String(input.first_name ?? "").trim().slice(0, 60);
+      const interest = String(input.interest ?? "").trim().slice(0, 500);
+      await db.from("conversation_messages").insert({ conversation_id: conv!.id, merchant_id: conv!.merchant_id, direction: "out", author: "system", body: `Prospect : ${first} · ${phone}\n${interest}` });
+      if (first) await db.from("conversations").update({ contact_name: first }).eq("id", conv!.id).is("contact_name", null);
+      await db.from("notifications").insert({ merchant_id: conv!.merchant_id, type: "assistant.lead", title: `Nouveau prospect : ${first} (${phone})`, body: interest.slice(0, 300), link: `/dashboard/assistant/${conv!.id}` });
+      return { text: "Saved: the team will call them back. Thank them and tell them when they can expect the call if the business information says so." };
+    }
     if (name === "handoff_to_human") {
       await db.from("conversations").update({ status: "human", handoff_reason: String(input.reason ?? "").slice(0, 300) }).eq("id", conv!.id);
       await db.from("notifications").insert({ merchant_id: conv!.merchant_id, type: "assistant.handoff", title: "Un client attend une réponse", body: String(input.reason ?? "").slice(0, 300), link: `/dashboard/assistant/${conv!.id}` });

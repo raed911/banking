@@ -60,3 +60,13 @@ describe("systemPrompt", () => {
     expect(off).not.toContain("call check_availability");
   });
 });
+
+describe("sales behaviour", () => {
+  it("offers real-offer and lead tools, and tells the assistant to sell honestly", async () => {
+    const { ASSISTANT_TOOLS, systemPrompt } = await import("./loop");
+    expect(ASSISTANT_TOOLS.map((t) => t.name)).toEqual(expect.arrayContaining(["current_offers", "save_lead", "book_appointment"]));
+    const p = systemPrompt({ name: "Salon", info: "x", tone: "", booking: true, brand: "VAYRO" });
+    expect(p).toContain("current_offers");
+    expect(p).toContain("never invent discounts");
+  });
+});

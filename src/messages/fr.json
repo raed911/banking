@@ -2614,7 +2614,7 @@
     "enabledHint": "L'IA répond automatiquement aux nouveaux messages.",
     "info": "Informations sur votre commerce",
     "infoHint": "L'assistant répond uniquement avec ces informations. Plus elles sont complètes, meilleures sont les réponses.",
-    "infoPlaceholder": "Activité : salon de coiffure\nAdresse : ...\nHoraires : lun–sam 9h–19h, fermé dimanche\nPrestations et prix : coupe homme 15 DT, barbe 8 DT...\nPaiement : espèces, carte\nInfos utiles : parking, réservation conseillée le week-end...",
+    "infoPlaceholder": "Activité : salon de coiffure\nAdresse : ...\nHoraires : lun–sam 9h–19h, fermé dimanche\nPrestations et prix : coupe homme 15 DT, barbe 8 DT...\nPaiement : espèces, carte\nInfos utiles : parking, réservation conseillée le week-end...\nPoints forts : produits utilisés, expérience, avis clients...\nObjections fréquentes et réponses : « trop cher » → ...",
     "tone": "Ton",
     "toneHint": "Optionnel. Ex. tutoiement, chaleureux, en derja.",
     "tonePlaceholder": "Chaleureux et professionnel",

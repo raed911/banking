@@ -2614,7 +2614,7 @@
     "enabledHint": "The AI answers new messages automatically.",
     "info": "About your business",
     "infoHint": "The assistant only answers with this information. The more complete, the better the answers.",
-    "infoPlaceholder": "Business: hair salon\nAddress: ...\nHours: Mon–Sat 9am–7pm, closed Sunday\nServices and prices: men's cut 15 TND, beard 8 TND...\nPayment: cash, card\nUseful info: parking, booking advised on weekends...",
+    "infoPlaceholder": "Business: hair salon\nAddress: ...\nHours: Mon–Sat 9am–7pm, closed Sunday\nServices and prices: men's cut 15 TND, beard 8 TND...\nPayment: cash, card\nUseful info: parking, booking advised on weekends...\nStrengths: products used, experience, customer reviews...\nCommon objections and answers: \"too expensive\" → ...",
     "tone": "Tone",
     "toneHint": "Optional. E.g. informal, warm, in Derja.",
     "tonePlaceholder": "Warm and professional",
