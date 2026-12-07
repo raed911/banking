@@ -19,6 +19,7 @@ test("assistant: settings, connected channel, conversation thread and take over 
 
     await page.goto("/dashboard/assistant");
     await expect(page.getByTestId("usage")).toContainText("0 / 1000");
+    await expect(page.getByTestId("connect-meta").or(page.getByRole("alert")).first()).toBeVisible();
     // turning it on without business information is refused
     const form = page.getByTestId("assistant-settings");
     await form.getByRole("switch").first().click();

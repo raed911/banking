@@ -2584,7 +2584,7 @@
   "assistant": {
     "title": "Assistant IA",
     "subtitle": "Une IA répond à vos clients sur Facebook et Instagram, 24h/24, et prend leurs rendez-vous.",
-    "notReady": "L'assistant n'est pas encore disponible : la plateforme doit d'abord configurer Meta et Claude.",
+    "notReady": "La connexion Facebook n'est pas encore disponible : la plateforme doit d'abord configurer Meta.",
     "metaErrors": {
       "state": "La connexion a expiré, recommencez.",
       "denied": "Connexion annulée sur Facebook.",
@@ -2658,6 +2658,7 @@
       "window_closed": "Plus de 24 h depuis le dernier message du client.",
       "send_failed": "Envoi refusé par Meta.",
       "not_found": "Conversation introuvable."
-    }
+    },
+    "aiOff": "L'IA n'est pas encore activée sur la plateforme : vous pouvez déjà connecter vos comptes, recevoir les messages ici et y répondre vous-même. L'assistant répondra automatiquement dès qu'elle sera activée."
   }
 }

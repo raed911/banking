@@ -2584,7 +2584,7 @@
   "assistant": {
     "title": "AI assistant",
     "subtitle": "An AI answers your customers on Facebook and Instagram, 24/7, and books their appointments.",
-    "notReady": "The assistant is not available yet: the platform must first set up Meta and Claude.",
+    "notReady": "Facebook connection is not available yet: the platform must first set up Meta.",
     "metaErrors": {
       "state": "The connection expired, start again.",
       "denied": "Connection cancelled on Facebook.",
@@ -2658,6 +2658,7 @@
       "window_closed": "More than 24 h since the customer's last message.",
       "send_failed": "Meta refused the message.",
       "not_found": "Conversation not found."
-    }
+    },
+    "aiOff": "AI is not switched on for the platform yet: you can already connect your accounts, receive messages here and reply yourself. The assistant will answer automatically once it is on."
   }
 }

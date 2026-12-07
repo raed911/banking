@@ -30,7 +30,9 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
     supabase.from("assistant_usage").select("replies").eq("merchant_id", merchantId).eq("month", month).maybeSingle(),
     createAdminClient().from("integrations").select("provider, status").is("merchant_id", null).in("provider", ["meta", "anthropic"]),
   ]);
-  const ready = ["meta", "anthropic"].every((p) => (integ ?? []).some((i) => i.provider === p && i.status === "verified"));
+  const verified = (p: string) => (integ ?? []).some((i) => i.provider === p && i.status === "verified");
+  const ready = verified("meta");
+  const aiReady = verified("anthropic");
   const metaErr = sp.meta && META_ERRORS.includes(sp.meta) ? sp.meta : null;
   const cap = settings?.monthly_reply_cap ?? 1000;
   const Icon = (p: string) => (p === "instagram" ? <InstagramIcon className="size-4 text-[#E1306C]" /> : <FacebookIcon className="size-4 text-[#1877F2]" />);
@@ -39,6 +41,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
       {!ready && <FormAlert>{t("notReady")}</FormAlert>}
+      {ready && !aiReady && <div className="rounded-xl border border-info-500/20 bg-info-50 px-3.5 py-3 text-sm text-info-700 dark:bg-info-500/10" data-testid="ai-off">{t("aiOff")}</div>}
       {metaErr && <FormAlert>{t(`metaErrors.${metaErr}` as "metaErrors.state")}</FormAlert>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
