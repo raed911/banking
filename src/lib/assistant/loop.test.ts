@@ -80,3 +80,12 @@ describe("unknown questions", () => {
     expect(p).toContain("NOT a reason to hand over");
   });
 });
+
+describe("derja", () => {
+  it("asks for Tunisian derja only", async () => {
+    const { systemPrompt } = await import("./loop");
+    const p = systemPrompt({ name: "Salon", info: "x", tone: "", booking: true, brand: "VAYRO" });
+    expect(p).toContain("TUNISIAN Arabic only");
+    expect(p).toContain("برشا (not بزاف");
+  });
+});
