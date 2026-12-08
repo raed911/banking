@@ -141,7 +141,7 @@
 
 @layer base {
   * { border-color: var(--border); }
-  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; touch-action: manipulation; }
   body {
     background: var(--bg);
     color: var(--fg);

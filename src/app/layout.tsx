@@ -34,7 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// no zoom anywhere: no pinch, no double-tap, no auto-zoom when an input gets focus (iOS)
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#101828" },
@@ -47,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <body className="min-h-dvh">
+        {/* iOS Safari ignores user-scalable=no for pinch: block its page-zoom gesture (maps keep their own pinch) */}
+        <script dangerouslySetInnerHTML={{ __html: "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false})" }} />
         {/* partner's domain: the whole interface takes the partner's colours (accent scale + dark surfaces) */}
         {brand.partnerId && <style id="partner-theme" dangerouslySetInnerHTML={{ __html: themeCss(partnerThemeVars(brand.primary, brand.accent)) }} />}
         <NextIntlClientProvider>
