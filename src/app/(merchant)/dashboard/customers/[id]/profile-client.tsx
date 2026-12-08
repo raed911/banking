@@ -2,9 +2,9 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Ban, Copy, ExternalLink, Megaphone, MessageSquare, MoreHorizontal, Pencil, Plus, SlidersHorizontal, Ticket, Trash2, Undo2, Wallet } from "lucide-react";
+import { Ban, Copy, ExternalLink, Gift, Megaphone, MessageSquare, MoreHorizontal, Pencil, Plus, SlidersHorizontal, Ticket, Trash2, Undo2, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { adjust, applyCoupon, earn, reverseTransaction } from "@/features/loyalty/actions";
+import { adjust, applyCoupon, earn, redeem, reverseTransaction } from "@/features/loyalty/actions";
 import { deleteCustomer, issueCard, setCardStatus, updateCustomer } from "@/features/customers/actions";
 import { sendCustomerMessage } from "@/features/campaigns/actions";
 import { Textarea } from "@/components/ui/input";
@@ -27,7 +27,7 @@ function useOpError() {
   };
 }
 
-export function CardActions({ customerId, card, cardUrl, canEarn, canAdjust, canCoupon }: { customerId: string; card: { id: string; status: string; type: string; pointsPerUnit: number | null }; cardUrl: string; canEarn: boolean; canAdjust: boolean; canCoupon: boolean }) {
+export function CardActions({ customerId, card, rewards, cardUrl, canEarn, canAdjust, canCoupon, canRedeem }: { customerId: string; card: { id: string; status: string; type: string; pointsPerUnit: number | null; full: boolean }; rewards: { id: string; name: string; cost: number }[]; cardUrl: string; canEarn: boolean; canAdjust: boolean; canCoupon: boolean; canRedeem: boolean }) {
   const t = useTranslations("customers.profile");
   const ts = useTranslations("scan");
   const [pending, start] = useTransition();
@@ -35,6 +35,7 @@ export function CardActions({ customerId, card, cardUrl, canEarn, canAdjust, can
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [couponOpen, setCouponOpen] = useState(false);
+  const [redeemOpen, setRedeemOpen] = useState(false);
   const [code, setCode] = useState("");
   const fail = useOpError();
   return (
@@ -42,7 +43,10 @@ export function CardActions({ customerId, card, cardUrl, canEarn, canAdjust, can
       {canCoupon && card.status === "active" && (
         <Button size="sm" variant="secondary" onClick={() => setCouponOpen(true)}><Ticket />{t("applyCoupon")}</Button>
       )}
-      {canEarn && card.status === "active" && card.type !== "points" && (
+      {canRedeem && card.status === "active" && rewards.length > 0 && (
+        <Button size="sm" variant={card.full ? "accent" : "secondary"} data-testid="profile-redeem" onClick={() => setRedeemOpen(true)}><Gift />{t("redeem")}</Button>
+      )}
+      {canEarn && card.status === "active" && card.type !== "points" && !card.full && (
         <Button size="sm" variant="accent" loading={pending} onClick={() => start(async () => { const r = await earn(card.id, crypto.randomUUID(), { amount: 1 }); if (!fail(r)) toast.success(ts("success.earn", { amount: 1 })); })}><Plus />{t("earn")}</Button>
       )}
       <DropdownMenu>
@@ -54,6 +58,22 @@ export function CardActions({ customerId, card, cardUrl, canEarn, canAdjust, can
           {canAdjust && <DropdownMenuItem danger={card.status === "active"} onSelect={() => start(() => setCardStatus(customerId, card.id, card.status === "active" ? "blocked" : "active"))}><Ban />{card.status === "active" ? t("block") : t("unblock")}</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
+      <Dialog open={redeemOpen} onOpenChange={setRedeemOpen}>
+        <DialogContent title={t("redeemTitle")}>
+          <p className="text-sm text-fg-muted">{t("redeemHint")}</p>
+          <ul className="mt-4 space-y-2">
+            {rewards.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                <span className="min-w-0"><span className="block truncate font-medium">{r.name}</span><span className="text-xs text-fg-muted">−{r.cost}</span></span>
+                <Button size="sm" loading={pending} onClick={() => start(async () => {
+                  const res = await redeem(card.id, r.id, crypto.randomUUID()).catch(() => ({ ok: false as const, error: "generic" }));
+                  if (!fail(res)) { toast.success(ts("success.redeem", { reward: r.name })); setRedeemOpen(false); }
+                })}>{ts("redeem")}</Button>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
       <Dialog open={couponOpen} onOpenChange={setCouponOpen}>
         <DialogContent title={t("applyCoupon")}>
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await applyCoupon(card.id, code, crypto.randomUUID()); if (!fail(r)) { toast.success(t("couponApplied", { name: String(r.ok ? r.data.coupon : "") })); setCouponOpen(false); setCode(""); } }); }}>

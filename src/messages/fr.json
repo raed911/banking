@@ -650,7 +650,10 @@
         }
       },
       "spent": "Total dépensé",
-      "avgBasket": "Panier moyen"
+      "avgBasket": "Panier moyen",
+      "redeem": "Donner la récompense",
+      "redeemTitle": "Donner la récompense",
+      "redeemHint": "Les points ou tampons de la récompense sont retirés : une carte complète repart à 0."
     },
     "errors": {
       "duplicate": "Un client existe déjà avec ce téléphone ou cet email.",

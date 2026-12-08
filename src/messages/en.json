@@ -650,7 +650,10 @@
         }
       },
       "spent": "Total spent",
-      "avgBasket": "Average basket"
+      "avgBasket": "Average basket",
+      "redeem": "Give the reward",
+      "redeemTitle": "Give the reward",
+      "redeemHint": "The reward's points or stamps are deducted: a full card goes back to 0."
     },
     "errors": {
       "duplicate": "A customer already exists with this phone or email.",

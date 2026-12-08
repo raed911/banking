@@ -33,6 +33,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   ]);
   const { count: walletCount } = await supabase.from("wallet_passes").select("id", { count: "exact", head: true }).in("card_id", (cards ?? []).map((k) => k.id)).is("removed_at", null);
   const hasWallet = (walletCount ?? 0) > 0;
+  // full rewards the card can pay for now (milestone gifts stay in the scanner)
+  const programIds = [...new Set((cards ?? []).map((k) => k.program?.id).filter((x): x is string => !!x))];
+  const { data: rewards } = programIds.length
+    ? await supabase.from("rewards").select("id, name, cost, stock, program_id").in("program_id", programIds).eq("is_active", true).eq("is_milestone", false).order("cost")
+    : { data: [] };
   const invitedBy = referrals?.find((r) => r.referred_customer_id === id) ?? null;
   const invited = referrals?.filter((r) => r.referrer_customer_id === id) ?? [];
   const reversed = new Set((tx ?? []).map((x) => x.reversed_transaction_id).filter(Boolean));
@@ -70,7 +75,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       {k.program?.type !== "points" && <div className="mt-2 flex gap-1">{Array.from({ length: k.program?.stamps_required ?? 10 }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < k.balance ? "bg-lime-400" : "bg-surface-sunken")} />)}</div>}
                     </div>
                   </div>
-                  <CardActions customerId={c.id} card={{ id: k.id, status: k.status, type: k.program?.type ?? "stamps", pointsPerUnit: k.program?.points_per_unit ?? null }}
+                  <CardActions customerId={c.id} card={{ id: k.id, status: k.status, type: k.program?.type ?? "stamps", pointsPerUnit: k.program?.points_per_unit ?? null, full: k.program?.type !== "points" && k.program?.stamps_required != null && k.balance >= k.program.stamps_required }}
+                    rewards={(rewards ?? []).filter((r) => r.program_id === k.program?.id && r.cost <= k.balance && (r.stock == null || r.stock > 0)).map((r) => ({ id: r.id, name: r.name, cost: r.cost }))}
+                    canRedeem={can(permissions, "rewards.redeem")}
                     cardUrl={`${publicBase}/c/${k.public_token}`} canEarn={can(permissions, "cards.earn")} canAdjust={adjustPerm} canCoupon={can(permissions, "coupons.redeem")} />
                 </div>
               ))}
