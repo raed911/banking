@@ -7,7 +7,7 @@ export async function SiteFooter() {
   const cols = [
     { title: t("footer.product"), links: [["/features", t("nav.features")], ["/pricing", t("nav.pricing")], ["/register", t("nav.start")]] },
     { title: t("footer.company"), links: [["/about", t("nav.about")], ["/contact", t("nav.contact")], ["/login", t("nav.login")]] },
-    { title: t("footer.legal"), links: [["/legal/terms", t("footer.terms")], ["/legal/privacy", t("footer.privacy")]] },
+    { title: t("footer.legal"), links: [["/legal/terms", t("footer.terms")], ["/legal/privacy", t("footer.privacy")], ["/legal/data-deletion", t("footer.dataDeletion")]] },
   ];
   return (
     <footer className="border-t border-white/5 bg-ink-950 text-ink-300">
