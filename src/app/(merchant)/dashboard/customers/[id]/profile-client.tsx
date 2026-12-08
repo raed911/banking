@@ -113,7 +113,8 @@ export function MessageCustomer({ customerId, name, hasWallet, consent }: { cust
         <DialogContent title={t("title", { name })}>
           {!consent ? <FormAlert>{t("noConsent")}</FormAlert> : (
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => {
-              const r = await sendCustomerMessage(customerId, channel, body);
+              // a failed call (network, or a page left open across a new deployment) must not fail silently
+              const r = await sendCustomerMessage(customerId, channel, body).catch(() => ({ ok: false as const, error: "network" }));
               if (!r.ok) { toast.error(t.has(`errors.${r.error}`) ? t(`errors.${r.error}` as "errors.generic") : t("errors.generic")); return; }
               toast.success(t("sent")); setOpen(false); setBody("");
             }); }}>

@@ -645,7 +645,8 @@
           "generic": "Une erreur est survenue.",
           "validation": "Message trop court.",
           "no_recipient": "Ce client ne peut pas recevoir ce message (accord ou carte Wallet manquants).",
-          "subscription_inactive": "Abonnement inactif."
+          "subscription_inactive": "Abonnement inactif.",
+          "network": "Envoi impossible. Rechargez la page puis réessayez."
         }
       },
       "spent": "Total dépensé",

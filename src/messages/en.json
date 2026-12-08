@@ -645,7 +645,8 @@
           "generic": "Something went wrong.",
           "validation": "Message too short.",
           "no_recipient": "This customer can't receive this message (consent or Wallet card missing).",
-          "subscription_inactive": "Subscription inactive."
+          "subscription_inactive": "Subscription inactive.",
+          "network": "Could not send. Reload the page and try again."
         }
       },
       "spent": "Total spent",
