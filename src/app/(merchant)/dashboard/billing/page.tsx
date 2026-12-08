@@ -20,10 +20,10 @@ export default async function BillingPage() {
   const [sub, { data: prices }, { data: invoices }, { data: settings }] = await Promise.all([
     getSubscription(merchantId),
     supabase.from("plan_prices").select("id, period, interval_months, amount_millimes, label, badge").eq("is_active", true).order("interval_months"),
-    supabase.from("invoices").select("id, number, status, total_millimes, issued_at, due_at, paid_at, period_end, line_items").eq("merchant_id", merchantId).order("issued_at", { ascending: false }),
+    supabase.from("invoices").select("id, number, status, total_millimes, issued_at, due_at, paid_at, period_end, line_items, kind").eq("merchant_id", merchantId).order("issued_at", { ascending: false }),
     createAdminClient().from("platform_settings").select("value").eq("key", "billing").maybeSingle(),
   ]);
-  const open = invoices?.find((i) => i.status === "open");
+  const open = invoices?.find((i) => i.status === "open" && i.kind === "subscription"); // the assistant invoice is shown on the Assistant page
   const instructions = (settings?.value as { payment_instructions?: string } | null)?.payment_instructions;
   const until = sub?.status === "trialing" ? sub.trial_ends_at : sub?.current_period_end;
   const tone = { trialing: "lime", active: "success", past_due: "warning", expired: "danger", canceled: "neutral" } as const;

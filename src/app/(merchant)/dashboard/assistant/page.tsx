@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { Bot, MessageCircle, UserRound } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Bot, MessageCircle, Receipt, UserRound } from "lucide-react";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/social";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { AssistantSettingsForm, DisconnectButton, PagePicker } from "./assistant-forms";
 import { LiveRefresh } from "./live-refresh";
+import { AssistantPlanPicker } from "./plan-picker";
+import { formatTND } from "@/lib/utils";
 
 const META_ERRORS = ["state", "denied", "not_configured", "exchange"];
 
@@ -31,6 +33,38 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
     supabase.from("assistant_usage").select("replies").eq("merchant_id", merchantId).eq("month", month).maybeSingle(),
     createAdminClient().from("integrations").select("provider, status").is("merchant_id", null).in("provider", ["meta", "anthropic"]),
   ]);
+  // paid add-on: until it is active, the page only offers the plans (and the invoice waiting for payment)
+  const [{ data: planOn }, { data: plan }, { data: prices }, { data: openInv }] = await Promise.all([
+    supabase.rpc("assistant_active", { p_merchant_id: merchantId }),
+    supabase.from("assistant_subscriptions").select("active_until").eq("merchant_id", merchantId).maybeSingle(),
+    supabase.from("assistant_prices").select("months, amount_millimes, reply_cap").eq("is_active", true).order("months"),
+    supabase.from("invoices").select("id, number, total_millimes, due_at, line_items").eq("merchant_id", merchantId).eq("kind", "assistant").eq("status", "open").order("issued_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (!planOn) {
+    const instructions = ((await createAdminClient().from("platform_settings").select("value").eq("key", "billing").maybeSingle()).data?.value as { payment_instructions?: string } | null)?.payment_instructions;
+    const expired = !!plan; // a plan row but not active = expired
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("title")} description={t("subtitle")} />
+        <Card data-testid="assistant-paywall"><CardContent className="space-y-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink-900 text-lime-300"><Bot className="size-5" /></span>
+            <div><h2 className="font-semibold">{t(expired ? "plan.expiredTitle" : "plan.title")}</h2><p className="mt-1 text-sm text-fg-muted">{t("plan.body")}</p></div>
+          </div>
+          <ul className="grid gap-2 text-sm sm:grid-cols-2">{(["f1", "f2", "f3", "f4"] as const).map((k) => <li key={k} className="flex gap-2"><span className="text-lime-600">✓</span>{t(`plan.${k}`)}</li>)}</ul>
+          {openInv && (
+            <div className="space-y-3 rounded-2xl border border-warning-500/40 bg-warning-50 p-4 text-sm dark:bg-warning-500/10" data-testid="assistant-invoice">
+              <div className="flex items-center gap-2 font-semibold text-warning-700"><Receipt className="size-4" />{t("plan.pending")}</div>
+              <p>{t("plan.pendingBody", { months: Number((openInv.line_items as { interval_months?: number }[])?.[0]?.interval_months ?? 1), amount: formatTND(openInv.total_millimes), number: openInv.number })}</p>
+              {instructions && <p className="text-fg-muted">{instructions}</p>}
+            </div>
+          )}
+          <AssistantPlanPicker prices={prices ?? []} canBuy={can(permissions, "billing.manage")} />
+        </CardContent></Card>
+      </div>
+    );
+  }
+  const fmt = await getFormatter();
   const verified = (p: string) => (integ ?? []).some((i) => i.provider === p && i.status === "verified");
   const ready = verified("meta");
   const aiReady = verified("anthropic");
@@ -42,6 +76,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
     <div className="space-y-6">
       <LiveRefresh merchantId={merchantId} />
       <PageHeader title={t("title")} description={t("subtitle")} />
+      {plan && <p className="text-sm text-fg-muted" data-testid="assistant-until">{t("plan.activeUntil", { date: fmt.dateTime(new Date(plan.active_until), { dateStyle: "long" }) })}</p>}
       {!ready && <FormAlert>{t("notReady")}</FormAlert>}
       {ready && !aiReady && <div className="rounded-xl border border-info-500/20 bg-info-50 px-3.5 py-3 text-sm text-info-700 dark:bg-info-500/10" data-testid="ai-off">{t("aiOff")}</div>}
       {metaErr && <FormAlert>{t(`metaErrors.${metaErr}` as "metaErrors.state")}</FormAlert>}

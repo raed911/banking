@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Ban, CalendarPlus, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { extendTrial, recordPayment, setMerchantStatus, startSupport } from "@/features/admin/actions";
+import { recordAssistantPayment } from "@/features/admin/assistant-plan";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -95,5 +96,57 @@ export function SupportAccess({ merchantId }: { merchantId: string }) {
       </select>
       <Button size="sm" variant="accent" disabled={pending} onClick={() => start(async () => { const r = await startSupport(merchantId, hours); if (r && !r.ok) toast.error(t("supportError")); })}>{t("support")}</Button>
     </div>
+  );
+}
+
+const isFuture = (iso: string | null) => !!iso && Date.parse(iso) > Date.now();
+
+/** Assistant add-on: status + record its payment (activates or extends it). */
+export function AssistantPlanForm({ merchantId, until, isDemo, prices, openInvoices }: { merchantId: string; until: string | null; isDemo: boolean; prices: { months: number; amount_millimes: number }[]; openInvoices: { id: string; number: string; total: number; months: number }[] }) {
+  const t = useTranslations("admin");
+  const format = useFormatter();
+  const [state, action] = useActionState(recordAssistantPayment.bind(null, merchantId), null);
+  const [months, setMonths] = useState(openInvoices[0]?.months ?? prices[0]?.months ?? 1);
+  const [invoiceId, setInvoiceId] = useState(openInvoices[0]?.id ?? "");
+  const inv = openInvoices.find((i) => i.id === invoiceId);
+  const suggested = inv ? inv.total : (prices.find((p) => p.months === months)?.amount_millimes ?? 0) / 1000;
+  const active = isFuture(until);
+  return (
+    <Card data-testid="admin-assistant-plan">
+      <CardHeader><div><CardTitle>{t("merchant.assistantTitle")}</CardTitle>
+        <CardDescription>{isDemo ? t("merchant.assistantDemo") : active ? t("merchant.assistantUntil", { date: format.dateTime(new Date(until!), { dateStyle: "long" }) }) : t("merchant.assistantOff")}</CardDescription></div></CardHeader>
+      <CardContent>
+        <ActionForm action={action} className="space-y-4" key={state?.ok ? String(state.data?.payment_id) : "form"}>
+          <FormAlert>{state?.error ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
+          <FormAlert tone="success">{state?.ok ? t("merchant.assistantSaved", { date: format.dateTime(new Date(String(state.data?.active_until)), { dateStyle: "long" }) }) : null}</FormAlert>
+          {openInvoices.length > 0 && (
+            <Field label={t("merchant.invoice")} htmlFor="a-invoice">
+              <select id="a-invoice" name="invoice_id" className={selectCls} value={invoiceId} onChange={(e) => { setInvoiceId(e.target.value); const i = openInvoices.find((x) => x.id === e.target.value); if (i) setMonths(i.months); }}>
+                <option value="">{t("merchant.noInvoice")}</option>
+                {openInvoices.map((i) => <option key={i.id} value={i.id}>{i.number} · {i.total} TND</option>)}
+              </select>
+            </Field>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("merchant.assistantMonths")} htmlFor="a-months">
+              <select id="a-months" name="months" className={selectCls} value={months} onChange={(e) => setMonths(Number(e.target.value))} disabled={!!inv}>
+                {prices.map((p) => <option key={p.months} value={p.months}>{p.months} · {p.amount_millimes / 1000} TND</option>)}
+              </select>
+              {inv && <input type="hidden" name="months" value={months} />}
+            </Field>
+            <Field label={t("merchant.amount")} htmlFor="a-amount"><Input id="a-amount" name="amount" type="number" step="0.001" min="0" required defaultValue={suggested} key={`${invoiceId}-${months}`} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("merchant.method")} htmlFor="a-method">
+              <select id="a-method" name="method" className={selectCls} defaultValue="cash">
+                {(["cash", "bank_transfer", "cheque", "card", "other"] as const).map((m) => <option key={m} value={m}>{t(`merchant.methods.${m}`)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("merchant.reference")} htmlFor="a-reference"><Input id="a-reference" name="reference" maxLength={80} /></Field>
+          </div>
+          <SubmitButton className="w-full" data-testid="admin-assistant-save"><CheckCircle2 />{t("merchant.assistantSave")}</SubmitButton>
+        </ActionForm>
+      </CardContent>
+    </Card>
   );
 }

@@ -809,7 +809,14 @@
       "support": "Gérer ce compte",
       "supportHint": "Vous entrez dans le compte comme propriétaire, pour tout configurer. Le commerçant est prévenu. L'accès s'arrête tout seul.",
       "supportHours": "{count} h",
-      "supportError": "Impossible d'ouvrir le compte."
+      "supportError": "Impossible d'ouvrir le compte.",
+      "assistantTitle": "Assistant IA",
+      "assistantOff": "Non activé : le commerçant choisit une durée depuis la page Assistant.",
+      "assistantDemo": "Compte démo : assistant gratuit.",
+      "assistantUntil": "Actif jusqu'au {date}.",
+      "assistantMonths": "Durée (mois)",
+      "assistantSave": "Enregistrer et activer l'assistant",
+      "assistantSaved": "Assistant actif jusqu'au {date}."
     },
     "payments": {
       "title": "Paiements",
@@ -830,7 +837,11 @@
       "badge": "Badge",
       "trialDays": "Jours d'essai",
       "save": "Enregistrer",
-      "saved": "Tarifs mis à jour."
+      "saved": "Tarifs mis à jour.",
+      "assistantTitle": "Assistant IA (option payante)",
+      "assistantDesc": "Prix TTC par durée et nombre maximum de réponses par mois. Les nouvelles demandes utilisent ces prix.",
+      "assistantMonths": "{count} mois",
+      "assistantCap": "Réponses max / mois"
     },
     "logs": {
       "title": "Journaux",
@@ -1027,7 +1038,8 @@
       "tax": "Taxes",
       "total": "Total",
       "payments": "Paiements reçus",
-      "view": "Voir"
+      "view": "Voir",
+      "assistant": "Assistant IA VAYRO · {months} mois"
     },
     "partnerTitle": "Abonnement géré par {name}",
     "partnerBody": "Votre abonnement est activé et renouvelé par {name}. Contactez-le pour le prolonger ou changer de formule.",
@@ -2694,7 +2706,26 @@
       "send_failed": "Envoi refusé par Meta.",
       "not_found": "Conversation introuvable."
     },
-    "aiOff": "L'IA n'est pas encore activée sur la plateforme : vous pouvez déjà connecter vos comptes, recevoir les messages ici et y répondre vous-même. L'assistant répondra automatiquement dès qu'elle sera activée."
+    "aiOff": "L'IA n'est pas encore activée sur la plateforme : vous pouvez déjà connecter vos comptes, recevoir les messages ici et y répondre vous-même. L'assistant répondra automatiquement dès qu'elle sera activée.",
+    "plan": {
+      "title": "Activez votre assistant",
+      "expiredTitle": "Votre assistant est expiré",
+      "body": "Il répond à vos clients sur Facebook et Instagram, jour et nuit, avec vos prix, vos services et vos offres. Choisissez une durée : il est activé dès réception du paiement.",
+      "f1": "Réponses automatiques 24h/24, 7j/7",
+      "f2": "Prise de rendez-vous dans la conversation",
+      "f3": "Vous reprenez la main quand vous voulez",
+      "f4": "Inscription des clients à votre carte de fidélité",
+      "months": "{count, plural, one {# mois} other {# mois}}",
+      "perMonth": "soit {amount} / mois",
+      "ttc": "TTC",
+      "cap": "Jusqu'à {count} réponses par mois",
+      "choose": "Choisir cette durée",
+      "askOwner": "Demandez au propriétaire du compte de choisir une formule.",
+      "error": "Impossible de créer la demande. Réessayez.",
+      "pending": "Paiement en attente",
+      "pendingBody": "Facture {number} : assistant {months} mois, {amount}. L'assistant s'active dès que VAYRO reçoit le paiement.",
+      "activeUntil": "Assistant actif jusqu'au {date}."
+    }
   },
   "reviews": {
     "title": "Avis clients",

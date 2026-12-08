@@ -184,6 +184,31 @@ export type Database = {
           },
         ]
       }
+      assistant_prices: {
+        Row: {
+          amount_millimes: number
+          is_active: boolean
+          months: number
+          reply_cap: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_millimes: number
+          is_active?: boolean
+          months: number
+          reply_cap?: number
+          updated_at?: string
+        }
+        Update: {
+          amount_millimes?: number
+          is_active?: boolean
+          months?: number
+          reply_cap?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       assistant_settings: {
         Row: {
           booking_enabled: boolean
@@ -216,6 +241,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "assistant_settings_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assistant_subscriptions: {
+        Row: {
+          active_until: string
+          merchant_id: string
+          months: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_until: string
+          merchant_id: string
+          months?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active_until?: string
+          merchant_id?: string
+          months?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_subscriptions_merchant_id_fkey"
             columns: ["merchant_id"]
             isOneToOne: true
             referencedRelation: "merchants"
@@ -1678,6 +1733,7 @@ export type Database = {
           due_at: string | null
           id: string
           issued_at: string
+          kind: string
           line_items: NonNullable<Json>
           merchant_id: string
           number: string
@@ -1697,6 +1753,7 @@ export type Database = {
           due_at?: string | null
           id?: string
           issued_at?: string
+          kind?: string
           line_items?: NonNullable<Json>
           merchant_id: string
           number: string
@@ -1715,6 +1772,7 @@ export type Database = {
           due_at?: string | null
           id?: string
           issued_at?: string
+          kind?: string
           line_items?: NonNullable<Json>
           merchant_id?: string
           number?: string
@@ -4120,6 +4178,17 @@ export type Database = {
         Args: { p_month: string; p_rep: string }
         Returns: undefined
       }
+      admin_record_assistant_payment: {
+        Args: {
+          p_amount_millimes: number
+          p_invoice_id?: string
+          p_merchant_id: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_months: number
+          p_reference?: string
+        }
+        Returns: Json
+      }
       admin_record_payment: {
         Args: {
           p_amount_millimes: number
@@ -4202,6 +4271,7 @@ export type Database = {
         }
         Returns: Json
       }
+      assistant_active: { Args: { p_merchant_id: string }; Returns: boolean }
       assistant_take_reply: {
         Args: { p_input: number; p_merchant: string; p_output: number }
         Returns: boolean
@@ -4488,6 +4558,10 @@ export type Database = {
           p_source?: string
         }
         Returns: Json
+      }
+      request_assistant_invoice: {
+        Args: { p_merchant_id: string; p_months: number }
+        Returns: string
       }
       request_subscription_invoice: {
         Args: { p_merchant_id: string; p_price_id: string; p_quantity?: number }

@@ -48,11 +48,24 @@ test("super admin records a cash payment and activates a subscription", async ({
     await page.waitForURL(/admin\/merchants\/[0-9a-f-]{36}/);
     await page.locator("#price_id").selectOption({ index: 1 });
     await page.locator("#reference").fill("REC-0001");
-    await page.locator("form button[type=submit]").click();
+    await page.locator("form", { has: page.locator("#price_id") }).locator("button[type=submit]").click();
     await expect(page.getByRole("status")).toBeVisible();
     await page.reload();
     await expect(page.getByText("REC-0001")).toBeVisible();
     await expect(page.locator("main").getByText(/^(Actif|Active)$/).first()).toBeVisible();
+
+    // assistant add-on: off until paid; the admin records 6 months → active
+    const plan = page.getByTestId("admin-assistant-plan");
+    await expect(plan).toContainText(/non activé|not active/i);
+    await plan.locator("#a-months").selectOption("6");
+    await plan.locator("#a-reference").fill("AI-0001");
+    await page.getByTestId("admin-assistant-save").click();
+    await expect(plan.getByRole("status")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("admin-assistant-plan")).toContainText(/actif jusqu|active until/i);
+    await page.goto("/admin/plans");
+    await expect(page.getByTestId("assistant-prices").locator("input[name^='amount:']")).toHaveCount(3);
+    await page.goBack();
 
     // support access: the admin enters the merchant's account as owner, sets things up, then leaves
     const merchantId = page.url().split("/").pop()!;
@@ -66,7 +79,9 @@ test("super admin records a cash payment and activates a subscription", async ({
     await page.getByRole("link", { name: /^(voir|view)$/i }).first().click();
     await page.waitForURL(/billing\/invoices\/[0-9a-f-]{36}/);
     await expect(page.getByText(/VAY-\d{4}-\d{6}/).first()).toBeVisible();
-    await expect(page.getByText(/REC-0001/)).toBeVisible();
+    // newest first: the assistant invoice, labelled as such
+    await expect(page.getByText(/AI-0001/)).toBeVisible();
+    await expect(page.getByText(/Assistant IA VAYRO · 6 mois|VAYRO AI assistant · 6 months/)).toBeVisible();
     await page.goto("/dashboard/employees");
     await expect(page.locator("main")).not.toContainText(boss.email);
     const { data: note } = await admin().from("notifications").select("type").eq("merchant_id", merchantId).eq("type", "support.access");

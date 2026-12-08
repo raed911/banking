@@ -17,7 +17,21 @@ test("assistant: settings, connected channel, conversation thread and take over 
     await page.waitForURL(/\/dashboard/);
     const { data: m } = await db.from("merchants").select("id").eq("created_by", u.id).single();
 
+    // paid add-on: the page first offers 1 / 6 / 12 months; choosing one creates the invoice to pay
     await page.goto("/dashboard/assistant");
+    await expect(page.getByTestId("assistant-paywall")).toBeVisible();
+    await expect(page.getByTestId("assistant-plans").getByRole("radio")).toHaveCount(3);
+    await page.getByTestId("assistant-plans").getByRole("radio").nth(2).click();
+    await page.getByTestId("assistant-plan-submit").click();
+    await expect(page.getByTestId("assistant-invoice")).toBeVisible();
+    const { data: inv } = await db.from("invoices").select("kind, status, line_items").eq("merchant_id", m!.id).eq("kind", "assistant").single();
+    expect(inv!.status).toBe("open");
+    expect((inv!.line_items as { interval_months: number }[])[0]!.interval_months).toBe(12);
+    // VAYRO records the payment (admin) → the assistant page opens
+    await db.from("assistant_subscriptions").insert({ merchant_id: m!.id, active_until: new Date(Date.now() + 30 * 86400_000).toISOString(), months: 1 });
+    await page.reload();
+    await expect(page.getByTestId("assistant-paywall")).toHaveCount(0);
+    await expect(page.getByTestId("assistant-until")).toBeVisible();
     await expect(page.getByTestId("usage")).toContainText("0 / 1000");
     await expect(page.getByTestId("connect-meta").or(page.getByRole("alert")).first()).toBeVisible();
     // turning it on without business information is refused

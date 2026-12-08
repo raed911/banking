@@ -23,7 +23,7 @@ export default async function SubscriptionInvoice({ params }: { params: Promise<
   if (!inv || !m) notFound();
   const money = (v: number) => `${format.number(v / 1000, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} TND`;
   const date = (iso: string | null) => (iso ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : "—");
-  const lines = (inv.line_items as { period?: string; interval_months?: number; quantity?: number; unit_amount_millimes?: number }[]) ?? [];
+  const lines = (inv.line_items as { kind?: string; period?: string; interval_months?: number; quantity?: number; unit_amount_millimes?: number }[]) ?? [];
   return (
     <main className="mx-auto max-w-3xl bg-white p-6 text-ink-900 print:p-0 sm:p-10">
       <div className="mb-6 flex justify-end print:hidden"><PrintButton label={t("print")} /></div>
@@ -48,7 +48,7 @@ export default async function SubscriptionInvoice({ params }: { params: Promise<
         <tbody>
           {(lines.length ? lines : [{}]).map((li, i) => (
             <tr key={i} className="border-b border-ink-50">
-              <td className="py-3">{t("subscription", { months: li.interval_months ?? 1 })}{inv.period_start && inv.period_end && <div className="text-xs text-ink-500">{date(inv.period_start)} → {date(inv.period_end)}</div>}</td>
+              <td className="py-3">{li.kind === "assistant" ? t("assistant", { months: li.interval_months ?? 1 }) : t("subscription", { months: li.interval_months ?? 1 })}{inv.period_start && inv.period_end && <div className="text-xs text-ink-500">{date(inv.period_start)} → {date(inv.period_end)}</div>}</td>
               <td className="py-3 text-end">{li.quantity ?? 1}</td>
               <td className="py-3 text-end tabular">{money(li.unit_amount_millimes && li.quantity ? li.unit_amount_millimes * li.quantity : inv.subtotal_millimes)}</td>
             </tr>

@@ -9,7 +9,7 @@ import { SUB_TONE } from "@/lib/admin-format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdmin } from "@/lib/auth/session";
 import { formatTND } from "@/lib/utils";
-import { AccountControls, PaymentForm, SupportAccess } from "./merchant-client";
+import { AccountControls, PaymentForm, AssistantPlanForm, SupportAccess } from "./merchant-client";
 
 export default async function AdminMerchant({ params }: { params: Promise<{ id: string }> }) {
   await requirePlatformAdmin();
@@ -22,7 +22,7 @@ export default async function AdminMerchant({ params }: { params: Promise<{ id: 
   const [{ data: sub }, { data: prices }, { data: invoices }, { data: payments }, { data: members }, counts] = await Promise.all([
     db.from("subscriptions").select("*, price:plan_prices(period, amount_millimes), plan:plans(name)").eq("merchant_id", id).maybeSingle(),
     db.from("plan_prices").select("id, period, interval_months, amount_millimes").eq("is_active", true).order("interval_months"),
-    db.from("invoices").select("id, number, status, total_millimes, issued_at, paid_at, period_end, line_items").eq("merchant_id", id).order("issued_at", { ascending: false }).limit(20),
+    db.from("invoices").select("id, number, status, total_millimes, issued_at, paid_at, period_end, line_items, kind").eq("merchant_id", id).order("issued_at", { ascending: false }).limit(20),
     db.from("payments").select("id, amount_millimes, method, reference, received_at").eq("merchant_id", id).order("received_at", { ascending: false }).limit(20),
     db.from("merchant_members").select("user_id, status, role:roles(name)").eq("merchant_id", id),
     Promise.all(["customers", "loyalty_cards", "loyalty_programs", "locations"].map((tbl) => db.from(tbl as "customers").select("id", { count: "exact", head: true }).eq("merchant_id", id))),
@@ -30,7 +30,13 @@ export default async function AdminMerchant({ params }: { params: Promise<{ id: 
   const users = await Promise.all((members ?? []).map(async (mm) => ({ ...mm, email: (await db.auth.admin.getUserById(mm.user_id)).data.user?.email ?? "?" })));
   const [customers, cards, programs, locations] = counts.map((c) => c.count ?? 0);
   const until = sub?.status === "trialing" ? sub.trial_ends_at : sub?.current_period_end;
-  const openInvoices = (invoices ?? []).filter((i) => i.status === "open");
+  const openInvoices = (invoices ?? []).filter((i) => i.status === "open" && i.kind === "subscription");
+  const openAssistant = (invoices ?? []).filter((i) => i.status === "open" && i.kind === "assistant")
+    .map((i) => ({ id: i.id, number: i.number, total: i.total_millimes / 1000, months: Number((i.line_items as { interval_months?: number }[])?.[0]?.interval_months ?? 1) }));
+  const [{ data: assistantPlan }, { data: assistantPrices }] = await Promise.all([
+    db.from("assistant_subscriptions").select("active_until").eq("merchant_id", id).maybeSingle(),
+    db.from("assistant_prices").select("months, amount_millimes").order("months"),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -83,6 +89,7 @@ export default async function AdminMerchant({ params }: { params: Promise<{ id: 
           </Card>
         </div>
         <div className="space-y-4">
+          <AssistantPlanForm merchantId={m.id} until={assistantPlan?.active_until ?? null} isDemo={m.is_demo} prices={assistantPrices ?? []} openInvoices={openAssistant} />
           <PaymentForm merchantId={m.id} prices={prices ?? []} quantity={sub?.quantity ?? 1} openInvoices={openInvoices.map((i) => ({ id: i.id, number: i.number, total: i.total_millimes / 1000 }))} />
           <Card>
             <CardHeader><CardTitle>{t("merchant.payments")}</CardTitle></CardHeader>

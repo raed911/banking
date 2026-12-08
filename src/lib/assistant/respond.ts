@@ -88,6 +88,9 @@ export async function respondToConversation(conversationId: string, opts: { debo
   const entitled = !!sub && ((sub.status === "trialing" && !!sub.trial_ends_at && Date.parse(sub.trial_ends_at) > Date.now())
     || (["active", "past_due"].includes(sub.status) && !!sub.current_period_end && Date.parse(sub.current_period_end) > Date.now() - 3 * 86400_000));
   if (!entitled) return { ok: false as const, reason: "not_entitled" };
+  // the assistant is a paid add-on (sales demo accounts are free)
+  const { data: planOn } = await db.rpc("assistant_active", { p_merchant_id: conv.merchant_id });
+  if (!planOn) return { ok: false as const, reason: "no_plan" };
 
   const { data: rows } = await db.from("conversation_messages").select("direction, author, body, created_at").eq("conversation_id", conv.id).order("created_at", { ascending: false }).limit(30);
   const messages = toClaudeMessages((rows ?? []).reverse());

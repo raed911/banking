@@ -809,7 +809,14 @@
       "support": "Manage this account",
       "supportHint": "You enter the account as its owner to set everything up. The merchant is notified. Access ends by itself.",
       "supportHours": "{count} h",
-      "supportError": "Couldn't open the account."
+      "supportError": "Couldn't open the account.",
+      "assistantTitle": "AI assistant",
+      "assistantOff": "Not active: the merchant picks a duration on the Assistant page.",
+      "assistantDemo": "Demo account: assistant is free.",
+      "assistantUntil": "Active until {date}.",
+      "assistantMonths": "Duration (months)",
+      "assistantSave": "Save and activate the assistant",
+      "assistantSaved": "Assistant active until {date}."
     },
     "payments": {
       "title": "Payments",
@@ -830,7 +837,11 @@
       "badge": "Badge",
       "trialDays": "Trial days",
       "save": "Save",
-      "saved": "Pricing updated."
+      "saved": "Pricing updated.",
+      "assistantTitle": "AI assistant (paid add-on)",
+      "assistantDesc": "Price incl. VAT per duration and maximum replies per month. New requests use these prices.",
+      "assistantMonths": "{count} months",
+      "assistantCap": "Max replies / month"
     },
     "logs": {
       "title": "Logs",
@@ -1027,7 +1038,8 @@
       "tax": "Taxes",
       "total": "Total",
       "payments": "Payments received",
-      "view": "View"
+      "view": "View",
+      "assistant": "VAYRO AI assistant · {months} months"
     },
     "partnerTitle": "Subscription managed by {name}",
     "partnerBody": "Your subscription is activated and renewed by {name}. Contact them to extend it or change plans.",
@@ -2694,7 +2706,26 @@
       "send_failed": "Meta refused the message.",
       "not_found": "Conversation not found."
     },
-    "aiOff": "AI is not switched on for the platform yet: you can already connect your accounts, receive messages here and reply yourself. The assistant will answer automatically once it is on."
+    "aiOff": "AI is not switched on for the platform yet: you can already connect your accounts, receive messages here and reply yourself. The assistant will answer automatically once it is on.",
+    "plan": {
+      "title": "Activate your assistant",
+      "expiredTitle": "Your assistant has expired",
+      "body": "It answers your customers on Facebook and Instagram, day and night, with your prices, services and offers. Pick a duration: it is activated as soon as the payment is received.",
+      "f1": "Automatic replies 24/7",
+      "f2": "Appointment booking in the chat",
+      "f3": "Take over whenever you want",
+      "f4": "Customers join your loyalty card",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "perMonth": "i.e. {amount} / month",
+      "ttc": "incl. VAT",
+      "cap": "Up to {count} replies per month",
+      "choose": "Choose this duration",
+      "askOwner": "Ask the account owner to choose a plan.",
+      "error": "Could not create the request. Try again.",
+      "pending": "Payment pending",
+      "pendingBody": "Invoice {number}: assistant {months} months, {amount}. The assistant is activated as soon as VAYRO receives the payment.",
+      "activeUntil": "Assistant active until {date}."
+    }
   },
   "reviews": {
     "title": "Reviews",
