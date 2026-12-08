@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { metaCreds } from "@/lib/meta/graph";
 import { parseMetaWebhook, verifyMetaSignature } from "@/lib/meta/webhook";
 import { respondToConversation, storeInbound } from "@/lib/assistant/respond";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,18 +21,27 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const raw = await req.text();
   const creds = await metaCreds();
-  if (!creds || !verifyMetaSignature(raw, req.headers.get("x-hub-signature-256"), creds.appSecret)) return new NextResponse("invalid signature", { status: 401 });
+  if (!creds || !verifyMetaSignature(raw, req.headers.get("x-hub-signature-256"), creds.appSecret)) {
+    await log("warn", "Webhook refused: invalid signature (check the App Secret in Integrations)", {});
+    return new NextResponse("invalid signature", { status: 401 });
+  }
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return new NextResponse("bad json", { status: 400 }); }
   const toAnswer = new Set<string>();
-  for (const ev of parseMetaWebhook(body)) {
+  const events = parseMetaWebhook(body);
+  const unknown = new Set<string>();
+  for (const ev of events) {
     try {
       const id = await storeInbound(ev, creds);
       if (id) toAnswer.add(id);
+      else if (!ev.echo) unknown.add(`${ev.platform}:${ev.accountId}`);
     } catch (e) {
       console.error("meta webhook store failed", e instanceof Error ? e.message : e);
     }
   }
+  // a trace of every delivery, to tell "Meta sent nothing" from "sent but not matched"
+  const obj = (body as { object?: string } | null)?.object ?? "?";
+  await log(unknown.size ? "warn" : "info", `Webhook ${obj}: ${events.length} message(s), ${toAnswer.size} stored`, unknown.size ? { unmatched: [...unknown].slice(0, 5) } : {});
   if (toAnswer.size) {
     after(async () => {
       for (const id of toAnswer) {
@@ -40,4 +50,8 @@ export async function POST(req: Request) {
     });
   }
   return NextResponse.json({ ok: true });
+}
+
+async function log(level: "info" | "warn", message: string, context: { unmatched?: string[] }) {
+  await createAdminClient().from("system_logs").insert({ level, source: "meta.webhook", message, context }).then(() => undefined, () => undefined);
 }
