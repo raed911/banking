@@ -319,7 +319,8 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "forbidden": "You don't have permission to do this.",
-      "validation": "Check the fields in red."
+      "validation": "Check the fields in red.",
+      "cost_above_required": "The cost cannot exceed the card's number of stamps: the card stops once complete."
     }
   },
   "public": {
@@ -486,7 +487,8 @@
       "redeem": "Reward redeemed: {reward}",
       "coupon": "Coupon applied: {coupon}",
       "code": "Validation code {code}",
-      "milestone": "Gift given: {reward}. The stamps stay on the card."
+      "milestone": "Gift given: {reward}. The stamps stay on the card.",
+      "fullSub": "Card complete: give the reward."
     },
     "errors": {
       "not_found": "Card not found.",
@@ -496,7 +498,7 @@
       "cooldown": "Already stamped recently. Next visit possible at {time}.",
       "daily_limit": "Limit reached: {max} maximum per day for this customer. You can raise it in Programs (“Maximum per day per customer”).",
       "max_per_transaction": "Amount too high for a single visit (max {max}).",
-      "card_full": "Card is full: redeem the reward first.",
+      "card_full": "Card complete: give the reward, the card goes back to 0.",
       "insufficient_balance": "Insufficient balance.",
       "card_inactive": "This card is blocked.",
       "program_inactive": "This program is paused.",
@@ -512,7 +514,8 @@
       "coupon_already_used": "This customer already used this coupon.",
       "invalid_amount": "Invalid amount.",
       "generic": "Something went wrong. Please try again.",
-      "milestone_claimed": "This gift was already given on this card."
+      "milestone_claimed": "This gift was already given on this card.",
+      "over_required": "Too many stamps: the card cannot go above the required number."
     },
     "couponNoCard": "Coupon without card",
     "couponNoCardHint": "For a customer without a loyalty card. The per-customer limit can't be checked without a card.",
@@ -543,7 +546,8 @@
       "status_cancelled": "Cancelled"
     },
     "milestoneBadge": "On the way · keeps the stamps",
-    "milestoneClaimed": "Already given on this card"
+    "milestoneClaimed": "Already given on this card",
+    "full": "Card complete! Give the reward below: the card goes back to 0."
   },
   "customers": {
     "title": "Customers",

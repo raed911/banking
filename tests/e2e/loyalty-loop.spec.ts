@@ -62,9 +62,14 @@ test("full loop: program → customer sign-up → scan → stamps → reward", a
     await expect(page.getByText(/45\.500 TND/)).toBeVisible();
     await expect(page.locator("#scan-amount")).toHaveValue("");
     await expect(page.getByTestId("scan-qty")).toHaveText("1");
+    // the card is full: no more stamps until the reward is given, which brings it back to 0
+    await expect(page.getByTestId("scan-card-full")).toBeVisible();
+    await expect(page.getByRole("button", { name: /\+1 (tampon|stamp)/i })).toBeDisabled();
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: /^(utiliser|redeem)$/i }).click();
     await expect(page.getByText(/récompense validée|reward redeemed/i)).toBeVisible();
+    await expect(page.getByTestId("scan-card-full")).toBeHidden();
+    await expect(page.getByRole("button", { name: /\+1 (tampon|stamp)/i })).toBeEnabled();
 
     // merchant adds Google Maps + review links → the customer sees both buttons on the card
     await page.goto("/dashboard/settings");

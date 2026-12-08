@@ -319,7 +319,8 @@
     "errors": {
       "generic": "Une erreur est survenue. Réessayez.",
       "forbidden": "Vous n'avez pas la permission de faire cela.",
-      "validation": "Vérifiez les champs en rouge."
+      "validation": "Vérifiez les champs en rouge.",
+      "cost_above_required": "Le coût ne peut pas dépasser le nombre de tampons de la carte : la carte s'arrête une fois complète."
     }
   },
   "public": {
@@ -486,7 +487,8 @@
       "redeem": "Récompense validée : {reward}",
       "coupon": "Coupon appliqué : {coupon}",
       "code": "Code de validation {code}",
-      "milestone": "Cadeau offert : {reward}. Les tampons restent sur la carte."
+      "milestone": "Cadeau offert : {reward}. Les tampons restent sur la carte.",
+      "fullSub": "Carte complète : donnez la récompense."
     },
     "errors": {
       "not_found": "Carte introuvable.",
@@ -496,7 +498,7 @@
       "cooldown": "Déjà tamponné récemment. Prochain passage possible à {time}.",
       "daily_limit": "Limite atteinte : {max} maximum par jour pour ce client. Vous pouvez l'augmenter dans Programmes (« Maximum par jour et par client »).",
       "max_per_transaction": "Montant trop élevé pour un seul passage (max {max}).",
-      "card_full": "Carte complète : utilisez d'abord la récompense.",
+      "card_full": "Carte complète : donnez la récompense, la carte repart à 0.",
       "insufficient_balance": "Solde insuffisant.",
       "card_inactive": "Cette carte est bloquée.",
       "program_inactive": "Ce programme est en pause.",
@@ -512,7 +514,8 @@
       "coupon_already_used": "Ce client a déjà utilisé ce coupon.",
       "invalid_amount": "Montant invalide.",
       "generic": "Une erreur est survenue. Réessayez.",
-      "milestone_claimed": "Ce cadeau a déjà été offert sur cette carte."
+      "milestone_claimed": "Ce cadeau a déjà été offert sur cette carte.",
+      "over_required": "Trop de tampons : la carte ne peut pas dépasser le nombre requis."
     },
     "couponNoCard": "Coupon sans carte",
     "couponNoCardHint": "Pour un client sans carte de fidélité. La limite « par client » ne peut pas être vérifiée sans carte.",
@@ -543,7 +546,8 @@
       "status_cancelled": "Annulé"
     },
     "milestoneBadge": "En chemin · garde les tampons",
-    "milestoneClaimed": "Déjà offert sur cette carte"
+    "milestoneClaimed": "Déjà offert sur cette carte",
+    "full": "Carte complète ! Donnez la récompense ci-dessous : la carte repart à 0."
   },
   "customers": {
     "title": "Clients",

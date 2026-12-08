@@ -93,6 +93,9 @@ export async function saveReward(programId: string, rewardId: string | null, _: 
   if (!parsed.success) return { error: "validation", fieldErrors: fieldErrorsFrom(parsed.error) };
   const v = { name: parsed.data.name, description: parsed.data.description || null, cost: parsed.data.cost, stock: parsed.data.stock === "" || parsed.data.stock === undefined ? null : parsed.data.stock, is_active: parsed.data.is_active, is_milestone: parsed.data.is_milestone };
   const supabase = await createClient();
+  // a stamps/visits card stops at stamps_required, so a dearer reward could never be reached
+  const { data: prog } = await supabase.from("loyalty_programs").select("type, stamps_required").eq("id", id.parse(programId)).maybeSingle();
+  if (prog && prog.type !== "points" && prog.stamps_required != null && v.cost > prog.stamps_required) return { error: "cost_above_required" };
   const { error } = rewardId
     ? await supabase.from("rewards").update(v).eq("id", id.parse(rewardId))
     : await supabase.from("rewards").insert({ ...v, merchant_id: merchantId, program_id: id.parse(programId) });
