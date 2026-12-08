@@ -164,6 +164,12 @@ export async function respondToConversation(conversationId: string, opts: { debo
       await db.from("notifications").insert({ merchant_id: conv!.merchant_id, type: "assistant.lead", title: `Nouveau prospect : ${first} (${phone})`, body: interest.slice(0, 300), link: `/dashboard/assistant/${conv!.id}` });
       return { text: "Saved: the team will call them back. Thank them and tell them when they can expect the call if the business information says so." };
     }
+    if (name === "ask_team") {
+      const q = String(input.question ?? "").trim().slice(0, 500);
+      await db.from("conversation_messages").insert({ conversation_id: conv!.id, merchant_id: conv!.merchant_id, direction: "out", author: "system", body: `Question pour l'équipe : ${q}` });
+      await db.from("notifications").insert({ merchant_id: conv!.merchant_id, type: "assistant.question", title: "Question d'un client", body: q.slice(0, 300), link: `/dashboard/assistant/${conv!.id}` });
+      return { text: "Sent to the team; they will call the customer back. Keep the conversation going: answer their other questions and propose a next step." };
+    }
     if (name === "handoff_to_human") {
       await db.from("conversations").update({ status: "human", handoff_reason: String(input.reason ?? "").slice(0, 300) }).eq("id", conv!.id);
       await db.from("notifications").insert({ merchant_id: conv!.merchant_id, type: "assistant.handoff", title: "Un client attend une réponse", body: String(input.reason ?? "").slice(0, 300), link: `/dashboard/assistant/${conv!.id}` });

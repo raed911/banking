@@ -70,3 +70,13 @@ describe("sales behaviour", () => {
     expect(p).toContain("never invent discounts");
   });
 });
+
+describe("unknown questions", () => {
+  it("asks the team without stopping the assistant for a missing price", async () => {
+    const { ASSISTANT_TOOLS, systemPrompt } = await import("./loop");
+    expect(ASSISTANT_TOOLS.map((t) => t.name)).toContain("ask_team");
+    const p = systemPrompt({ name: "Salon", info: "x", tone: "", booking: true, brand: "VAYRO" });
+    expect(p).toContain("call ask_team");
+    expect(p).toContain("NOT a reason to hand over");
+  });
+});
