@@ -963,7 +963,8 @@
         "validation": "Check the fields.",
         "code_taken": "This code or email is already used.",
         "already_paid": "This month is already paid."
-      }
+      },
+      "openDemo": "Demo account"
     }
   },
   "billing": {
