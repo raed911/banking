@@ -6,7 +6,8 @@ import { AlertTriangle, ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { saveDesign } from "@/features/programs/actions";
 import { contrastRatio } from "@/features/programs/schemas";
-import { STAMP_ICONS, WalletCard } from "@/components/loyalty/wallet-card";
+import { StampIcon, WalletCard } from "@/components/loyalty/wallet-card";
+import { STAMP_ICON_GROUPS, type StampIconGroup } from "@/lib/wallet/stamp-icons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
   const [uploading, setUploading] = useState<"logo" | "strip" | null>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const stripRef = useRef<HTMLInputElement>(null);
+  const [group, setGroup] = useState<StampIconGroup>(() => (Object.keys(STAMP_ICON_GROUPS) as StampIconGroup[]).find((g) => (STAMP_ICON_GROUPS[g] as readonly string[]).includes(design?.stamp_icon ?? "coffee")) ?? "favorites");
   const set = <K extends keyof Design>(k: K, v: Design[K]) => setD((p) => ({ ...p, [k]: v }));
   const lowContrast = contrastRatio(d.background_color, d.foreground_color) < 4.5;
 
@@ -54,7 +56,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
   return (
     <ActionForm action={action} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
       {Object.entries(d).map(([k, v]) => <input key={k} type="hidden" name={k} value={v ?? ""} />)}
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <FormAlert>{state?.error ? tf(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
         <FormAlert tone="success">{state?.ok ? tf("form.saved") : null}</FormAlert>
         <Card>
@@ -86,13 +88,23 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
         {program.type !== "points" && (
           <Card>
             <CardHeader><CardTitle>{t("icon")}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-              {Object.entries(STAMP_ICONS).map(([key, Icon]) => (
-                <button type="button" key={key} disabled={!canEdit} onClick={() => set("stamp_icon", key)} aria-pressed={d.stamp_icon === key} aria-label={key}
-                  className={cn("grid aspect-square place-items-center rounded-xl border transition", d.stamp_icon === key ? "border-ink-900 bg-ink-900 text-lime-300" : "border-border-strong hover:border-ink-300")}>
-                  <Icon className="size-5" />
-                </button>
-              ))}
+            <CardContent className="space-y-4">
+              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t("icon")}>
+                {(Object.keys(STAMP_ICON_GROUPS) as StampIconGroup[]).map((g) => (
+                  <button type="button" key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
+                    className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition", group === g ? "border-ink-900 bg-ink-900 text-white" : "border-border-strong text-fg-muted hover:border-ink-400")}>
+                    {t(`iconGroups.${g}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
+                {STAMP_ICON_GROUPS[group].map((key) => (
+                  <button type="button" key={key} disabled={!canEdit} onClick={() => set("stamp_icon", key)} aria-pressed={d.stamp_icon === key} aria-label={key}
+                    className={cn("grid aspect-square place-items-center rounded-xl border transition", d.stamp_icon === key ? "border-ink-900 bg-ink-900 text-lime-300" : "border-border-strong hover:border-ink-300")}>
+                    <StampIcon name={key} className="size-5" />
+                  </button>
+                ))}
+              </div>
             </CardContent>
           </Card>
         )}

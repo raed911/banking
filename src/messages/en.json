@@ -273,7 +273,19 @@
       "uploading": "Uploading…",
       "uploadError": "Upload failed. Check the format (PNG, JPG, WebP, 2 MB max).",
       "preview": "Live preview",
-      "contrastWarn": "Low contrast between background and text: the card will be hard to read."
+      "contrastWarn": "Low contrast between background and text: the card will be hard to read.",
+      "iconGroups": {
+        "favorites": "Popular",
+        "drinks": "Drinks",
+        "food": "Food",
+        "sweets": "Sweets",
+        "beauty": "Beauty",
+        "sport": "Sport",
+        "shopping": "Shops",
+        "health": "Health",
+        "services": "Services",
+        "symbols": "Symbols"
+      }
     },
     "rewards": {
       "title": "Rewards",

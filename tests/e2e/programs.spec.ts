@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { deleteUserAndMerchants, signInWithBusiness } from "./helpers";
+import { admin, deleteUserAndMerchants, signInWithBusiness } from "./helpers";
 
 test("create a stamp program, design the card, manage rewards and sign-up link", async ({ page }) => {
   const user = await signInWithBusiness(page);
@@ -15,10 +15,16 @@ test("create a stamp program, design the card, manage rewards and sign-up link",
     await page.waitForURL(/programs\/[0-9a-f-]{36}/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Carte café");
 
-    // designer: apply a preset and save
+    // designer: apply a preset, pick an icon from another business type, and save
     await page.getByRole("button", { name: "Espresso" }).click();
+    await page.getByRole("tab", { name: /Beauté|Beauty/ }).click();
+    await page.getByRole("button", { name: "flower", exact: true }).click();
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/icons-${test.info().project.name}.png` });
     await page.getByRole("button", { name: /enregistrer|save/i }).first().click();
     await expect(page.getByRole("status")).toBeVisible();
+    const programId = page.url().match(/programs\/([0-9a-f-]{36})/)![1]!;
+    const { data: design } = await admin().from("card_designs").select("stamp_icon").eq("program_id", programId).single();
+    expect(design?.stamp_icon).toBe("flower");
 
     // default reward exists with cost 8
     await page.goto(page.url().split("?")[0] + "?tab=rewards");

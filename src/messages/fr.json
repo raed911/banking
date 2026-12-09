@@ -273,7 +273,19 @@
       "uploading": "Import en cours…",
       "uploadError": "Import impossible. Vérifiez le format (PNG, JPG, WebP, 2 Mo max).",
       "preview": "Aperçu en direct",
-      "contrastWarn": "Contraste faible entre le fond et le texte : la carte sera difficile à lire."
+      "contrastWarn": "Contraste faible entre le fond et le texte : la carte sera difficile à lire.",
+      "iconGroups": {
+        "favorites": "Populaires",
+        "drinks": "Boissons",
+        "food": "Restauration",
+        "sweets": "Douceurs",
+        "beauty": "Beauté",
+        "sport": "Sport",
+        "shopping": "Boutiques",
+        "health": "Santé",
+        "services": "Services",
+        "symbols": "Symboles"
+      }
     },
     "rewards": {
       "title": "Récompenses",

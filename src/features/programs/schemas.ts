@@ -1,3 +1,4 @@
+import { isStampIcon } from "@/lib/wallet/stamp-icons";
 import { z } from "zod";
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
@@ -24,7 +25,7 @@ export const programSchema = z.object({
 
 export const designSchema = z.object({
   background_color: hex, foreground_color: hex, label_color: hex, accent_color: hex,
-  stamp_icon: z.enum(["coffee", "croissant", "pizza", "scissors", "bag", "star", "heart", "sparkles", "icecream", "dumbbell"]),
+  stamp_icon: z.string().refine(isStampIcon),
   logo_text: z.string().trim().max(40).optional().or(z.literal("")),
   logo_path: z.string().max(300).nullable().optional(),
   strip_path: z.string().max(300).nullable().optional(),

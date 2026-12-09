@@ -1,10 +1,14 @@
-import { Coffee, Croissant, Gift, Heart, Pizza, Scissors, ShoppingBag, Sparkles, Star, IceCream, Dumbbell, type LucideIcon } from "lucide-react";
+import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { STAMP_ICON_SVG } from "@/lib/wallet/stamp-icons";
 
-export const STAMP_ICONS: Record<string, LucideIcon> = {
-  coffee: Coffee, croissant: Croissant, pizza: Pizza, scissors: Scissors, bag: ShoppingBag,
-  star: Star, heart: Heart, sparkles: Sparkles, icecream: IceCream, dumbbell: Dumbbell,
-};
+/** One stamp icon from the shared catalogue (same artwork as on the Apple Wallet strip). Static, trusted markup. */
+export function StampIcon({ name, className, strokeWidth = 2 }: { name: string; className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden
+      dangerouslySetInnerHTML={{ __html: STAMP_ICON_SVG[name] ?? STAMP_ICON_SVG.coffee! }} />
+  );
+}
 
 export interface WalletCardProps {
   merchantName: string;
@@ -36,7 +40,6 @@ export function WalletCard({
   backgroundColor = "#101828", foregroundColor = "#FFFFFF", labelColor = "#C6F36B", accentColor = "#C6F36B",
   logoUrl, stripUrl, stampIcon = "coffee", serial, qr, className, compact, hideBarcode, milestones = [],
 }: WalletCardProps) {
-  const Icon = STAMP_ICONS[stampIcon] ?? Coffee;
   const total = Math.max(1, Math.min(stampsRequired ?? 10, 20));
   const filled = Math.min(balance, total);
   const unit = type === "points" ? "points" : type === "visits" ? "visites" : "tampons";
@@ -82,7 +85,6 @@ export function WalletCard({
             {Array.from({ length: total }, (_, i) => {
               const on = i < filled;
               const gift = milestones.includes(i + 1);
-              const Glyph = gift ? Gift : Icon;
               return (
                 <span
                   key={i}
@@ -95,7 +97,7 @@ export function WalletCard({
                     transitionDelay: `${i * 40}ms`,
                   }}
                 >
-                  <Glyph className="size-[45%]" strokeWidth={2.2} />
+                  {gift ? <Gift className="size-[45%]" strokeWidth={2.2} /> : <StampIcon name={stampIcon} className="size-[45%]" strokeWidth={2.2} />}
                 </span>
               );
             })}
