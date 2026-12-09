@@ -6,7 +6,7 @@ This file only tracks **which** services are needed and their status.
 | # | Service | Purpose | Cost | Needed for phase | Status |
 |---|---|---|---|---|---|
 | 1 | **Supabase** (supabase.com) | Database, Auth, Storage | **Pro $25/mo** (since 2026-11-30; daily backups kept 7 days, no pausing; compute credit covers one Micro instance) | 1 | ✅ Pro · project `vayro`, eu-central-1, Postgres 17 |
-| 2 | **Vercel** (vercel.com) | Hosting, cron, preview deploys | **Pro $20/mo** (since 2026-11-24; spend budget $30 with pause) | 11 | ✅ Pro · Connected — project `vayro`, live at https://vayro-app.vercel.app, production branch = development branch, env vars set via API |
+| 2 | **Vercel** (vercel.com) | Hosting, cron, preview deploys | **Pro $20/mo** (since 2026-11-24; spend budget $30 with pause) | 11 | ✅ Pro · Connected — project `vayro`, live at https://vayro-app.vercel.app, production branch = development branch, env vars set via API. Ignored Build Step (2026-12-09): only `claude/vayro-saas-platform-dcm6ds` builds; other branches of the repo are skipped |
 | 3 | **Resend** (resend.com) | Transactional email, invites, campaigns | Free 3k emails/mo | 5–6 | Not yet |
 | 4 | **Domain name** | `vayrocard.company` website + future email sender domain | Free 1st year with Vercel Pro, then ~$16.5/yr (auto-renew on) | 6 / 11 | ✅ Bought via Vercel 2026-11-24, DNS on Vercel, attached to the project; Supabase Auth site URL updated. `vayrocard.com` still available ($12) if wanted later |
 | 5 | **Google Wallet API** (pay.google.com/business/console + Google Cloud) | Issuer ID, service account email, private key | Free; publishing to all users needs Google approval | 7 | ✅ Connected & verified (demo mode until publishing approval) |
