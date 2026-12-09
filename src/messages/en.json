@@ -321,6 +321,38 @@
       "forbidden": "You don't have permission to do this.",
       "validation": "Check the fields in red.",
       "cost_above_required": "The cost cannot exceed the card's number of stamps: the card stops once complete."
+    },
+    "season": {
+      "title": "Seasonal theme",
+      "desc": "Dress all your cards up for a holiday or a season: they change in your customers' phones, then go back to your design on their own.",
+      "none": "No theme",
+      "noneHint": "Pick a theme to see the preview.",
+      "starts": "From",
+      "ends": "To (included)",
+      "message": "Message shown on the card",
+      "optional": "optional",
+      "messageHint": "On iPhone it also shows as a notification when the theme starts. Empty: the suggested message.",
+      "lunarHint": "Approximate dates (they depend on the moon sighting): adjust them if needed.",
+      "how": "The theme starts automatically on the first day and stops after the last day. Logo, stamps and QR code don't change.",
+      "preview": "Preview",
+      "stampsHint": "On the card, your stamps are drawn over the artwork.",
+      "saved": "Theme saved.",
+      "themes": {
+        "newyear": "New Year",
+        "ramadan": "Ramadan",
+        "eid": "Eid",
+        "valentine": "Valentine's Day",
+        "summer": "Summer"
+      },
+      "status": {
+        "live": "{theme} on until {to}",
+        "scheduled": "{theme} scheduled {from} → {to}",
+        "ended": "{theme} ended on {to}"
+      },
+      "errors": {
+        "dates": "Check the dates.",
+        "tooLong": "3 months maximum."
+      }
     }
   },
   "public": {

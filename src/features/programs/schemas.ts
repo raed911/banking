@@ -30,6 +30,21 @@ export const designSchema = z.object({
   strip_path: z.string().max(300).nullable().optional(),
 });
 
+export const seasonSchema = z.object({
+  season_theme: z.enum(["", "newyear", "ramadan", "eid", "valentine", "summer"]),
+  season_starts: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  season_ends: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  season_message: z.string().trim().max(200).optional().or(z.literal("")),
+}).superRefine((v, ctx) => {
+  if (!v.season_theme) return;
+  if (!v.season_starts) ctx.addIssue({ code: "custom", path: ["season_starts"], message: "required" });
+  if (!v.season_ends) ctx.addIssue({ code: "custom", path: ["season_ends"], message: "required" });
+  if (v.season_starts && v.season_ends) {
+    if (v.season_ends < v.season_starts) ctx.addIssue({ code: "custom", path: ["season_ends"], message: "before_start" });
+    else if ((Date.parse(v.season_ends) - Date.parse(v.season_starts)) / 86400000 > 92) ctx.addIssue({ code: "custom", path: ["season_ends"], message: "too_long" });
+  }
+});
+
 export const rewardSchema = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(240).optional().or(z.literal("")),

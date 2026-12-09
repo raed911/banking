@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { withSeason } from "@/lib/wallet/seasons";
 
 /** Loads everything the public card page needs, by the card's secret token. Service role: token is the credential. */
 export const getPublicCard = cache(async (token: string) => {
@@ -21,5 +22,5 @@ export const getPublicCard = cache(async (token: string) => {
   const { data: reds } = await db.from("reward_redemptions").select("reward_id, reward:rewards!inner(is_milestone)").eq("card_id", card.id).neq("status", "canceled").order("created_at", { ascending: false }).limit(50);
   const claimedMilestones: string[] = [];
   for (const r of reds ?? []) { if (!r.reward.is_milestone) break; claimedMilestones.push(r.reward_id); }
-  return { card, design, rewards: rewards ?? [], history: history ?? [], claimedMilestones };
+  return { card, design: withSeason(design), rewards: rewards ?? [], history: history ?? [], claimedMilestones };
 });

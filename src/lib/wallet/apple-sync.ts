@@ -1,5 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import sharp from "sharp";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/env.server";
@@ -16,6 +18,7 @@ import { passAppointment } from "@/lib/appointments/notify";
 import { baseUrlForMerchant } from "@/lib/brand";
 import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
+import { seasonBanner, seasonMessage, withSeason, type SeasonId } from "./seasons";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 
@@ -46,6 +49,9 @@ async function download(path: string | null | undefined) {
   return data ? Buffer.from(await data.arrayBuffer()) : null;
 }
 
+/** A seasonal banner bundled with the app (public/seasons, traced into the server build). */
+const seasonImage = (id: SeasonId, plain: boolean) => readFile(path.join(process.cwd(), "public", seasonBanner(id, plain))).catch(() => null);
+
 /** Latest Wallet campaign message for this customer (last 7 days), shown on the back of the pass. */
 async function latestNews(customerId: string, programId: string, merchantName: string, firstName: string, reviewUrl: string) {
   const { data } = await createAdminClient().from("campaign_deliveries")
@@ -70,13 +76,14 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const db = createAdminClient();
   const { data: card } = await db.from("loyalty_cards").select("id, merchant_id, program_id, customer_id, serial, balance, public_token, status, updated_at, referral_code, customer:customers(first_name)").eq("id", cardId).single();
   if (!card) throw new Error("card_not_found");
-  const [{ data: m }, { data: p }, { data: d }, { data: locs }, { data: camps }] = await Promise.all([
+  const [{ data: m }, { data: p }, { data: rawDesign }, { data: locs }, { data: camps }] = await Promise.all([
     db.from("merchants").select("id, name, locale, timezone, logo_path, maps_url, review_url").eq("id", card.merchant_id).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", card.program_id).single(),
-    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, logo_text, logo_path, strip_path").eq("program_id", card.program_id).maybeSingle(),
+    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message").eq("program_id", card.program_id).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", card.merchant_id),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", card.merchant_id).eq("status", "active"),
   ]);
+  const d = withSeason(rawDesign); // seasonal colours while a theme is on
   const firstName = card.customer?.first_name ?? "";
   const base = await baseUrlForMerchant(card.merchant_id);
   const ctx: ApplePassContext = {
@@ -87,7 +94,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   };
   const passJson = buildPassJson(ctx, {
     serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: firstName,
-    authenticationToken: appleAuthToken(card.serial), news: await latestNews(card.customer_id, card.program_id, m!.name, firstName, reviewPageUrl(base, card.public_token)),
+    authenticationToken: appleAuthToken(card.serial), news: (await latestNews(card.customer_id, card.program_id, m!.name, firstName, reviewPageUrl(base, card.public_token))) ?? seasonMessage(d, m!.locale),
     appointment: await passAppointment(card.customer_id, m!.timezone, m!.locale),
     couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale, base),
     referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code, base) : null)) : null,
@@ -105,9 +112,10 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
       files[`logo${suffix}.png`] = await sharp(logo).resize(w, h, { fit: "inside" }).png().toBuffer();
     }
   }
-  const stripImage = await download(d?.strip_path);
+  const stamps = p!.type !== "points" && !!p!.stamps_required;
+  const stripImage = d?.season ? await seasonImage(d.season, stamps) : await download(d?.strip_path);
   let strip: Buffer | null = null;
-  if (p!.type !== "points" && p!.stamps_required) {
+  if (stamps && p!.stamps_required) {
     const bgData = stripImage ? `data:image/png;base64,${(await sharp(stripImage).resize(1125, 369, { fit: "cover" }).png().toBuffer()).toString("base64")}` : undefined;
     const { data: ms } = await db.from("rewards").select("cost").eq("program_id", card.program_id).eq("is_milestone", true).eq("is_active", true);
     strip = await sharp(Buffer.from(stampStripSvg({ milestones: [...(ms ?? []).map((x) => x.cost), p!.stamps_required], required: p!.stamps_required, balance: card.balance, background: bg, filled: d?.accent_color ?? d?.label_color ?? "#C6F36B", empty: d?.foreground_color ?? "#FFFFFF", icon: d?.stamp_icon ?? "coffee", backgroundImage: bgData }))).png().toBuffer();

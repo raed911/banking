@@ -9,7 +9,8 @@ import { z } from "zod";
 import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrorsFrom, type ActionState } from "@/lib/action";
-import { designSchema, linkSchema, programSchema, rewardSchema } from "./schemas";
+import { designSchema, linkSchema, programSchema, rewardSchema, seasonSchema } from "./schemas";
+import { activeSeason } from "@/lib/wallet/seasons";
 
 const id = z.uuid();
 const bool = (f: FormData, k: string) => f.get(k) === "on" || f.get(k) === "true";
@@ -84,6 +85,25 @@ export async function saveDesign(programId: string, _: ActionState, form: FormDa
   after(() => refreshWalletMerchant(merchantId).catch(() => undefined)); // re-publish card design to issued passes
   revalidatePath(`/dashboard/programs/${programId}`);
   revalidatePath("/dashboard/programs");
+  return { ok: true };
+}
+
+/** Schedules (or removes) a seasonal theme; passes switch now if the period is on, else the hourly job does it on the day. */
+export async function saveSeason(programId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const { merchantId } = await requireMerchant("programs.manage");
+  const parsed = seasonSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: "validation", fieldErrors: fieldErrorsFrom(parsed.error) };
+  const v = parsed.data;
+  const season = v.season_theme
+    ? { season_theme: v.season_theme, season_starts: v.season_starts!, season_ends: v.season_ends!, season_message: v.season_message || null }
+    : { season_theme: null, season_starts: null, season_ends: null, season_message: null };
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("card_designs").select("season_state").eq("program_id", id.parse(programId)).maybeSingle();
+  const state = activeSeason(season);
+  const { error } = await supabase.from("card_designs").upsert({ program_id: id.parse(programId), merchant_id: merchantId, ...season, season_state: state });
+  if (error) return { error: error.code === "42501" ? "forbidden" : "generic" };
+  if (state || (before?.season_state ?? null) !== state) after(() => refreshWalletMerchant(merchantId).catch(() => undefined));
+  revalidatePath(`/dashboard/programs/${programId}`);
   return { ok: true };
 }
 

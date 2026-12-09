@@ -17,7 +17,7 @@ test("create a stamp program, design the card, manage rewards and sign-up link",
 
     // designer: apply a preset and save
     await page.getByRole("button", { name: "Espresso" }).click();
-    await page.getByRole("button", { name: /enregistrer|save/i }).click();
+    await page.getByRole("button", { name: /enregistrer|save/i }).first().click();
     await expect(page.getByRole("status")).toBeVisible();
 
     // default reward exists with cost 8

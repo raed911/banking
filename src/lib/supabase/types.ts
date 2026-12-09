@@ -653,6 +653,11 @@ export type Database = {
           logo_text: string | null
           merchant_id: string
           program_id: string
+          season_ends: string | null
+          season_message: string | null
+          season_starts: string | null
+          season_state: string | null
+          season_theme: string | null
           secondary_fields: NonNullable<Json>
           stamp_icon: string
           strip_path: string | null
@@ -672,6 +677,11 @@ export type Database = {
           logo_text?: string | null
           merchant_id: string
           program_id: string
+          season_ends?: string | null
+          season_message?: string | null
+          season_starts?: string | null
+          season_state?: string | null
+          season_theme?: string | null
           secondary_fields?: NonNullable<Json>
           stamp_icon?: string
           strip_path?: string | null
@@ -690,6 +700,11 @@ export type Database = {
           logo_text?: string | null
           merchant_id?: string
           program_id?: string
+          season_ends?: string | null
+          season_message?: string | null
+          season_starts?: string | null
+          season_state?: string | null
+          season_theme?: string | null
           secondary_fields?: NonNullable<Json>
           stamp_icon?: string
           strip_path?: string | null

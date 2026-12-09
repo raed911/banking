@@ -321,6 +321,38 @@
       "forbidden": "Vous n'avez pas la permission de faire cela.",
       "validation": "Vérifiez les champs en rouge.",
       "cost_above_required": "Le coût ne peut pas dépasser le nombre de tampons de la carte : la carte s'arrête une fois complète."
+    },
+    "season": {
+      "title": "Thème de saison",
+      "desc": "Habillez toutes vos cartes pour une fête ou une saison : elles changent dans le téléphone de vos clients, puis reviennent toutes seules à votre design.",
+      "none": "Aucun thème",
+      "noneHint": "Choisissez un thème pour voir l'aperçu.",
+      "starts": "Du",
+      "ends": "Au (inclus)",
+      "message": "Message affiché sur la carte",
+      "optional": "facultatif",
+      "messageHint": "Sur iPhone, il apparaît aussi en notification quand le thème commence. Laissé vide : le message proposé.",
+      "lunarHint": "Dates approximatives (selon l'observation de la lune) : ajustez-les si besoin.",
+      "how": "Le thème s'applique automatiquement le premier jour et s'arrête après le dernier jour. Le logo, les tampons et le QR ne changent pas.",
+      "preview": "Aperçu",
+      "stampsHint": "Sur la carte, vos tampons s'affichent par-dessus l'illustration.",
+      "saved": "Thème enregistré.",
+      "themes": {
+        "newyear": "Nouvel An",
+        "ramadan": "Ramadan",
+        "eid": "Aïd",
+        "valentine": "Saint-Valentin",
+        "summer": "Été"
+      },
+      "status": {
+        "live": "{theme} en cours jusqu'au {to}",
+        "scheduled": "{theme} programmé du {from} au {to}",
+        "ended": "{theme} terminé le {to}"
+      },
+      "errors": {
+        "dates": "Vérifiez les dates.",
+        "tooLong": "3 mois maximum."
+      }
     }
   },
   "public": {

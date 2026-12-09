@@ -6,7 +6,7 @@ export type PassContext = {
   appUrl: string;
   merchant: { id: string; name: string; locale: string; maps_url?: string | null; review_url?: string | null };
   program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; reward_title: string | null; terms: string | null; referral_enabled?: boolean };
-  design: { background_color: string; strip_path: string | null; logo_text: string | null } | null;
+  design: { background_color: string; strip_path: string | null; logo_text: string | null; hero_url?: string | null } | null;
   locations: GeoLocation[];
   campaign: ActiveLocationCampaign | null;
 };
@@ -16,7 +16,7 @@ const lang = (l: string) => (l === "ar" || l === "en" ? l : "fr") as "fr" | "ar"
 
 export function buildLoyaltyClass(classId: string, ctx: PassContext) {
   const L = lang(ctx.merchant.locale);
-  const strip = ctx.design?.strip_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${ctx.design.strip_path}` : null;
+  const strip = ctx.design?.hero_url ? ctx.design.hero_url : ctx.design?.strip_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${ctx.design.strip_path}` : null;
   return {
     id: classId,
     issuerName: (ctx.design?.logo_text || ctx.merchant.name).slice(0, 40),
