@@ -74,15 +74,19 @@ async function activeCouponsField(customerId: string, merchantId: string, locale
 /** Builds the signed .pkpass for a card, from the current database state. */
 export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const db = createAdminClient();
-  const { data: card } = await db.from("loyalty_cards").select("id, merchant_id, program_id, customer_id, serial, balance, public_token, status, updated_at, referral_code, customer:customers(first_name)").eq("id", cardId).single();
+  const { data: card, error: cardError } = await db.from("loyalty_cards").select("id, merchant_id, program_id, customer_id, serial, balance, public_token, status, updated_at, referral_code, customer:customers(first_name)").eq("id", cardId).maybeSingle();
+  if (cardError) throw new Error(`card_query_failed: ${cardError.message}`);
   if (!card) throw new Error("card_not_found");
-  const [{ data: m }, { data: p }, { data: rawDesign }, { data: locs }, { data: camps }] = await Promise.all([
+  // a failed read is an error (the caller may retry), never a missing merchant or program
+  const [{ data: m, error: e1 }, { data: p, error: e2 }, { data: rawDesign, error: e3 }, { data: locs, error: e4 }, { data: camps, error: e5 }] = await Promise.all([
     db.from("merchants").select("id, name, locale, timezone, logo_path, maps_url, review_url").eq("id", card.merchant_id).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", card.program_id).single(),
     db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, stamp_image_path, background_glow, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message").eq("program_id", card.program_id).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", card.merchant_id),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", card.merchant_id).eq("status", "active"),
   ]);
+  const queryError = e1 ?? e2 ?? e3 ?? e4 ?? e5;
+  if (queryError) throw new Error(`pass_query_failed: ${queryError.message}`);
   const d = withSeason(rawDesign); // seasonal colours while a theme is on
   const firstName = card.customer?.first_name ?? "";
   const base = await baseUrlForMerchant(card.merchant_id);
