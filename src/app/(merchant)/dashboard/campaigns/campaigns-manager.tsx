@@ -85,7 +85,7 @@ export function CampaignsManager({ campaigns, programs, coupons, tags, connected
           {campaigns.map((c) => (
             <Card key={c.id} className="flex flex-wrap items-center gap-4 p-5">
               <span className="grid size-11 place-items-center rounded-xl bg-ink-900 text-lime-300">{c.channel === "email" ? <Mail className="size-5" /> : c.channel === "wallet" ? <Wallet className="size-5" /> : <Megaphone className="size-5" />}</span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-48">
                 <div className="flex flex-wrap items-center gap-2"><span className="truncate font-semibold">{c.name}</span><Badge tone={TONE[c.status]} dot>{t(`statuses.${c.status}`)}</Badge>{c.status === "scheduled" && !connected[c.channel] && <Badge tone="warning">{t("awaiting")}</Badge>}</div>
                 <div className="mt-0.5 text-xs text-fg-muted">{t(`segments.${c.segment.type}`).replace("…", c.segment.days ? ` ${c.segment.days} j` : "")}{c.scheduled_at ? ` · ${format.dateTime(new Date(c.scheduled_at), { dateStyle: "medium", timeStyle: "short" })}` : ""}</div>
               </div>
