@@ -24,11 +24,12 @@ export function CouponTicket(p: {
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- coupon background photo from public storage */}
             <img src={p.stripUrl} alt="" className="absolute inset-0 size-full object-cover" />
-            <div className="absolute inset-0" style={{ background: p.background, opacity: 0.45 }} />
+            {/* same as the Wallet strip: tint under the text, fading out to the right */}
+            <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(90deg, ${p.background}D1 0%, ${p.background}99 45%, ${p.background}00 75%)` }} />
           </>
         )}
         <div className="relative shrink-0 font-display text-7xl leading-none tracking-tight" dir="ltr">{p.headline}</div>
-        <div className="relative min-w-0">
+        <div className="relative min-w-0" style={p.stripUrl ? { maxWidth: "27%" } : undefined}>
           {p.badge && <span className="mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold" style={{ background: p.accent, color: badgeText }}>{p.badge}</span>}
           <div className="text-sm font-semibold leading-snug">{p.subtitle}</div>
         </div>
