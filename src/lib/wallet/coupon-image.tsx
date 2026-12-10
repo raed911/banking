@@ -32,10 +32,6 @@ function luminance(hex: string) {
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 }
-function rgba(hex: string, alpha: number) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
 const latinOnly = (s: string) => /^[\x20-\x7EÀ-ſ’'«»–—…]*$/.test(s);
 
 export async function renderCouponStrip(opts: { headline: string; subtitle?: string | null; badge?: string | null; background: string; foreground?: string; accent?: string; width?: number; height?: number; backgroundImage?: string | null }) {
@@ -54,20 +50,18 @@ export async function renderCouponStrip(opts: { headline: string; subtitle?: str
     (
       <div style={{ width: W, height: H, display: "flex", alignItems: "center", padding: "0 90px", gap: 48, color: fg, position: "relative", backgroundImage: `linear-gradient(115deg, ${from} 0%, ${bg} 55%, ${to} 100%)` }}>
         {opts.backgroundImage && (
-          // merchant photo under a tint of the coupon colour on the text side, so the offer stays readable
+          // merchant photo under a tint of the coupon colour, so the offer stays readable
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex" }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- Satori draws plain img */}
             <img alt="" src={opts.backgroundImage} width={W} height={H} style={{ width: W, height: H, objectFit: "cover" }} />
-            {/* the tint sits under the text (left) and fades out to the right, so the photo keeps its real colours there */}
-            <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, backgroundImage: `linear-gradient(90deg, ${rgba(bg, 0.82)} 0%, ${rgba(bg, 0.6)} 45%, ${rgba(bg, 0)} 75%)` }} />
+            <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, background: bg, opacity: 0.45 }} />
           </div>
         )}
         <div style={{ display: "flex", flexShrink: 0, fontFamily: "Anton", fontSize: headSize, lineHeight: 1, letterSpacing: -2 }}>{opts.headline}</div>
         {(opts.badge || subtitle) && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 18, flexShrink: 1, minWidth: 0 }}>
             {opts.badge && <div style={{ display: "flex", background: accent, color: badgeText, fontFamily: "Plex", fontSize: 34, padding: "6px 22px", borderRadius: 999 }}>{opts.badge}</div>}
-            {/* over a photo the subtitle wraps early, leaving the right side to the picture */}
-            {subtitle && <div style={{ display: "flex", fontFamily: "Plex", fontSize: 46, lineHeight: 1.2, ...(opts.backgroundImage ? { maxWidth: 300 } : {}) }}>{subtitle}</div>}
+            {subtitle && <div style={{ display: "flex", fontFamily: "Plex", fontSize: 46, lineHeight: 1.2 }}>{subtitle}</div>}
           </div>
         )}
       </div>
