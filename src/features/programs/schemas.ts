@@ -29,6 +29,7 @@ export const designSchema = z.object({
   logo_text: z.string().trim().max(40).optional().or(z.literal("")),
   logo_path: z.string().max(300).nullable().optional(),
   strip_path: z.string().max(300).nullable().optional(),
+  stamp_image_path: z.string().max(300).nullable().optional(),
 });
 
 export const seasonSchema = z.object({

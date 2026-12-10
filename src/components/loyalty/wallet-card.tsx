@@ -25,6 +25,8 @@ export interface WalletCardProps {
   logoUrl?: string | null;
   stripUrl?: string | null;
   stampIcon?: string;
+  /** merchant's own image used as the stamp (replaces the catalogue icon) */
+  stampImageUrl?: string | null;
   serial?: string;
   qr?: React.ReactNode;
   className?: string;
@@ -38,7 +40,7 @@ export interface WalletCardProps {
 export function WalletCard({
   merchantName, programName, type, stampsRequired = 10, balance = 0, customerName, rewardTitle,
   backgroundColor = "#101828", foregroundColor = "#FFFFFF", labelColor = "#C6F36B", accentColor = "#C6F36B",
-  logoUrl, stripUrl, stampIcon = "coffee", serial, qr, className, compact, hideBarcode, milestones = [],
+  logoUrl, stripUrl, stampIcon = "coffee", stampImageUrl, serial, qr, className, compact, hideBarcode, milestones = [],
 }: WalletCardProps) {
   const total = Math.max(1, Math.min(stampsRequired ?? 10, 20));
   const filled = Math.min(balance, total);
@@ -89,15 +91,19 @@ export function WalletCard({
                 <span
                   key={i}
                   data-milestone={gift || undefined}
-                  className={cn("grid aspect-square place-items-center rounded-full border transition-all duration-500", gift && !on && "border-2 border-dashed")}
+                  className={cn("grid aspect-square place-items-center overflow-hidden rounded-full border transition-all duration-500", gift && !on && "border-2 border-dashed")}
                   style={{
                     borderColor: on ? accentColor : gift ? accentColor : `${foregroundColor}33`,
-                    backgroundColor: on ? accentColor : "transparent",
+                    backgroundColor: on ? (stampImageUrl && !gift ? "#FFFFFF" : accentColor) : "transparent",
                     color: on ? backgroundColor : gift ? accentColor : `${foregroundColor}55`,
                     transitionDelay: `${i * 40}ms`,
                   }}
                 >
-                  {gift ? <Gift className="size-[45%]" strokeWidth={2.2} /> : <StampIcon name={stampIcon} className="size-[45%]" strokeWidth={2.2} />}
+                  {gift ? <Gift className="size-[45%]" strokeWidth={2.2} />
+                    : stampImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={stampImageUrl} alt="" data-stamp-image className={cn("size-[78%] object-contain", !on && "opacity-30 grayscale")} />
+                    ) : <StampIcon name={stampIcon} className="size-[45%]" strokeWidth={2.2} />}
                 </span>
               );
             })}

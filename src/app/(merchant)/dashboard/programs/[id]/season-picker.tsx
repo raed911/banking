@@ -20,7 +20,7 @@ type Current = { season_theme: string | null; season_starts: string | null; seas
 export function SeasonPicker({ programId, canEdit, locale, merchantName, program, design, current }: {
   programId: string; canEdit: boolean; locale: string; merchantName: string;
   program: { name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; reward_title: string | null };
-  design: { logo_text: string | null; logo_path: string | null; stamp_icon: string } | null;
+  design: { logo_text: string | null; logo_path: string | null; stamp_icon: string; stamp_image_path?: string | null } | null;
   current: Current;
 }) {
   const t = useTranslations("programs.season");
@@ -108,7 +108,7 @@ export function SeasonPicker({ programId, canEdit, locale, merchantName, program
                 <WalletCard compact merchantName={design?.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
                   balance={program.type === "points" ? 340 : Math.ceil((program.stamps_required ?? 10) * 0.6)} customerName="Leila B." rewardTitle={program.reward_title}
                   backgroundColor={s.background_color} foregroundColor={s.foreground_color} labelColor={s.label_color} accentColor={s.accent_color}
-                  stampIcon={design?.stamp_icon} logoUrl={publicAssetUrl(design?.logo_path ?? null)} stripUrl={seasonBanner(theme as SeasonId)} serial="VY7K-29QM" />
+                  stampIcon={design?.stamp_icon} stampImageUrl={publicAssetUrl(design?.stamp_image_path ?? null)} logoUrl={publicAssetUrl(design?.logo_path ?? null)} stripUrl={seasonBanner(theme as SeasonId)} serial="VY7K-29QM" />
               ) : <p className="py-10 text-center text-sm text-fg-muted">{t("noneHint")}</p>}
             </div>
             {s && program.type !== "points" && <p className="mt-2 text-xs text-fg-muted">{t("stampsHint")}</p>}

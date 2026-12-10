@@ -65,6 +65,12 @@ describe("apple pass.json", () => {
     const onPhoto = stampStripSvg({ required: 8, balance: 3, background: "#101828", filled: "#C6F36B", empty: "#FFFFFF", icon: "star", backgroundImage: "data:image/png;base64,AA==" });
     expect(onPhoto.match(/fill-opacity="0.72"/g)).toHaveLength(5); // opaque backing behind empty stamps
   });
+  it("uses the merchant's own image on every stamp when set", () => {
+    const svg = stampStripSvg({ required: 8, balance: 3, background: "#101828", filled: "#C6F36B", empty: "#FFFFFF", icon: "star", iconImage: "data:image/png;base64,AA==" });
+    expect(svg.match(/<image href="data:image\/png;base64,AA=="/g)).toHaveLength(8);
+    expect(svg.match(/viewBox="0 0 24 24"/g)).toBeNull(); // the image replaces the icon
+    expect(svg.match(/opacity="0.3"/g)).toHaveLength(5); // faded on empty stamps
+  });
 });
 
 describe("pkpass packaging", () => {

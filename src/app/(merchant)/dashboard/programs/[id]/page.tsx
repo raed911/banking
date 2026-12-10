@@ -67,7 +67,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
             design={design ?? null} milestones={[...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0]} />
           <SeasonPicker programId={id} canEdit={manage} locale={membership.merchant.locale} merchantName={membership.merchant.name}
             program={{ name: program.name, type: program.type, stamps_required: program.stamps_required, reward_title: program.reward_title }}
-            design={design ? { logo_text: design.logo_text, logo_path: design.logo_path ?? membership.merchant.logo_path, stamp_icon: design.stamp_icon } : null}
+            design={design ? { logo_text: design.logo_text, logo_path: design.logo_path ?? membership.merchant.logo_path, stamp_icon: design.stamp_icon, stamp_image_path: design.stamp_image_path } : null}
             current={{ season_theme: design?.season_theme ?? null, season_starts: design?.season_starts ?? null, season_ends: design?.season_ends ?? null, season_message: design?.season_message ?? null }} />
           </div>
         )}

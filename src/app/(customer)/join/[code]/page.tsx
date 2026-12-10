@@ -61,7 +61,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
         <WalletCard compact hideBarcode className="max-w-[300px] animate-float" merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type}
           stampsRequired={program.stamps_required} balance={program.welcome_bonus} rewardTitle={program.reward_title}
           backgroundColor={design?.background_color} foregroundColor={design?.foreground_color} labelColor={design?.label_color} accentColor={design?.accent_color}
-          stampIcon={design?.stamp_icon} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)} />
+          stampIcon={design?.stamp_icon} stampImageUrl={publicAssetUrl(design?.stamp_image_path)} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)} />
       </div>
       <div className="relative mt-6 rounded-3xl border border-border bg-surface p-5 shadow-sm">
         {friend && (

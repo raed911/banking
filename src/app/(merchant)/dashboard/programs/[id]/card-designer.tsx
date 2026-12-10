@@ -20,7 +20,7 @@ import { presetsFor } from "@/lib/design-presets";
 import { partnerThemeVars } from "@/lib/brand/palette";
 import { useBrand } from "@/components/brand/brand-context";
 
-type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null };
+type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null; stamp_image_path: string | null };
 
 const COLOR_FIELDS = [["background_color", "background"], ["foreground_color", "foreground"], ["label_color", "label"], ["accent_color", "accent"]] as const;
 
@@ -33,15 +33,16 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
   const tf = useTranslations("programs");
   const brand = useBrand();
   const [state, action] = useActionState(saveDesign.bind(null, programId), null);
-  const [d, setD] = useState<Design>(design ?? { background_color: "#101828", foreground_color: "#FFFFFF", label_color: "#C6F36B", accent_color: "#C6F36B", stamp_icon: "coffee", logo_text: merchantName, logo_path: null, strip_path: null });
-  const [uploading, setUploading] = useState<"logo" | "strip" | null>(null);
+  const [d, setD] = useState<Design>(design ? { ...design, stamp_image_path: design.stamp_image_path ?? null } : { background_color: "#101828", foreground_color: "#FFFFFF", label_color: "#C6F36B", accent_color: "#C6F36B", stamp_icon: "coffee", logo_text: merchantName, logo_path: null, strip_path: null, stamp_image_path: null });
+  const [uploading, setUploading] = useState<"logo" | "strip" | "stamp" | null>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const stripRef = useRef<HTMLInputElement>(null);
+  const stampRef = useRef<HTMLInputElement>(null);
   const [group, setGroup] = useState<StampIconGroup>(() => (Object.keys(STAMP_ICON_GROUPS) as StampIconGroup[]).find((g) => (STAMP_ICON_GROUPS[g] as readonly string[]).includes(design?.stamp_icon ?? "coffee")) ?? "favorites");
   const set = <K extends keyof Design>(k: K, v: Design[K]) => setD((p) => ({ ...p, [k]: v }));
   const lowContrast = contrastRatio(d.background_color, d.foreground_color) < 4.5;
 
-  async function upload(kind: "logo" | "strip", file: File | undefined) {
+  async function upload(kind: "logo" | "strip" | "stamp", file: File | undefined) {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) return toast.error(t("uploadError"));
     setUploading(kind);
@@ -50,7 +51,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
     const { error } = await createClient().storage.from(BRAND_BUCKET).upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
     setUploading(null);
     if (error) return toast.error(t("uploadError"));
-    set(kind === "logo" ? "logo_path" : "strip_path", path);
+    set(kind === "logo" ? "logo_path" : kind === "stamp" ? "stamp_image_path" : "strip_path", path);
   }
 
   return (
@@ -89,6 +90,28 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
           <Card>
             <CardHeader><CardTitle>{t("icon")}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border-strong p-3">
+                <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-dashed border-border-strong bg-white">
+                  {d.stamp_image_path ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={publicAssetUrl(d.stamp_image_path)!} alt="" className="size-[80%] object-contain" />
+                  ) : <ImagePlus className="size-5 text-fg-subtle" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">{t("stampImage")}</div>
+                  <div className="text-xs text-fg-muted">{t("stampImageHint")}</div>
+                </div>
+                {canEdit && (
+                  <div className="flex gap-2">
+                    <input ref={stampRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" data-testid="stamp-image-input" onChange={(e) => upload("stamp", e.target.files?.[0])} />
+                    <button type="button" onClick={() => stampRef.current?.click()} disabled={!!uploading} className="h-9 rounded-lg border border-border-strong px-3 text-sm font-medium transition hover:bg-surface-muted disabled:opacity-50">
+                      {uploading === "stamp" ? t("uploading") : d.stamp_image_path ? t("replace") : t("stampImageUse")}
+                    </button>
+                    {d.stamp_image_path && <button type="button" onClick={() => set("stamp_image_path", null)} className="grid size-9 place-items-center rounded-lg text-fg-muted transition hover:bg-danger-50 hover:text-danger-500" aria-label={t("remove")}><Trash2 className="size-4" /></button>}
+                  </div>
+                )}
+              </div>
+              <div className={cn("space-y-4", d.stamp_image_path && "pointer-events-none opacity-40")} aria-disabled={!!d.stamp_image_path}>
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t("icon")}>
                 {(Object.keys(STAMP_ICON_GROUPS) as StampIconGroup[]).map((g) => (
                   <button type="button" key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
@@ -104,6 +127,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
                     <StampIcon name={key} className="size-5" />
                   </button>
                 ))}
+              </div>
               </div>
             </CardContent>
           </Card>
@@ -148,7 +172,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
           <WalletCard merchantName={d.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
             balance={program.type === "points" ? 340 : Math.ceil((program.stamps_required ?? 10) * 0.6)} customerName="Leila B." rewardTitle={program.reward_title}
             backgroundColor={d.background_color} foregroundColor={d.foreground_color} labelColor={d.label_color} accentColor={d.accent_color}
-            stampIcon={d.stamp_icon} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
+            stampIcon={d.stamp_icon} stampImageUrl={publicAssetUrl(d.stamp_image_path)} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
         </div>
       </div>
     </ActionForm>

@@ -285,7 +285,10 @@
         "health": "صحة",
         "services": "خدمات",
         "symbols": "رموز"
-      }
+      },
+      "stampImage": "صورتك كختم",
+      "stampImageHint": "شعار مربع (يفضل PNG بخلفية شفافة)، 2 ميغابايت كحد أقصى. يحل محل الأيقونة.",
+      "stampImageUse": "استعمل صورتي"
     },
     "rewards": {
       "title": "المكافآت",

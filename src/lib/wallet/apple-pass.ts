@@ -116,7 +116,7 @@ export function buildPassJson(ctx: ApplePassContext, card: ApplePassCard) {
  */
 const GIFT_SVG = '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>';
 
-export function stampStripSvg(opts: { required: number; balance: number; background: string; filled: string; empty: string; icon?: string | null; backgroundImage?: string; milestones?: number[] }) {
+export function stampStripSvg(opts: { required: number; balance: number; background: string; filled: string; empty: string; icon?: string | null; iconImage?: string; backgroundImage?: string; milestones?: number[] }) {
   const W = 1125, H = 369;
   const n = Math.max(1, Math.min(opts.required, 20));
   const rows = n <= 6 ? 1 : 2;
@@ -126,6 +126,11 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
   const totalH = rows * d + (rows - 1) * gap;
   const photo = !!opts.backgroundImage;
   const iconInner = STAMP_ICON_SVG[opts.icon ?? ""] ?? null;
+  // the merchant's own image as the stamp: fits inside the disc (square inscribed in the circle)
+  const picture = (cx: number, cy: number, r: number, opacity: number) => {
+    const size = r * 1.36;
+    return `<image href="${opts.iconImage}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
+  };
   const glyph = (cx: number, cy: number, r: number, color: string, opacity: number, gift = false) => {
     const size = r * 0.95;
     if (gift) return `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${GIFT_SVG}</svg>`;
@@ -144,7 +149,9 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
     const cy = (H - totalH) / 2 + row * (d + gap) + d / 2;
     const r = d / 2;
     const gift = (opts.milestones ?? []).includes(i + 1);
-    if (i < opts.balance) {
+    if (i < opts.balance && opts.iconImage && !gift) {
+      circles += `<circle cx="${cx}" cy="${cy}" r="${r - 3}" fill="#FFFFFF" stroke="${opts.filled}" stroke-width="6"/>` + picture(cx, cy, r, 1);
+    } else if (i < opts.balance) {
       circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${opts.filled}"${photo ? ` stroke="${opts.background}" stroke-width="6"` : ""}/>` + glyph(cx, cy, r, opts.background, 1, gift);
     } else if (gift) {
       // a gift on the way: dashed ring + gift icon in the accent colour
@@ -154,7 +161,7 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
     } else {
       circles += (photo ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${opts.background}" fill-opacity="0.72"/>` : "")
         + `<circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="${opts.empty}" stroke-opacity="${photo ? 0.9 : 0.45}" stroke-width="6"/>`
-        + (iconInner ? glyph(cx, cy, r, opts.empty, photo ? 0.6 : 0.35) : "");
+        + (opts.iconImage ? picture(cx, cy, r, photo ? 0.45 : 0.3) : iconInner ? glyph(cx, cy, r, opts.empty, photo ? 0.6 : 0.35) : "");
     }
   }
   const bg = photo

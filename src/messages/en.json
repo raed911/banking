@@ -285,7 +285,10 @@
         "health": "Health",
         "services": "Services",
         "symbols": "Symbols"
-      }
+      },
+      "stampImage": "Your image as the stamp",
+      "stampImageHint": "Square logo (transparent PNG works best), 2 MB max. Replaces the icon.",
+      "stampImageUse": "Use my image"
     },
     "rewards": {
       "title": "Rewards",

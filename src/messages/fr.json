@@ -285,7 +285,10 @@
         "health": "Santé",
         "services": "Services",
         "symbols": "Symboles"
-      }
+      },
+      "stampImage": "Votre image comme tampon",
+      "stampImageHint": "Logo carré (PNG transparent idéal), 2 Mo max. Remplace l'icône.",
+      "stampImageUse": "Utiliser mon image"
     },
     "rewards": {
       "title": "Récompenses",

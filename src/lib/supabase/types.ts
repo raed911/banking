@@ -660,6 +660,7 @@ export type Database = {
           season_theme: string | null
           secondary_fields: NonNullable<Json>
           stamp_icon: string
+          stamp_image_path: string | null
           strip_path: string | null
           updated_at: string
         }
@@ -684,6 +685,7 @@ export type Database = {
           season_theme?: string | null
           secondary_fields?: NonNullable<Json>
           stamp_icon?: string
+          stamp_image_path?: string | null
           strip_path?: string | null
           updated_at?: string
         }
@@ -707,6 +709,7 @@ export type Database = {
           season_theme?: string | null
           secondary_fields?: NonNullable<Json>
           stamp_icon?: string
+          stamp_image_path?: string | null
           strip_path?: string | null
           updated_at?: string
         }

@@ -75,10 +75,10 @@ export async function setProgramStatus(programId: string, status: "active" | "pa
 export async function saveDesign(programId: string, _: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId } = await requireMerchant("programs.manage");
   const raw = Object.fromEntries(form);
-  const parsed = designSchema.safeParse({ ...raw, logo_path: raw.logo_path || null, strip_path: raw.strip_path || null });
+  const parsed = designSchema.safeParse({ ...raw, logo_path: raw.logo_path || null, strip_path: raw.strip_path || null, stamp_image_path: raw.stamp_image_path || null });
   if (!parsed.success) return { error: "validation", fieldErrors: fieldErrorsFrom(parsed.error) };
   // asset paths must live in this merchant's folder
-  for (const p of [parsed.data.logo_path, parsed.data.strip_path]) if (p && !p.startsWith(`${merchantId}/`)) return { error: "forbidden" };
+  for (const p of [parsed.data.logo_path, parsed.data.strip_path, parsed.data.stamp_image_path]) if (p && !p.startsWith(`${merchantId}/`)) return { error: "forbidden" };
   const supabase = await createClient();
   const { error } = await supabase.from("card_designs").upsert({ program_id: id.parse(programId), merchant_id: merchantId, ...parsed.data, logo_text: parsed.data.logo_text || null });
   if (error) return { error: "generic" };
