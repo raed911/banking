@@ -19,7 +19,7 @@ test("merchant builds an audience and sends an email campaign (test addresses ar
     await page.locator("#cp-name").fill("Bienvenue");
     await page.getByRole("button", { name: /^email$/i }).click();
     await page.locator("#cp-seg").selectOption("all");
-    await expect(page.getByText(/^1 (destinataires|recipients)/)).toBeVisible();
+    await expect(page.getByText(/^1 (destinataire|recipient)$/)).toBeVisible();
     await page.locator("#cp-subj").fill("Un cadeau pour vous");
     await page.locator("#cp-body").fill("Bonjour {prenom}, un café vous attend.");
     await page.getByRole("button", { name: /programmer l'envoi|schedule sending/i }).click();
