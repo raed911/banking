@@ -87,14 +87,15 @@ export function WalletCard({
             {Array.from({ length: total }, (_, i) => {
               const on = i < filled;
               const gift = milestones.includes(i + 1);
+              const bare = !!stampImageUrl && !gift; // the merchant's own image is drawn as is, no disc behind it
               return (
                 <span
                   key={i}
                   data-milestone={gift || undefined}
-                  className={cn("grid aspect-square place-items-center overflow-hidden rounded-full border transition-all duration-500", gift && !on && "border-2 border-dashed")}
+                  className={cn("grid aspect-square place-items-center overflow-hidden rounded-full border transition-all duration-500", gift && !on && "border-2 border-dashed", bare && "border-0")}
                   style={{
                     borderColor: on ? accentColor : gift ? accentColor : `${foregroundColor}33`,
-                    backgroundColor: on ? (stampImageUrl && !gift ? "#FFFFFF" : accentColor) : "transparent",
+                    backgroundColor: on && !bare ? accentColor : "transparent",
                     color: on ? backgroundColor : gift ? accentColor : `${foregroundColor}55`,
                     transitionDelay: `${i * 40}ms`,
                   }}
@@ -102,7 +103,7 @@ export function WalletCard({
                   {gift ? <Gift className="size-[45%]" strokeWidth={2.2} />
                     : stampImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={stampImageUrl} alt="" data-stamp-image className={cn("size-[78%] object-contain", !on && "opacity-30 grayscale")} />
+                      <img src={stampImageUrl} alt="" data-stamp-image className={cn("size-[92%] object-contain", !on && "opacity-30 grayscale")} />
                     ) : <StampIcon name={stampIcon} className="size-[45%]" strokeWidth={2.2} />}
                 </span>
               );

@@ -126,9 +126,9 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
   const totalH = rows * d + (rows - 1) * gap;
   const photo = !!opts.backgroundImage;
   const iconInner = STAMP_ICON_SVG[opts.icon ?? ""] ?? null;
-  // the merchant's own image as the stamp: fits inside the disc (square inscribed in the circle)
+  // the merchant's own image as the stamp, drawn as is (no disc behind it)
   const picture = (cx: number, cy: number, r: number, opacity: number) => {
-    const size = r * 1.36;
+    const size = r * 1.9;
     return `<image href="${opts.iconImage}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
   };
   const glyph = (cx: number, cy: number, r: number, color: string, opacity: number, gift = false) => {
@@ -150,7 +150,7 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
     const r = d / 2;
     const gift = (opts.milestones ?? []).includes(i + 1);
     if (i < opts.balance && opts.iconImage && !gift) {
-      circles += `<circle cx="${cx}" cy="${cy}" r="${r - 3}" fill="#FFFFFF" stroke="${opts.filled}" stroke-width="6"/>` + picture(cx, cy, r, 1);
+      circles += picture(cx, cy, r, 1);
     } else if (i < opts.balance) {
       circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${opts.filled}"${photo ? ` stroke="${opts.background}" stroke-width="6"` : ""}/>` + glyph(cx, cy, r, opts.background, 1, gift);
     } else if (gift) {
@@ -158,10 +158,12 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
       circles += (photo ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${opts.background}" fill-opacity="0.72"/>` : "")
         + `<circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="${opts.filled}" stroke-width="7" stroke-dasharray="14 10"/>`
         + glyph(cx, cy, r, opts.filled, 1, true);
+    } else if (opts.iconImage) {
+      circles += picture(cx, cy, r, photo ? 0.45 : 0.3);
     } else {
       circles += (photo ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${opts.background}" fill-opacity="0.72"/>` : "")
         + `<circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="${opts.empty}" stroke-opacity="${photo ? 0.9 : 0.45}" stroke-width="6"/>`
-        + (opts.iconImage ? picture(cx, cy, r, photo ? 0.45 : 0.3) : iconInner ? glyph(cx, cy, r, opts.empty, photo ? 0.6 : 0.35) : "");
+        + (iconInner ? glyph(cx, cy, r, opts.empty, photo ? 0.6 : 0.35) : "");
     }
   }
   const bg = photo

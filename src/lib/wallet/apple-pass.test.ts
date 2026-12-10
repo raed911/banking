@@ -70,6 +70,7 @@ describe("apple pass.json", () => {
     expect(svg.match(/<image href="data:image\/png;base64,AA=="/g)).toHaveLength(8);
     expect(svg.match(/viewBox="0 0 24 24"/g)).toBeNull(); // the image replaces the icon
     expect(svg.match(/opacity="0.3"/g)).toHaveLength(5); // faded on empty stamps
+    expect(svg.match(/<circle/g)).toBeNull(); // drawn as is: no disc or ring behind the image
   });
 });
 
