@@ -79,7 +79,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const [{ data: m }, { data: p }, { data: rawDesign }, { data: locs }, { data: camps }] = await Promise.all([
     db.from("merchants").select("id, name, locale, timezone, logo_path, maps_url, review_url").eq("id", card.merchant_id).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", card.program_id).single(),
-    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, stamp_image_path, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message").eq("program_id", card.program_id).maybeSingle(),
+    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, stamp_image_path, background_glow, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message").eq("program_id", card.program_id).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", card.merchant_id),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", card.merchant_id).eq("status", "active"),
   ]);
@@ -120,7 +120,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
     const stampPic = await download(d?.stamp_image_path);
     const iconImage = stampPic ? `data:image/png;base64,${(await sharp(stampPic).resize(256, 256, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()).toString("base64")}` : undefined;
     const { data: ms } = await db.from("rewards").select("cost").eq("program_id", card.program_id).eq("is_milestone", true).eq("is_active", true);
-    strip = await sharp(Buffer.from(stampStripSvg({ milestones: [...(ms ?? []).map((x) => x.cost), p!.stamps_required], required: p!.stamps_required, balance: card.balance, background: bg, filled: d?.accent_color ?? d?.label_color ?? "#C6F36B", empty: d?.foreground_color ?? "#FFFFFF", icon: d?.stamp_icon ?? "coffee", iconImage, backgroundImage: bgData }))).png().toBuffer();
+    strip = await sharp(Buffer.from(stampStripSvg({ milestones: [...(ms ?? []).map((x) => x.cost), p!.stamps_required], required: p!.stamps_required, balance: card.balance, background: bg, filled: d?.accent_color ?? d?.label_color ?? "#C6F36B", empty: d?.foreground_color ?? "#FFFFFF", icon: d?.stamp_icon ?? "coffee", iconImage, backgroundImage: bgData, glow: !!d?.background_glow }))).png().toBuffer();
   } else if (stripImage) {
     strip = await sharp(stripImage).resize(1125, 369, { fit: "cover" }).png().toBuffer();
   }

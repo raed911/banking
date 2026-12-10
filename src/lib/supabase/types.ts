@@ -644,6 +644,7 @@ export type Database = {
           accent_color: string
           back_fields: NonNullable<Json>
           background_color: string
+          background_glow: boolean
           barcode_format: string
           foreground_color: string
           header_label: string | null
@@ -669,6 +670,7 @@ export type Database = {
           accent_color?: string
           back_fields?: NonNullable<Json>
           background_color?: string
+          background_glow?: boolean
           barcode_format?: string
           foreground_color?: string
           header_label?: string | null
@@ -693,6 +695,7 @@ export type Database = {
           accent_color?: string
           back_fields?: NonNullable<Json>
           background_color?: string
+          background_glow?: boolean
           barcode_format?: string
           foreground_color?: string
           header_label?: string | null

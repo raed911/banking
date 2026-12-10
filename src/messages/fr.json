@@ -288,7 +288,9 @@
       },
       "stampImage": "Votre image comme tampon",
       "stampImageHint": "Logo carré (PNG transparent idéal), 2 Mo max. Remplace l'icône.",
-      "stampImageUse": "Utiliser mon image"
+      "stampImageUse": "Utiliser mon image",
+      "glow": "Dégradé derrière les tampons",
+      "glowHint": "Un halo doux, aussi dans Apple Wallet."
     },
     "rewards": {
       "title": "Récompenses",

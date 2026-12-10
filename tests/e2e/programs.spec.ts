@@ -19,12 +19,15 @@ test("create a stamp program, design the card, manage rewards and sign-up link",
     await page.getByRole("button", { name: "Espresso" }).click();
     await page.getByRole("tab", { name: /Beauté|Beauty/ }).click();
     await page.getByRole("button", { name: "flower", exact: true }).click();
+    await page.getByTestId("glow-switch").click();
+    await expect(page.locator("[data-glow]")).toBeVisible(); // live preview shows the gradient
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/icons-${test.info().project.name}.png` });
     await page.getByRole("button", { name: /enregistrer|save/i }).first().click();
     await expect(page.getByRole("status")).toBeVisible();
     const programId = page.url().match(/programs\/([0-9a-f-]{36})/)![1]!;
-    const { data: design } = await admin().from("card_designs").select("stamp_icon").eq("program_id", programId).single();
+    const { data: design } = await admin().from("card_designs").select("stamp_icon, background_glow").eq("program_id", programId).single();
     expect(design?.stamp_icon).toBe("flower");
+    expect(design?.background_glow).toBe(true);
 
     // default reward exists with cost 8
     await page.goto(page.url().split("?")[0] + "?tab=rewards");

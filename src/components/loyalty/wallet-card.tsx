@@ -1,6 +1,7 @@
 import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STAMP_ICON_SVG } from "@/lib/wallet/stamp-icons";
+import { glowColor } from "@/lib/wallet/glow";
 
 /** One stamp icon from the shared catalogue (same artwork as on the Apple Wallet strip). Static, trusted markup. */
 export function StampIcon({ name, className, strokeWidth = 2 }: { name: string; className?: string; strokeWidth?: number }) {
@@ -27,6 +28,8 @@ export interface WalletCardProps {
   stampIcon?: string;
   /** merchant's own image used as the stamp (replaces the catalogue icon) */
   stampImageUrl?: string | null;
+  /** soft radial gradient behind the stamps (same as the Apple strip) */
+  glow?: boolean | null;
   serial?: string;
   qr?: React.ReactNode;
   className?: string;
@@ -40,7 +43,7 @@ export interface WalletCardProps {
 export function WalletCard({
   merchantName, programName, type, stampsRequired = 10, balance = 0, customerName, rewardTitle,
   backgroundColor = "#101828", foregroundColor = "#FFFFFF", labelColor = "#C6F36B", accentColor = "#C6F36B",
-  logoUrl, stripUrl, stampIcon = "coffee", stampImageUrl, serial, qr, className, compact, hideBarcode, milestones = [],
+  logoUrl, stripUrl, stampIcon = "coffee", stampImageUrl, glow, serial, qr, className, compact, hideBarcode, milestones = [],
 }: WalletCardProps) {
   const total = Math.max(1, Math.min(stampsRequired ?? 10, 20));
   const filled = Math.min(balance, total);
@@ -83,7 +86,8 @@ export function WalletCard({
             <span className="mt-1 text-xs opacity-70">points disponibles</span>
           </div>
         ) : (
-          <div className={cn("grid gap-2 px-5 py-3", total <= 6 ? "grid-cols-6" : total <= 10 ? "grid-cols-5" : "grid-cols-7")} aria-label={`${filled} sur ${total}`}>
+          <div className={cn("grid gap-2 px-5 py-3", total <= 6 ? "grid-cols-6" : total <= 10 ? "grid-cols-5" : "grid-cols-7")} aria-label={`${filled} sur ${total}`}
+            data-glow={glow || undefined} style={glow ? { background: `radial-gradient(65% 65% at 50% 50%, ${glowColor(backgroundColor)}, ${backgroundColor} 75%)` } : undefined}>
             {Array.from({ length: total }, (_, i) => {
               const on = i < filled;
               const gift = milestones.includes(i + 1);

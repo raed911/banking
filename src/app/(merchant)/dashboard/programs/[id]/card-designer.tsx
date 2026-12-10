@@ -19,8 +19,9 @@ import { cn } from "@/lib/utils";
 import { presetsFor } from "@/lib/design-presets";
 import { partnerThemeVars } from "@/lib/brand/palette";
 import { useBrand } from "@/components/brand/brand-context";
+import { Switch } from "@/components/ui/switch";
 
-type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null; stamp_image_path: string | null };
+type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null; stamp_image_path: string | null; background_glow: boolean };
 
 const COLOR_FIELDS = [["background_color", "background"], ["foreground_color", "foreground"], ["label_color", "label"], ["accent_color", "accent"]] as const;
 
@@ -33,7 +34,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
   const tf = useTranslations("programs");
   const brand = useBrand();
   const [state, action] = useActionState(saveDesign.bind(null, programId), null);
-  const [d, setD] = useState<Design>(design ? { ...design, stamp_image_path: design.stamp_image_path ?? null } : { background_color: "#101828", foreground_color: "#FFFFFF", label_color: "#C6F36B", accent_color: "#C6F36B", stamp_icon: "coffee", logo_text: merchantName, logo_path: null, strip_path: null, stamp_image_path: null });
+  const [d, setD] = useState<Design>(design ? { ...design, stamp_image_path: design.stamp_image_path ?? null, background_glow: !!design.background_glow } : { background_color: "#101828", foreground_color: "#FFFFFF", label_color: "#C6F36B", accent_color: "#C6F36B", stamp_icon: "coffee", logo_text: merchantName, logo_path: null, strip_path: null, stamp_image_path: null, background_glow: false });
   const [uploading, setUploading] = useState<"logo" | "strip" | "stamp" | null>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const stripRef = useRef<HTMLInputElement>(null);
@@ -56,7 +57,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
 
   return (
     <ActionForm action={action} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-      {Object.entries(d).map(([k, v]) => <input key={k} type="hidden" name={k} value={v ?? ""} />)}
+      {Object.entries(d).map(([k, v]) => <input key={k} type="hidden" name={k} value={typeof v === "boolean" ? String(v) : v ?? ""} />)}
       <div className="min-w-0 space-y-6">
         <FormAlert>{state?.error ? tf(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
         <FormAlert tone="success">{state?.ok ? tf("form.saved") : null}</FormAlert>
@@ -82,6 +83,12 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
                 </label>
               ))}
             </div>
+            {program.type !== "points" && (
+              <label className="flex items-center justify-between gap-4 rounded-xl border border-border-strong p-3">
+                <span className="min-w-0"><span className="block text-sm font-medium">{t("glow")}</span><span className="block text-xs text-fg-muted">{t("glowHint")}</span></span>
+                <Switch checked={d.background_glow} disabled={!canEdit} onCheckedChange={(v) => set("background_glow", v)} data-testid="glow-switch" />
+              </label>
+            )}
             {lowContrast && <p className="flex items-center gap-2 text-sm text-warning-700"><AlertTriangle className="size-4" />{t("contrastWarn")}</p>}
           </CardContent>
         </Card>
@@ -172,7 +179,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
           <WalletCard merchantName={d.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
             balance={program.type === "points" ? 340 : Math.ceil((program.stamps_required ?? 10) * 0.6)} customerName="Leila B." rewardTitle={program.reward_title}
             backgroundColor={d.background_color} foregroundColor={d.foreground_color} labelColor={d.label_color} accentColor={d.accent_color}
-            stampIcon={d.stamp_icon} stampImageUrl={publicAssetUrl(d.stamp_image_path)} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
+            stampIcon={d.stamp_icon} stampImageUrl={publicAssetUrl(d.stamp_image_path)} glow={d.background_glow} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />
         </div>
       </div>
     </ActionForm>

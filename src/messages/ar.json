@@ -288,7 +288,9 @@
       },
       "stampImage": "صورتك كختم",
       "stampImageHint": "شعار مربع (يفضل PNG بخلفية شفافة)، 2 ميغابايت كحد أقصى. يحل محل الأيقونة.",
-      "stampImageUse": "استعمل صورتي"
+      "stampImageUse": "استعمل صورتي",
+      "glow": "تدرّج خلف الطوابع",
+      "glowHint": "هالة ناعمة، تظهر أيضاً في Apple Wallet."
     },
     "rewards": {
       "title": "المكافآت",

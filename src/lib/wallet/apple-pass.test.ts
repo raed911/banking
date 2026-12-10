@@ -6,6 +6,7 @@ import { join } from "node:path";
 import forge from "node-forge";
 import { buildPassJson, packagePass, progressText, sha1Hex, stampStripSvg, type ApplePassContext } from "./apple-pass";
 import { crc32, unzipStore } from "./zip";
+import { glowColor } from "./glow";
 
 function selfSigned(subject: { name?: string; shortName?: string; type?: string; value: string }[]) {
   const keys = forge.pki.rsa.generateKeyPair(1024);
@@ -71,6 +72,14 @@ describe("apple pass.json", () => {
     expect(svg.match(/viewBox="0 0 24 24"/g)).toBeNull(); // the image replaces the icon
     expect(svg.match(/opacity="0.3"/g)).toHaveLength(5); // faded on empty stamps
     expect(svg.match(/<circle/g)).toBeNull(); // drawn as is: no disc or ring behind the image
+  });
+  it("adds a glow that fades into the card colour", () => {
+    const svg = stampStripSvg({ required: 8, balance: 3, background: "#1E4FA0", filled: "#F7941D", empty: "#FFFFFF", glow: true });
+    expect(svg).toContain('<radialGradient id="glow"');
+    expect(svg).toContain(`stop-color="${glowColor("#1E4FA0")}"`);
+    expect(svg).toContain('<stop offset="0.75" stop-color="#1E4FA0"/>');
+    expect(glowColor("#000000")).toBe("#383838");
+    expect(glowColor("nope")).toBe("nope");
   });
 });
 

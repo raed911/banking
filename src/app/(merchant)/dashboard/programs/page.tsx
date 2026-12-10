@@ -41,7 +41,7 @@ export default async function ProgramsPage() {
                   <WalletCard compact className="max-w-[280px] transition-transform duration-500 group-hover:rotate-[-1.5deg] group-hover:scale-[1.02]"
                     merchantName={d?.logo_text || membership.merchant.name} programName={p.name} type={p.type} stampsRequired={p.stamps_required}
                     balance={p.type === "points" ? 120 : Math.ceil((p.stamps_required ?? 10) * 0.6)} backgroundColor={d?.background_color} foregroundColor={d?.foreground_color}
-                    labelColor={d?.label_color} accentColor={d?.accent_color} stampIcon={d?.stamp_icon} stampImageUrl={publicAssetUrl(d?.stamp_image_path)} logoUrl={publicAssetUrl(d?.logo_path)} stripUrl={publicAssetUrl(d?.strip_path)} />
+                    labelColor={d?.label_color} accentColor={d?.accent_color} stampIcon={d?.stamp_icon} stampImageUrl={publicAssetUrl(d?.stamp_image_path)} glow={d?.background_glow} logoUrl={publicAssetUrl(d?.logo_path)} stripUrl={publicAssetUrl(d?.strip_path)} />
                 </div>
                 <div className="mt-4 flex items-start justify-between gap-3 px-1">
                   <div className="min-w-0">

@@ -288,7 +288,9 @@
       },
       "stampImage": "Your image as the stamp",
       "stampImageHint": "Square logo (transparent PNG works best), 2 MB max. Replaces the icon.",
-      "stampImageUse": "Use my image"
+      "stampImageUse": "Use my image",
+      "glow": "Gradient behind the stamps",
+      "glowHint": "A soft glow, also in Apple Wallet."
     },
     "rewards": {
       "title": "Rewards",

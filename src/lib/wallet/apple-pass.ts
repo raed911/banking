@@ -3,6 +3,7 @@ import forge from "node-forge";
 import { appleRelevance, type ActiveLocationCampaign, type GeoLocation } from "./relevance";
 import { zipStore } from "./zip";
 import { STAMP_ICON_SVG } from "./stamp-icons";
+import { glowColor } from "./glow";
 
 /**
  * Apple Wallet (PassKit) — pure builders, no network:
@@ -116,7 +117,7 @@ export function buildPassJson(ctx: ApplePassContext, card: ApplePassCard) {
  */
 const GIFT_SVG = '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>';
 
-export function stampStripSvg(opts: { required: number; balance: number; background: string; filled: string; empty: string; icon?: string | null; iconImage?: string; backgroundImage?: string; milestones?: number[] }) {
+export function stampStripSvg(opts: { required: number; balance: number; background: string; filled: string; empty: string; icon?: string | null; iconImage?: string; backgroundImage?: string; glow?: boolean; milestones?: number[] }) {
   const W = 1125, H = 369;
   const n = Math.max(1, Math.min(opts.required, 20));
   const rows = n <= 6 ? 1 : 2;
@@ -168,7 +169,10 @@ export function stampStripSvg(opts: { required: number; balance: number; backgro
   }
   const bg = photo
     ? `<image href="${opts.backgroundImage}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="${W}" height="${H}" fill="${opts.background}" fill-opacity="0.25"/>`
-    : `<rect width="${W}" height="${H}" fill="${opts.background}"/>`;
+    : opts.glow
+      // lighter centre fading to the card colour well before the edges, so the strip blends into the rest of the pass
+      ? `<defs><radialGradient id="glow" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="${glowColor(opts.background)}"/><stop offset="0.75" stop-color="${opts.background}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#glow)"/>`
+      : `<rect width="${W}" height="${H}" fill="${opts.background}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${circles}</svg>`;
 }
 

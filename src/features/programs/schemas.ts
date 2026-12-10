@@ -30,6 +30,7 @@ export const designSchema = z.object({
   logo_path: z.string().max(300).nullable().optional(),
   strip_path: z.string().max(300).nullable().optional(),
   stamp_image_path: z.string().max(300).nullable().optional(),
+  background_glow: z.preprocess((v) => v === true || v === "true" || v === "on", z.boolean()).optional(),
 });
 
 export const seasonSchema = z.object({
