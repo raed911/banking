@@ -41,7 +41,7 @@ export function buildLoyaltyObject(objectId: string, classId: string, ctx: PassC
   const L = lang(ctx.merchant.locale);
   const p = ctx.program;
   const progress = p.type !== "points" && p.stamps_required ? `${Math.min(card.balance, p.stamps_required)} / ${p.stamps_required}` : String(card.balance);
-  const rel = googleRelevance(ctx.locations, { campaign: ctx.campaign, campaignHeader: ctx.merchant.name });
+  const rel = googleRelevance(ctx.locations, { campaign: ctx.campaign, campaignHeader: ctx.merchant.name, prenom: card.customerName });
   return {
     id: objectId,
     classId,

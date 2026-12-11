@@ -34,7 +34,7 @@ function CampaignForm({ c, locations, programs, coupons, onDone }: { c: Campaign
     <ActionForm action={action} onSubmit={toIso} className="space-y-4">
       <FormAlert>{state?.error ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
       <Field label={t("name")} htmlFor="lc-name"><Input id="lc-name" name="name" required maxLength={80} defaultValue={c?.name} placeholder={t("namePlaceholder")} /></Field>
-      <Field label={t("message")} htmlFor="lc-msg" hint={`${message.length}/120`}><Input id="lc-msg" name="message" required minLength={3} maxLength={120} value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
+      <Field label={t("message")} htmlFor="lc-msg" hint={`${message.length}/120 · ${String(t.raw("tokensHint"))}`}><Input id="lc-msg" name="message" required minLength={3} maxLength={120} value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("starts")} htmlFor="lc-s"><Input id="lc-s" name="starts_at_local" type="datetime-local" required defaultValue={defaults.start} /></Field>
         <Field label={t("ends")} htmlFor="lc-e"><Input id="lc-e" name="ends_at_local" type="datetime-local" required defaultValue={defaults.end} /></Field>

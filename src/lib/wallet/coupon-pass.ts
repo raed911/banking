@@ -71,7 +71,7 @@ export type CouponPassData = {
 export function buildCouponPassJson(ctx: CouponPassContext, c: CouponPassData) {
   const l = lang(ctx.merchant.locale);
   const url = `${ctx.appUrl}/k/${c.public_token}`;
-  const rel = c.status === "active" ? appleRelevance(ctx.locations, { merchantName: ctx.merchant.name, campaign: null }) : {};
+  const rel = c.status === "active" ? appleRelevance(ctx.locations, { merchantName: ctx.merchant.name, campaign: null, prenom: c.customerName }) : {};
   return {
     formatVersion: 1,
     passTypeIdentifier: ctx.passTypeIdentifier,

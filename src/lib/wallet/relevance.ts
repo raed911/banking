@@ -36,24 +36,39 @@ export function currentCampaign(campaigns: (ActiveLocationCampaign & { status: s
     .sort((a, b) => +new Date(b.starts_at) - +new Date(a.starts_at))[0] ?? null;
 }
 
-export function appleRelevance(locations: GeoLocation[], opts: { merchantName: string; campaign?: ActiveLocationCampaign | null }) {
+/**
+ * A one-line proximity text with the campaign tokens: {prenom} (the customer's first name, capitalised) and
+ * {commerce}. Without a first name the token goes away with its comma ("{prenom}, Tahiti est…" → "Tahiti est…").
+ */
+export function proximityText(tpl: string, vars: { prenom?: string | null; commerce: string }) {
+  const name = (vars.prenom ?? "").trim().replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, c: string) => sep + c.toUpperCase());
+  let s = tpl;
+  if (name) s = s.replaceAll("{prenom}", name);
+  // no name: drop the token with its comma; a sentence that started with it gets its capital back
+  else s = s.replace(/\{prenom\}\s*[,،]?\s*(\p{L})?/gu, (_m, next: string | undefined, at: number, all: string) =>
+    next ? (/[\p{L}\p{N}]/u.test(all.slice(0, at)) ? next : next.toUpperCase()) : "");
+  return s.replaceAll("{commerce}", vars.commerce).replace(/ {2,}/g, " ").trim().slice(0, 150);
+}
+
+export function appleRelevance(locations: GeoLocation[], opts: { merchantName: string; campaign?: ActiveLocationCampaign | null; prenom?: string | null }) {
   const list = eligibleLocations(locations, opts.campaign);
   if (!list.length) return {};
   const inCampaign = new Set(opts.campaign?.location_ids ?? []);
-  const text = (l: GeoLocation) => (inCampaign.has(l.id) ? opts.campaign!.message : l.geo_message || `${opts.merchantName} · ${l.name}`).slice(0, 120);
+  const text = (l: GeoLocation) => proximityText(inCampaign.has(l.id) ? opts.campaign!.message : l.geo_message || `${opts.merchantName} · ${l.name}`, { prenom: opts.prenom, commerce: opts.merchantName });
   return {
     locations: list.map((l): AppleLocation => ({ latitude: round6(l.latitude), longitude: round6(l.longitude), relevantText: text(l) })),
     maxDistance: Math.max(...list.map((l) => l.geo_radius_m)),
   };
 }
 
-export function googleRelevance(locations: GeoLocation[], opts: { campaign?: ActiveLocationCampaign | null; campaignHeader?: string }) {
+/** `campaignHeader` is the merchant name (the message header and {commerce}); the class has no customer, so no `prenom`. */
+export function googleRelevance(locations: GeoLocation[], opts: { campaign?: ActiveLocationCampaign | null; campaignHeader?: string; prenom?: string | null }) {
   const list = eligibleLocations(locations, opts.campaign);
   const out: { merchantLocations?: GoogleMerchantLocation[]; messages?: { id: string; header: string; body: string; messageType: "TEXT"; displayInterval: { start: { date: string }; end: { date: string } } }[] } = {};
   if (list.length) out.merchantLocations = list.map((l) => ({ latitude: round6(l.latitude), longitude: round6(l.longitude) }));
   if (opts.campaign) {
     out.messages = [{
-      id: `loc-campaign-${opts.campaign.id}`, header: (opts.campaignHeader ?? "Offre").slice(0, 60), body: opts.campaign.message,
+      id: `loc-campaign-${opts.campaign.id}`, header: (opts.campaignHeader ?? "Offre").slice(0, 60), body: proximityText(opts.campaign.message, { prenom: opts.prenom, commerce: opts.campaignHeader ?? "" }),
       messageType: "TEXT", displayInterval: { start: { date: new Date(opts.campaign.starts_at).toISOString() }, end: { date: new Date(opts.campaign.ends_at).toISOString() } },
     }];
   }

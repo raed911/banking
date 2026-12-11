@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
 import { PhonePreviews } from "./phone-previews";
+import { proximityText } from "@/lib/wallet/relevance";
 
 const GeoMap = dynamic(() => import("./geo-map"), { ssr: false, loading: () => <div className="skeleton size-full" /> });
 const GoogleGeoMap = dynamic(() => import("./google-geo-map"), { ssr: false, loading: () => <div className="skeleton size-full" /> });
@@ -101,10 +102,10 @@ export function ZoneEditor({ zone, merchantName, canEdit }: { zone: Zone; mercha
             <Field label={`${t("radius")} · ${radius} m`} htmlFor={`r-${zone.id}`} hint={t("radiusHint")}>
               <input id={`r-${zone.id}`} type="range" min={20} max={1000} step={10} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full accent-[#6f9a1b]" />
             </Field>
-            <Field label={t("message")} htmlFor={`m-${zone.id}`} hint={`${message.length}/120 · ${t("messageHint")}`}>
+            <Field label={t("message")} htmlFor={`m-${zone.id}`} hint={`${message.length}/120 · ${t("messageHint")} ${String(t.raw("tokensHint"))}`}>
               <Input id={`m-${zone.id}`} name="geo_message" maxLength={120} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("messagePlaceholder")} />
             </Field>
-            <PhonePreviews merchant={merchantName} message={message || t("messagePlaceholder")} />
+            <PhonePreviews merchant={merchantName} message={proximityText(message || t("messagePlaceholder"), { prenom: t("sampleName"), commerce: merchantName })} />
             <FormAlert>{state?.error ? t(state.error as "error") : null}</FormAlert>
             <FormAlert tone="success">{state?.ok ? t("saved") : null}</FormAlert>
             {canEdit && <SubmitButton className="w-full">{t("save")}</SubmitButton>}

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import forge from "node-forge";
-import { appleRelevance, type ActiveLocationCampaign, type GeoLocation } from "./relevance";
+import { appleRelevance, proximityText, type ActiveLocationCampaign, type GeoLocation } from "./relevance";
 import { zipStore } from "./zip";
 import { STAMP_ICON_SVG } from "./stamp-icons";
 import { glowColor } from "./glow";
@@ -66,8 +66,9 @@ export function buildPassJson(ctx: ApplePassContext, card: ApplePassCard) {
   const p = ctx.program;
   const name = (ctx.design?.logo_text || ctx.merchant.name).slice(0, 40);
   const cardUrl = `${ctx.appUrl}/c/${card.public_token}`;
-  const rel = appleRelevance(ctx.locations, { merchantName: ctx.merchant.name, campaign: ctx.campaign });
-  const news = (card.news || ctx.campaign?.message || TXT.welcome[l].replace("{m}", ctx.merchant.name)).slice(0, 500);
+  const rel = appleRelevance(ctx.locations, { merchantName: ctx.merchant.name, campaign: ctx.campaign, prenom: card.customerName });
+  const campaignNews = ctx.campaign ? proximityText(ctx.campaign.message, { prenom: card.customerName, commerce: ctx.merchant.name }) : null;
+  const news = (card.news || campaignNews || TXT.welcome[l].replace("{m}", ctx.merchant.name)).slice(0, 500);
   const secondary = [
     ...(card.customerName ? [{ key: "member", label: TXT.member[l], value: card.customerName.slice(0, 40) }] : []),
     ...(p.reward_title ? [{ key: "reward", label: TXT.reward[l], value: p.reward_title.slice(0, 40), textAlignment: "PKTextAlignmentRight" }] : []),
