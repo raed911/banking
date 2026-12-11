@@ -1825,6 +1825,7 @@ export type Database = {
       }
       issued_coupons: {
         Row: {
+          campaign_id: string | null
           card_id: string | null
           coupon_id: string
           created_at: string
@@ -1844,6 +1845,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          campaign_id?: string | null
           card_id?: string | null
           coupon_id: string
           created_at?: string
@@ -1862,6 +1864,7 @@ export type Database = {
           used_by?: string | null
         }
         Update: {
+          campaign_id?: string | null
           card_id?: string | null
           coupon_id?: string
           created_at?: string
@@ -1880,6 +1883,13 @@ export type Database = {
           used_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "issued_coupons_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "issued_coupons_card_id_fkey"
             columns: ["card_id"]
@@ -4418,6 +4428,14 @@ export type Database = {
       is_platform_admin_account: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      issue_campaign_coupon: {
+        Args: {
+          p_campaign_id: string
+          p_card_id: string
+          p_valid_days?: number
+        }
+        Returns: Json
       }
       issue_coupon: {
         Args: { p_card_id: string; p_coupon_id: string; p_valid_days?: number }

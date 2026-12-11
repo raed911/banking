@@ -9,7 +9,7 @@ import { addObjectMessage } from "@/lib/wallet/google";
 import { googleCredsFor } from "@/lib/wallet/google-sync";
 import { appleCredsFor, notifyApplePasses } from "@/lib/wallet/apple-sync";
 
-import { renderMessage, reviewPageUrl } from "@/lib/campaign-message";
+import { CAMPAIGN_COUPON_DAYS, renderMessage, reviewPageUrl, withCouponLink } from "@/lib/campaign-message";
 export { renderMessage };
 
 type Result = { done: boolean; sent: number; failed: number; skipped: number; waiting?: string };
@@ -18,10 +18,12 @@ type Result = { done: boolean; sent: number; failed: number; skipped: number; wa
  * Sends a batch of pending deliveries for a Wallet campaign:
  *  - Google Wallet: object message with notification;
  *  - Apple Wallet: the message becomes the pass's "news" field (changeMessage → lock-screen notification), then an APNs push.
+ * A campaign with a coupon first gives each recipient their own copy: listed under "Mes coupons" on the Apple pass,
+ * linked at the end of the Google message. No coupon (paused, exhausted…) → the message is not sent, since it announces it.
  */
 export async function sendWalletCampaignBatch(campaignId: string, batch = 200): Promise<Result> {
   const db = createAdminClient();
-  const { data: c } = await db.from("campaigns").select("id, merchant_id, name, channel, status, content, program_id, merchant:merchants(name)").eq("id", campaignId).single();
+  const { data: c } = await db.from("campaigns").select("id, merchant_id, name, channel, status, content, program_id, coupon_id, merchant:merchants(name, locale)").eq("id", campaignId).single();
   if (!c || !["scheduled", "sending"].includes(c.status)) return { done: true, sent: 0, failed: 0, skipped: 0 };
   const creds = await googleCredsFor(c.merchant_id);
   const apple = await appleCredsFor(c.merchant_id).catch(() => null);
@@ -34,14 +36,23 @@ export async function sendWalletCampaignBatch(campaignId: string, batch = 200): 
   const applePassIds: string[] = [];
   const base = await baseUrlForMerchant(c.merchant_id);
   for (const d of deliveries ?? []) {
-    const { data: passes } = await db.from("wallet_passes").select("id, platform, google_object_id, card:loyalty_cards!inner(customer_id, program_id, public_token)").is("removed_at", null).eq("card.customer_id", d.customer_id);
+    const { data: passes } = await db.from("wallet_passes").select("id, platform, google_object_id, card:loyalty_cards!inner(id, customer_id, program_id, public_token)").is("removed_at", null).eq("card.customer_id", d.customer_id);
     const mine = (passes ?? []).filter((p) => !c.program_id || p.card.program_id === c.program_id);
     const targets = creds ? mine.filter((p) => p.platform === "google" && p.google_object_id) : [];
     const appleTargets = apple ? mine.filter((p) => p.platform === "apple") : [];
     if (!targets.length && !appleTargets.length) { await db.from("campaign_deliveries").update({ status: "skipped", error: "no_wallet_pass" }).eq("id", d.id); skipped++; continue; }
     try {
-      const body = renderMessage(String((c.content as { body?: string }).body ?? ""), { prenom: d.customer?.first_name ?? "", commerce: c.merchant?.name ?? "",
-        avis: mine[0] ? reviewPageUrl(base, mine[0].card.public_token) : null });
+      let couponUrl: string | null = null;
+      const giftCard = (targets[0] ?? appleTargets[0])?.card.id; // the card of a pass we are about to notify
+      if (c.coupon_id && giftCard) {
+        // the same copy comes back on a retry
+        const { data: g, error: ge } = await db.rpc("issue_campaign_coupon", { p_campaign_id: c.id, p_card_id: giftCard, p_valid_days: CAMPAIGN_COUPON_DAYS });
+        const r = g as { ok: boolean; error?: string; token?: string } | null;
+        if (ge || !r?.ok || !r.token) throw new Error(`coupon_${r?.error ?? "error"}`);
+        couponUrl = `${base}/k/${r.token}`;
+      }
+      const body = withCouponLink(renderMessage(String((c.content as { body?: string }).body ?? ""), { prenom: d.customer?.first_name ?? "", commerce: c.merchant?.name ?? "",
+        avis: mine[0] ? reviewPageUrl(base, mine[0].card.public_token) : null }), couponUrl, c.merchant?.locale ?? "fr");
       for (const p of targets) await addObjectMessage(creds!, p.google_object_id!, { id: `campaign-${c.id}`, header: c.merchant?.name ?? c.name, body, notify: true, start: now, end });
       applePassIds.push(...appleTargets.map((p) => p.id));
       await db.from("campaign_deliveries").update({ status: "sent", sent_at: new Date().toISOString(), error: null }).eq("id", d.id); sent++;
