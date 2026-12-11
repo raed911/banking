@@ -22,13 +22,13 @@ async function context(merchantId: string, programId: string): Promise<PassConte
   const [{ data: m }, { data: p }, { data: d }, { data: locs }, { data: camps }] = await Promise.all([
     db.from("merchants").select("id, name, locale, slug, maps_url, review_url, logo_path").eq("id", merchantId).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", programId).single(),
-    db.from("card_designs").select("background_color, strip_path, logo_text, season_theme, season_starts, season_ends").eq("program_id", programId).maybeSingle(),
+    db.from("card_designs").select("background_color, strip_path, logo_text, logo_path, season_theme, season_starts, season_ends").eq("program_id", programId).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", merchantId),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", merchantId).eq("status", "active"),
   ]);
   const base = await baseUrlForMerchant(merchantId);
   const s = withSeason(d); // seasonal colour + banner while a theme is on
-  const design = s ? { background_color: s.background_color, strip_path: s.strip_path, logo_text: s.logo_text, hero_url: s.season ? `${base}${seasonBanner(s.season)}` : null } : null;
+  const design = s ? { background_color: s.background_color, strip_path: s.strip_path, logo_text: s.logo_text, logo_path: s.logo_path, hero_url: s.season ? `${base}${seasonBanner(s.season)}` : null } : null;
   return { appUrl: base, merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url, logo_path: m!.logo_path }, slug: m!.slug, program: p!, design, locations: locs ?? [], campaign: currentCampaign(camps ?? [], programId) };
 }
 

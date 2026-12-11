@@ -21,6 +21,12 @@ describe("google loyalty resources", () => {
     const c = buildLoyaltyClass("338.vayro_x", { ...ctx, merchant: { ...ctx.merchant, logo_path: "m1/logo-abc.png" } });
     expect(c.programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/logo-abc.png`);
   });
+  it("the card's own logo wins over the merchant logo, as on the iPhone pass", () => {
+    const withBoth = { ...ctx, merchant: { ...ctx.merchant, logo_path: "m1/logo-abc.png" }, design: { ...ctx.design!, logo_path: "m1/p/logo-card.png" } };
+    expect(buildLoyaltyClass("338.vayro_x", withBoth).programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/p/logo-card.png`);
+    const cardOnly = { ...ctx, design: { ...ctx.design!, logo_path: "m1/p/logo-card.png" } };
+    expect(buildLoyaltyClass("338.vayro_x", cardOnly).programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/p/logo-card.png`);
+  });
   it("object shows progress, a static staff-only barcode and the card link", () => {
     const o = buildLoyaltyObject("338.vayro_card_ABCDEFGH23", "338.vayro_x", ctx, { serial: "ABCDEFGH23", balance: 7, public_token: "tok", status: "active", customerName: "Leila" });
     expect(o.loyaltyPoints).toEqual({ label: "Tampons", balance: { string: "7 / 10" } });
