@@ -4,7 +4,7 @@ import { googleRelevance, type ActiveLocationCampaign, type GeoLocation } from "
 /** Pure builders for Google Wallet LoyaltyClass / LoyaltyObject resources (no network). */
 export type PassContext = {
   appUrl: string;
-  merchant: { id: string; name: string; locale: string; maps_url?: string | null; review_url?: string | null };
+  merchant: { id: string; name: string; locale: string; maps_url?: string | null; review_url?: string | null; logo_path?: string | null };
   program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; reward_title: string | null; terms: string | null; referral_enabled?: boolean };
   design: { background_color: string; strip_path: string | null; logo_text: string | null; hero_url?: string | null } | null;
   locations: GeoLocation[];
@@ -17,11 +17,14 @@ const lang = (l: string) => (l === "ar" || l === "en" ? l : "fr") as "fr" | "ar"
 export function buildLoyaltyClass(classId: string, ctx: PassContext) {
   const L = lang(ctx.merchant.locale);
   const strip = ctx.design?.hero_url ? ctx.design.hero_url : ctx.design?.strip_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${ctx.design.strip_path}` : null;
+  // Google caches pass images by URL: an uploaded logo is referenced by its own per-upload URL, so a new logo
+  // is fetched again; without one, the route draws the monogram.
+  const logo = ctx.merchant.logo_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${ctx.merchant.logo_path}` : `${ctx.appUrl}/api/brand/logo/${ctx.merchant.id}`;
   return {
     id: classId,
     issuerName: (ctx.design?.logo_text || ctx.merchant.name).slice(0, 40),
     programName: ctx.program.name.slice(0, 40),
-    programLogo: { sourceUri: { uri: `${ctx.appUrl}/api/brand/logo/${ctx.merchant.id}` }, contentDescription: { defaultValue: { language: L, value: ctx.merchant.name } } },
+    programLogo: { sourceUri: { uri: logo }, contentDescription: { defaultValue: { language: L, value: ctx.merchant.name } } },
     hexBackgroundColor: ctx.design?.background_color ?? "#101828",
     ...(strip ? { heroImage: { sourceUri: { uri: strip } } } : {}),
     countryCode: "TN",

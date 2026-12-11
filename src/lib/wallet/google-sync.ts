@@ -20,7 +20,7 @@ export async function googleCredsFor(merchantId: string): Promise<GoogleCreds | 
 async function context(merchantId: string, programId: string): Promise<PassContext & { slug: string }> {
   const db = createAdminClient();
   const [{ data: m }, { data: p }, { data: d }, { data: locs }, { data: camps }] = await Promise.all([
-    db.from("merchants").select("id, name, locale, slug, maps_url, review_url").eq("id", merchantId).single(),
+    db.from("merchants").select("id, name, locale, slug, maps_url, review_url, logo_path").eq("id", merchantId).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", programId).single(),
     db.from("card_designs").select("background_color, strip_path, logo_text, season_theme, season_starts, season_ends").eq("program_id", programId).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", merchantId),
@@ -29,7 +29,7 @@ async function context(merchantId: string, programId: string): Promise<PassConte
   const base = await baseUrlForMerchant(merchantId);
   const s = withSeason(d); // seasonal colour + banner while a theme is on
   const design = s ? { background_color: s.background_color, strip_path: s.strip_path, logo_text: s.logo_text, hero_url: s.season ? `${base}${seasonBanner(s.season)}` : null } : null;
-  return { appUrl: base, merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url }, slug: m!.slug, program: p!, design, locations: locs ?? [], campaign: currentCampaign(camps ?? [], programId) };
+  return { appUrl: base, merchant: { id: m!.id, name: m!.name, locale: m!.locale, maps_url: m!.maps_url, review_url: m!.review_url, logo_path: m!.logo_path }, slug: m!.slug, program: p!, design, locations: locs ?? [], campaign: currentCampaign(camps ?? [], programId) };
 }
 
 /** Creates/updates the class and the card's object, records the pass. Returns the object id. */

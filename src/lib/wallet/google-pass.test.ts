@@ -17,6 +17,10 @@ describe("google loyalty resources", () => {
     expect(c.programLogo.sourceUri.uri).toBe("https://vayro-app.vercel.app/api/brand/logo/11111111-1111-1111-1111-111111111111");
     expect(c.merchantLocations).toEqual([{ latitude: 36.8, longitude: 10.18 }]);
   });
+  it("an uploaded logo is referenced by its own storage URL, so a new logo reaches Google", () => {
+    const c = buildLoyaltyClass("338.vayro_x", { ...ctx, merchant: { ...ctx.merchant, logo_path: "m1/logo-abc.png" } });
+    expect(c.programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/logo-abc.png`);
+  });
   it("object shows progress, a static staff-only barcode and the card link", () => {
     const o = buildLoyaltyObject("338.vayro_card_ABCDEFGH23", "338.vayro_x", ctx, { serial: "ABCDEFGH23", balance: 7, public_token: "tok", status: "active", customerName: "Leila" });
     expect(o.loyaltyPoints).toEqual({ label: "Tampons", balance: { string: "7 / 10" } });
