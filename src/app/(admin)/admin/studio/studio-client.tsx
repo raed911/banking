@@ -5,10 +5,32 @@ import { useTranslations } from "next-intl";
 import { Check, CircleAlert, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { deleteStudioFile, reportStudio, studioUploadUrl } from "@/features/admin/studio";
-import { createClient } from "@/lib/supabase/client";
 import { STUDIO_BUCKET, STUDIO_MAX_BYTES, studioContentType } from "@/lib/studio";
 
-type Item = { name: string; state: "busy" | "done" | "error"; reason?: string; detail?: string };
+type Item = { name: string; state: "busy" | "done" | "error"; pct?: number; reason?: string; detail?: string };
+
+/**
+ * Resumable (tus) upload with the server-signed token: 6 MB chunks (the size Supabase requires), retried on a
+ * dropped connection, so a 300 MB screen recording survives a shaky 4G link. The token only opens this one path.
+ */
+async function resumableUpload(file: File, path: string, token: string, contentType: string, onPct: (pct: number) => void) {
+  const { Upload } = await import("tus-js-client");
+  return new Promise<void>((resolve, reject) => {
+    const up = new Upload(file, {
+      endpoint: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/upload/resumable/sign`,
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, "x-signature": token, "x-upsert": "false" },
+      metadata: { bucketName: STUDIO_BUCKET, objectName: path, contentType, cacheControl: "3600" },
+      chunkSize: 6 * 1024 * 1024,
+      retryDelays: [0, 1000, 3000, 5000, 10000, 20000, 30000],
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      onProgress: (sent, total) => onPct(total ? Math.floor((sent / total) * 100) : 0),
+      onSuccess: () => resolve(),
+      onError: (e) => reject(e),
+    });
+    up.start();
+  });
+}
 const info = (f: File) => ({ name: f.name.slice(0, 255), type: f.type.slice(0, 100), size: f.size });
 
 export function StudioUploader() {
@@ -23,7 +45,6 @@ export function StudioUploader() {
     if (!list.length) return;
     setItems(list.map((f) => ({ name: f.name, state: "busy" })));
     void reportStudio({ stage: "picked", detail: navigator.userAgent.slice(0, 300), files: list.map(info) }).catch(() => {});
-    const supabase = createClient();
     let sent = 0;
     // One file at a time: a phone on 4G uploads each one faster than all at once.
     for (const [i, f] of list.entries()) {
@@ -37,12 +58,9 @@ export function StudioUploader() {
       if (f.size > STUDIO_MAX_BYTES) { fail("size", t("errors.size")); continue; }
       const u = await studioUploadUrl(f.name).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "action" }));
       if (!u.ok) { fail("sign", t("errors.upload"), "error" in u ? String(u.error) : "sign"); continue; }
-      // The SDK sends a File as multipart with the file's own type: give it the checked type (phones often send none).
-      const body = f.type === type ? f : new Blob([f], { type });
-      const res = await supabase.storage.from(STUDIO_BUCKET).uploadToSignedUrl(u.path, u.token, body, { contentType: type })
-        .catch((e: unknown) => ({ error: { message: e instanceof Error ? e.message : "network" } }));
-      if (res.error) { fail("upload", t("errors.upload"), res.error.message); continue; }
-      set({ state: "done" });
+      const err = await resumableUpload(f, u.path, u.token, type, (pct) => set({ pct })).then(() => null, (e: unknown) => (e instanceof Error ? e.message : String(e)));
+      if (err !== null) { fail("upload", t("errors.upload"), err.slice(0, 300)); continue; }
+      set({ state: "done", pct: 100 });
       sent++;
     }
     if (sent) void reportStudio({ stage: "done", detail: `${sent}/${list.length}`, files: [] }).catch(() => {});
@@ -65,6 +83,7 @@ export function StudioUploader() {
             <li key={i} className="flex items-center gap-2 text-sm">
               {it.state === "busy" ? <Loader2 className="size-4 shrink-0 animate-spin text-fg-muted" /> : it.state === "done" ? <Check className="size-4 shrink-0 text-emerald-600" /> : <CircleAlert className="size-4 shrink-0 text-red-600" />}
               <span className="min-w-0 flex-1 truncate" dir="ltr">{it.name}</span>
+              {it.state === "busy" && it.pct !== undefined && <span className="shrink-0 font-mono text-xs tabular-nums text-fg-muted">{it.pct}%</span>}
               {it.reason && <span className="shrink-0 text-end text-xs text-red-600">{it.reason}{it.detail && <span className="block max-w-[14rem] truncate font-mono text-[10px] text-fg-subtle" dir="ltr">{it.detail}</span>}</span>}
             </li>
           ))}

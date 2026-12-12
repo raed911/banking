@@ -1031,7 +1031,7 @@
       "title": "Studio",
       "description": "Upload competitor videos, your voice-overs and raw footage for the Instagram edits here. Finished edits show up just below.",
       "upload": "Upload files",
-      "uploadHint": "Videos, audio or photos · 50 MB max per file",
+      "uploadHint": "Videos, audio or photos · 500 MB max per file",
       "uploaded": "{count, plural, one {# file uploaded} other {# files uploaded}}",
       "ready": "Finished edits",
       "readyEmpty": "No edits yet.",
@@ -1043,7 +1043,7 @@
       "confirmDelete": "Delete this file?",
       "errors": {
         "type": "Unsupported format",
-        "size": "Too large (50 MB max)",
+        "size": "Too large (500 MB max)",
         "upload": "Failed, try again",
         "delete": "Could not delete"
       }

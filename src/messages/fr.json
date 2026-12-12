@@ -1031,7 +1031,7 @@
       "title": "Studio",
       "description": "Envoie ici les vidéos des concurrents, tes voix off et tes rushs pour les montages Instagram. Les montages terminés apparaissent juste en dessous.",
       "upload": "Envoyer des fichiers",
-      "uploadHint": "Vidéos, audios ou photos · 50 Mo max par fichier",
+      "uploadHint": "Vidéos, audios ou photos · 500 Mo max par fichier",
       "uploaded": "{count, plural, one {# fichier envoyé} other {# fichiers envoyés}}",
       "ready": "Montages prêts",
       "readyEmpty": "Aucun montage pour l'instant.",
@@ -1043,7 +1043,7 @@
       "confirmDelete": "Supprimer ce fichier ?",
       "errors": {
         "type": "Format non pris en charge",
-        "size": "Trop lourd (50 Mo max)",
+        "size": "Trop lourd (500 Mo max)",
         "upload": "Échec, réessaie",
         "delete": "Suppression impossible"
       }

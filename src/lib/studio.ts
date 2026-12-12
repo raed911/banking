@@ -1,7 +1,7 @@
 /** Studio: VAYRO's own social-media workspace (private bucket, platform admin only). */
 export const STUDIO_BUCKET = "studio";
-/** Same as the bucket's file_size_limit (and the project-wide storage limit). */
-export const STUDIO_MAX_BYTES = 50 * 1024 * 1024;
+/** Same as the bucket's file_size_limit (and the project-wide storage limit): phone videos often pass 50 MB. */
+export const STUDIO_MAX_BYTES = 500 * 1024 * 1024;
 
 const TYPES: Record<string, string> = {
   mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", "3gp": "video/3gpp", mkv: "video/x-matroska",
