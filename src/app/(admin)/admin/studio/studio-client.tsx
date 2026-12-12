@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Check, CircleAlert, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { deleteStudioFile, studioUploadUrl } from "@/features/admin/studio";
+import { deleteStudioFile, reportStudio, studioUploadUrl } from "@/features/admin/studio";
 import { createClient } from "@/lib/supabase/client";
 import { STUDIO_BUCKET, STUDIO_MAX_BYTES, studioContentType } from "@/lib/studio";
 
-type Item = { name: string; state: "busy" | "done" | "error"; reason?: string };
+type Item = { name: string; state: "busy" | "done" | "error"; reason?: string; detail?: string };
+const info = (f: File) => ({ name: f.name.slice(0, 255), type: f.type.slice(0, 100), size: f.size });
 
 export function StudioUploader() {
   const t = useTranslations("admin.studio");
@@ -21,20 +22,30 @@ export function StudioUploader() {
     const list = files ? [...files] : [];
     if (!list.length) return;
     setItems(list.map((f) => ({ name: f.name, state: "busy" })));
+    void reportStudio({ stage: "picked", detail: navigator.userAgent.slice(0, 300), files: list.map(info) }).catch(() => {});
     const supabase = createClient();
     let sent = 0;
     // One file at a time: a phone on 4G uploads each one faster than all at once.
     for (const [i, f] of list.entries()) {
       const set = (s: Partial<Item>) => setItems((prev) => prev.map((it, j) => (j === i ? { ...it, ...s } : it)));
+      const fail = (stage: "type" | "size" | "sign" | "upload", reason: string, detail = "") => {
+        set({ state: "error", reason, detail });
+        void reportStudio({ stage, detail, files: [info(f)] }).catch(() => {});
+      };
       const type = studioContentType(f.name, f.type);
-      if (!type) { set({ state: "error", reason: t("errors.type") }); continue; }
-      if (f.size > STUDIO_MAX_BYTES) { set({ state: "error", reason: t("errors.size") }); continue; }
-      const u = await studioUploadUrl(f.name).catch(() => null);
-      const res = u?.ok ? await supabase.storage.from(STUDIO_BUCKET).uploadToSignedUrl(u.path, u.token, f, { contentType: type }).catch(() => null) : null;
-      if (!res || res.error) { set({ state: "error", reason: t("errors.upload") }); continue; }
+      if (!type) { fail("type", t("errors.type")); continue; }
+      if (f.size > STUDIO_MAX_BYTES) { fail("size", t("errors.size")); continue; }
+      const u = await studioUploadUrl(f.name).catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "action" }));
+      if (!u.ok) { fail("sign", t("errors.upload"), "error" in u ? String(u.error) : "sign"); continue; }
+      // The SDK sends a File as multipart with the file's own type: give it the checked type (phones often send none).
+      const body = f.type === type ? f : new Blob([f], { type });
+      const res = await supabase.storage.from(STUDIO_BUCKET).uploadToSignedUrl(u.path, u.token, body, { contentType: type })
+        .catch((e: unknown) => ({ error: { message: e instanceof Error ? e.message : "network" } }));
+      if (res.error) { fail("upload", t("errors.upload"), res.error.message); continue; }
       set({ state: "done" });
       sent++;
     }
+    if (sent) void reportStudio({ stage: "done", detail: `${sent}/${list.length}`, files: [] }).catch(() => {});
     if (input.current) input.current.value = "";
     if (sent) { toast.success(t("uploaded", { count: sent })); router.refresh(); }
   }
@@ -54,7 +65,7 @@ export function StudioUploader() {
             <li key={i} className="flex items-center gap-2 text-sm">
               {it.state === "busy" ? <Loader2 className="size-4 shrink-0 animate-spin text-fg-muted" /> : it.state === "done" ? <Check className="size-4 shrink-0 text-emerald-600" /> : <CircleAlert className="size-4 shrink-0 text-red-600" />}
               <span className="min-w-0 flex-1 truncate" dir="ltr">{it.name}</span>
-              {it.reason && <span className="shrink-0 text-xs text-red-600">{it.reason}</span>}
+              {it.reason && <span className="shrink-0 text-end text-xs text-red-600">{it.reason}{it.detail && <span className="block max-w-[14rem] truncate font-mono text-[10px] text-fg-subtle" dir="ltr">{it.detail}</span>}</span>}
             </li>
           ))}
         </ul>

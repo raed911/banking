@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Download, ExternalLink, FileAudio, FileImage, FileVideo } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,8 @@ export default async function AdminStudio() {
   const t = await getTranslations("admin.studio");
   const format = await getFormatter();
   const [inbox, ready] = await Promise.all([listFolder("in"), listFolder("out")]);
+  // While the studio is new: note each visit (with the phone's browser) so an upload that "doesn't work" can be traced.
+  await createAdminClient().from("system_logs").insert({ level: "info", source: "admin.studio", message: "view", context: { ua: ((await headers()).get("user-agent") ?? "").slice(0, 300), inbox: inbox.length } });
   const storage = createAdminClient().storage.from(STUDIO_BUCKET);
   const all = [...ready, ...inbox].map((o) => o.path);
   const [{ data: view }, { data: dl }] = await Promise.all([
