@@ -732,7 +732,8 @@
       "geo": "Location marketing",
       "integrations": "Integrations",
       "partners": "Partners",
-      "sales": "Sales team"
+      "sales": "Sales team",
+      "studio": "Studio"
     },
     "overview": {
       "title": "VAYRO platform",
@@ -1025,6 +1026,27 @@
         "already_paid": "This month is already paid."
       },
       "openDemo": "Demo account"
+    },
+    "studio": {
+      "title": "Studio",
+      "description": "Upload competitor videos, your voice-overs and raw footage for the Instagram edits here. Finished edits show up just below.",
+      "upload": "Upload files",
+      "uploadHint": "Videos, audio or photos · 50 MB max per file",
+      "uploaded": "{count, plural, one {# file uploaded} other {# files uploaded}}",
+      "ready": "Finished edits",
+      "readyEmpty": "No edits yet.",
+      "download": "Download",
+      "inbox": "Uploaded files",
+      "inboxEmpty": "No files yet.",
+      "open": "Open",
+      "delete": "Delete",
+      "confirmDelete": "Delete this file?",
+      "errors": {
+        "type": "Unsupported format",
+        "size": "Too large (50 MB max)",
+        "upload": "Failed, try again",
+        "delete": "Could not delete"
+      }
     }
   },
   "billing": {

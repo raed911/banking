@@ -732,7 +732,8 @@
       "geo": "Proximité",
       "integrations": "Intégrations",
       "partners": "Partenaires",
-      "sales": "Commerciaux"
+      "sales": "Commerciaux",
+      "studio": "Studio"
     },
     "overview": {
       "title": "Plateforme VAYRO",
@@ -1025,6 +1026,27 @@
         "already_paid": "Ce mois est déjà payé."
       },
       "openDemo": "Compte démo"
+    },
+    "studio": {
+      "title": "Studio",
+      "description": "Envoie ici les vidéos des concurrents, tes voix off et tes rushs pour les montages Instagram. Les montages terminés apparaissent juste en dessous.",
+      "upload": "Envoyer des fichiers",
+      "uploadHint": "Vidéos, audios ou photos · 50 Mo max par fichier",
+      "uploaded": "{count, plural, one {# fichier envoyé} other {# fichiers envoyés}}",
+      "ready": "Montages prêts",
+      "readyEmpty": "Aucun montage pour l'instant.",
+      "download": "Télécharger",
+      "inbox": "Fichiers envoyés",
+      "inboxEmpty": "Aucun fichier pour l'instant.",
+      "open": "Ouvrir",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer ce fichier ?",
+      "errors": {
+        "type": "Format non pris en charge",
+        "size": "Trop lourd (50 Mo max)",
+        "upload": "Échec, réessaie",
+        "delete": "Suppression impossible"
+      }
     }
   },
   "billing": {
