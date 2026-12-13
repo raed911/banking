@@ -79,7 +79,15 @@ export function WalletCard({
       <div className="relative mt-4">
         {stripUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={stripUrl} alt="" className="h-28 w-full object-cover" />
+          <>
+            <img src={stripUrl} alt="" className="h-28 w-full object-cover" />
+            {type === "points" && (
+              <div className="absolute inset-0 flex flex-col justify-center px-5 [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]">
+                <span className="font-display text-5xl leading-none">{balance.toLocaleString("fr-FR")}</span>
+                <span className="mt-1 text-xs opacity-80">points disponibles</span>
+              </div>
+            )}
+          </>
         ) : type === "points" ? (
           <div className="flex h-28 flex-col justify-center px-5" style={{ background: `linear-gradient(120deg, ${accentColor}26, transparent 70%)` }}>
             <span className="font-display text-5xl leading-none">{balance.toLocaleString("fr-FR")}</span>
