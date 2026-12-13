@@ -717,6 +717,29 @@
       "recent": "Most recent",
       "spent": "Top spenders",
       "visits": "Most visits"
+    },
+    "installments": {
+      "heading": "Instalment payments",
+      "new": "New instalment plan",
+      "empty": "No instalment plan. The customer gets a reminder on their Wallet card 10 days, 7 days and 1 day before each due date, and on the day.",
+      "title": "Item",
+      "titlePlaceholder": "e.g. 18k gold ring",
+      "total": "Total amount (TND)",
+      "count": "Number of instalments",
+      "firstDue": "First due date",
+      "note": "Note (optional)",
+      "hint": "One instalment per month from the first due date. Automatic Wallet reminders: 10 days, 7 days, 1 day before and on the day.",
+      "create": "Save",
+      "errorInvalid": "Check the amount, the number of instalments and the date.",
+      "errorGeneric": "Something went wrong. Try again.",
+      "completed": "Paid off",
+      "progress": "Paid {paid} / {total} TND",
+      "late": "overdue",
+      "paid": "Paid",
+      "markPaid": "Mark paid",
+      "unpayConfirm": "Undo the payment of this instalment?",
+      "cancel": "Cancel this plan",
+      "cancelConfirm": "Cancel this instalment plan? Reminders stop."
     }
   },
   "admin": {

@@ -1635,6 +1635,135 @@ export type Database = {
           },
         ]
       }
+      installment_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          merchant_id: string
+          note: string | null
+          status: string
+          title: string
+          total_millimes: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          merchant_id: string
+          note?: string | null
+          status?: string
+          title: string
+          total_millimes: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          merchant_id?: string
+          note?: string | null
+          status?: string
+          title?: string
+          total_millimes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "installment_plans_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installment_plans_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      installments: {
+        Row: {
+          amount_millimes: number
+          created_at: string
+          customer_id: string
+          due_date: string
+          id: string
+          last_reminder_days: number | null
+          merchant_id: string
+          paid_at: string | null
+          plan_id: string
+          reminded_0_at: string | null
+          reminded_1_at: string | null
+          reminded_10_at: string | null
+          reminded_7_at: string | null
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_millimes: number
+          created_at?: string
+          customer_id: string
+          due_date: string
+          id?: string
+          last_reminder_days?: number | null
+          merchant_id: string
+          paid_at?: string | null
+          plan_id: string
+          reminded_0_at?: string | null
+          reminded_1_at?: string | null
+          reminded_10_at?: string | null
+          reminded_7_at?: string | null
+          seq: number
+        }
+        Update: {
+          amount_millimes?: number
+          created_at?: string
+          customer_id?: string
+          due_date?: string
+          id?: string
+          last_reminder_days?: number | null
+          merchant_id?: string
+          paid_at?: string | null
+          plan_id?: string
+          reminded_0_at?: string | null
+          reminded_1_at?: string | null
+          reminded_10_at?: string | null
+          reminded_7_at?: string | null
+          seq?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "installments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installments_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "installment_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           config: NonNullable<Json>

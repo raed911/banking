@@ -10,6 +10,7 @@ import { requireMerchant } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { CancelPlan, NewInstallmentPlan, PaidToggle } from "./installments-client";
 import { CardActions, DeleteCustomer, EditCustomer, IssueCard, MessageCustomer, ReverseButton } from "./profile-client";
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,6 +32,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     supabase.from("referrals").select("id, status, created_at, referrer_customer_id, referred_customer_id, referrer:customers!referrals_referrer_customer_id_fkey(id, first_name, last_name), referred:customers!referrals_referred_customer_id_fkey(id, first_name, last_name)")
       .or(`referrer_customer_id.eq.${id},referred_customer_id.eq.${id}`).order("created_at", { ascending: false }).limit(50),
   ]);
+  const { data: plans } = await supabase.from("installment_plans").select("id, title, total_millimes, note, status, created_at, installments(id, seq, due_date, amount_millimes, paid_at)")
+    .eq("customer_id", id).neq("status", "canceled").order("created_at", { ascending: false });
+  const ti = await getTranslations("customers.installments");
+  const today = new Date().toISOString().slice(0, 10);
   const { count: walletCount } = await supabase.from("wallet_passes").select("id", { count: "exact", head: true }).in("card_id", (cards ?? []).map((k) => k.id)).is("removed_at", null);
   const hasWallet = (walletCount ?? 0) > 0;
   // full rewards the card can pay for now (milestone gifts stay in the scanner)
@@ -83,6 +88,38 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               ))}
             </CardContent>
           </Card>
+          {(manage || !!plans?.length) && (
+          <Card data-testid="installments">
+            <CardHeader><CardTitle>{ti("heading")}</CardTitle>{manage && <NewInstallmentPlan customerId={c.id} />}</CardHeader>
+            <CardContent className="space-y-4">
+              {!plans?.length ? <p className="text-sm text-fg-muted">{ti("empty")}</p> : plans.map((p) => {
+                const rows = [...p.installments].sort((a, b) => a.seq - b.seq);
+                const paid = rows.filter((r) => r.paid_at).reduce((n, r) => n + r.amount_millimes, 0);
+                return (
+                  <div key={p.id} className="rounded-2xl border border-border p-4">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2"><span className="truncate font-semibold">{p.title}</span>{p.status === "completed" && <Badge tone="success">{ti("completed")}</Badge>}</div>
+                        <div className="text-xs text-fg-muted">{ti("progress", { paid: tnd(paid), total: tnd(p.total_millimes) })}{p.note ? ` · ${p.note}` : ""}</div>
+                      </div>
+                      {manage && p.status === "active" && <CancelPlan id={p.id} />}
+                    </div>
+                    <ul className="divide-y divide-border">
+                      {rows.map((r) => (
+                        <li key={r.id} className="flex items-center gap-3 py-2 text-sm">
+                          <span className="w-10 text-xs text-fg-muted tabular">{r.seq}/{rows.length}</span>
+                          <span className={cn("flex-1", !r.paid_at && r.due_date < today && "font-medium text-danger")}>{format.dateTime(new Date(`${r.due_date}T12:00:00`), { dateStyle: "medium" })}{!r.paid_at && r.due_date < today ? ` · ${ti("late")}` : ""}</span>
+                          <span className="tabular font-semibold">{tnd(r.amount_millimes)} TND</span>
+                          {manage ? <PaidToggle id={r.id} paid={!!r.paid_at} /> : r.paid_at ? <Badge tone="success">{ti("paid")}</Badge> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+          )}
           <Card>
             <CardHeader><CardTitle>{t("profile.history")}</CardTitle></CardHeader>
             <CardContent className="p-0 sm:p-0">

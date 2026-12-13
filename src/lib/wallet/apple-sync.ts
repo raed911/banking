@@ -15,6 +15,7 @@ import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
 import { renderMessage, reviewPageUrl } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { passAppointment } from "@/lib/appointments/notify";
+import { passInstallment } from "@/lib/installments/notify";
 import { baseUrlForMerchant } from "@/lib/brand";
 import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
@@ -100,6 +101,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
     serial: card.serial, balance: card.balance, public_token: card.public_token, status: card.status, customerName: firstName,
     authenticationToken: appleAuthToken(card.serial), news: (await latestNews(card.customer_id, card.program_id, m!.name, firstName, reviewPageUrl(base, card.public_token))) ?? seasonMessage(d, m!.locale),
     appointment: await passAppointment(card.customer_id, m!.timezone, m!.locale),
+    installment: await passInstallment(card.customer_id, card.merchant_id, m!.timezone, m!.locale),
     couponsField: await activeCouponsField(card.customer_id, card.merchant_id, m!.locale, base),
     referralUrl: p!.referral_enabled ? await programJoinCode(card.program_id).then((code) => (code ? referralUrl(code, card.referral_code, base) : null)) : null,
   });

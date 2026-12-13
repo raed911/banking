@@ -717,6 +717,29 @@
       "recent": "Plus récents",
       "spent": "Plus gros clients",
       "visits": "Plus de visites"
+    },
+    "installments": {
+      "heading": "Paiement par tranches",
+      "new": "Nouveau paiement",
+      "empty": "Aucun paiement par tranches. Le client reçoit un rappel sur sa carte Wallet 10 jours, 7 jours et 1 jour avant chaque échéance, et le jour même.",
+      "title": "Article",
+      "titlePlaceholder": "Ex. Bague or 18 carats",
+      "total": "Montant total (TND)",
+      "count": "Nombre de tranches",
+      "firstDue": "Première échéance",
+      "note": "Note (optionnel)",
+      "hint": "Une tranche par mois à partir de la première échéance. Rappels automatiques sur la carte Wallet : J-10, J-7, J-1 et le jour J.",
+      "create": "Enregistrer",
+      "errorInvalid": "Vérifiez le montant, le nombre de tranches et la date.",
+      "errorGeneric": "Une erreur est survenue. Réessayez.",
+      "completed": "Soldé",
+      "progress": "Payé {paid} / {total} TND",
+      "late": "en retard",
+      "paid": "Payée",
+      "markPaid": "Marquer payée",
+      "unpayConfirm": "Annuler le paiement de cette tranche ?",
+      "cancel": "Annuler ce paiement",
+      "cancelConfirm": "Annuler ce paiement par tranches ? Les rappels s'arrêtent."
     }
   },
   "admin": {
