@@ -19,7 +19,7 @@ export function NewInstallmentPlan({ customerId }: { customerId: string }) {
     if (r?.ok) setOpen(false);
     return r;
   }, null);
-  const nextMonth = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
+  const [nextMonth] = useState(() => new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10));
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Plus />{t("new")}</Button>
