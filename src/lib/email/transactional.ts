@@ -2,6 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fromHeader, isTestAddress, resendCreds, sendOne } from "./resend";
 import { escapeHtml, renderBrandedEmail } from "./template";
+import { renderGiftEmail } from "./gift-email";
+import { resolveGiftDesign } from "@/lib/wallet/gift-pass";
 import { unsubscribeToken } from "./unsubscribe";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { baseUrlForMerchant } from "@/lib/brand";
@@ -89,6 +91,33 @@ export async function sendReferralRewardEmail(referralId: string) {
     cta: card ? { label: T.openCard[l], url: `${base}/c/${card.public_token}` } : null, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
   });
   return deliver(who.email, title, html, text, m.name, m.email, unsub);
+}
+
+/** Delivers a carte cadeau to the person who receives it (link to activate it). The outcome is kept on the card for the dashboard. */
+export async function sendGiftCardEmail(giftId: string) {
+  const db = createAdminClient();
+  const { data: g } = await db.from("gift_cards")
+    .select("id, merchant_id, public_token, status, title, amount_millimes, message, sender_name, recipient_name, recipient_email, expires_at, merchant:merchants!inner(name, email, locale, timezone, logo_path, brand_color, status)")
+    .eq("id", giftId).maybeSingle();
+  if (!g || !["sent", "claimed"].includes(g.status) || g.merchant.status !== "active") return { ok: true as const, skipped: "not_active" };
+  const m = g.merchant;
+  const { data: prog } = await db.from("loyalty_programs").select("id").eq("merchant_id", g.merchant_id).eq("status", "active").order("created_at").limit(1).maybeSingle();
+  const { data: d } = prog ? await db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path").eq("program_id", prog.id).maybeSingle() : { data: null };
+  const design = resolveGiftDesign(d, m);
+  const base = await baseUrlForMerchant(g.merchant_id);
+  const { subject, html, text } = renderGiftEmail({
+    locale: m.locale, timezone: m.timezone, merchantName: m.name, logoUrl: logo(design.logo_path), color: m.brand_color ?? design.background_color,
+    cardColor: design.background_color, cardText: design.foreground_color, title: g.title, amount_millimes: g.amount_millimes, message: g.message,
+    sender_name: g.sender_name, recipient_name: g.recipient_name, expires_at: g.expires_at, url: `${base}/g/${g.public_token}`,
+  });
+  try {
+    const r = await deliver(g.recipient_email, subject, html, text, m.name, m.email, null);
+    await db.from("gift_cards").update(r.skipped ? { email_error: r.skipped } : { email_sent_at: new Date().toISOString(), email_error: null }).eq("id", g.id);
+    return r;
+  } catch (e) {
+    await db.from("gift_cards").update({ email_error: (e instanceof Error ? e.message : "email_failed").slice(0, 200) }).eq("id", g.id);
+    throw e;
+  }
 }
 
 /** Invoice email to the merchant after a payment is recorded (link to the printable invoice in the dashboard). */

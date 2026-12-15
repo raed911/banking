@@ -1,8 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { refreshWalletCard, refreshWalletCoupon, refreshWalletMerchant } from "@/lib/wallet/sync";
+import { refreshWalletCard, refreshWalletCoupon, refreshWalletGift, refreshWalletMerchant } from "@/lib/wallet/sync";
 import { sendEmailCampaignBatch, sendWalletCampaignBatch } from "@/lib/campaign-sender";
-import { sendInvoiceEmail, sendPartnerNotice, sendReferralRewardEmail, sendWelcomeEmail } from "@/lib/email/transactional";
+import { sendGiftCardEmail, sendInvoiceEmail, sendPartnerNotice, sendReferralRewardEmail, sendWelcomeEmail } from "@/lib/email/transactional";
 import { notifyAppointment, type AppointmentEvent } from "@/lib/appointments/notify";
 import { notifyInstallment } from "@/lib/installments/notify";
 
@@ -46,6 +46,12 @@ async function handle(job: Job): Promise<Outcome> {
       return { ok: true };
     case "coupon.wallet":
       await refreshWalletCoupon(job.payload.issued_coupon_id!, job.payload.remind === "true");
+      return { ok: true };
+    case "gift.wallet":
+      await refreshWalletGift(job.payload.gift_card_id!);
+      return { ok: true };
+    case "email.gift":
+      await sendGiftCardEmail(job.payload.gift_card_id!);
       return { ok: true };
     case "email.welcome":
       await sendWelcomeEmail(job.payload.card_id!);

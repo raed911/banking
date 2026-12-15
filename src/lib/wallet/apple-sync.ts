@@ -20,6 +20,8 @@ import { baseUrlForMerchant } from "@/lib/brand";
 import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
 import { renderCouponStrip } from "./coupon-image";
 import { seasonBanner, seasonMessage, withSeason, type SeasonId } from "./seasons";
+import { buildGiftPassJson, giftHeadline, resolveGiftDesign } from "./gift-pass";
+import { giftEffectiveStatus, type GiftStatus } from "@/lib/gift-cards/format";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 
@@ -249,5 +251,75 @@ export async function ensureAppleCouponPass(ic: { id: string; merchant_id: strin
 
 export async function refreshAppleCouponIfIssued(issuedId: string) {
   const { data } = await createAdminClient().from("wallet_passes").select("id").eq("issued_coupon_id", issuedId).eq("platform", "apple").is("removed_at", null).maybeSingle();
+  if (data) await notifyApplePasses([data.id]);
+}
+
+// ───────────── Gift cards (style "coupon": a gift voucher, used once with the holder's phone) ─────────────
+
+export async function loadGiftCard(giftId: string) {
+  const db = createAdminClient();
+  const { data: g, error } = await db.from("gift_cards")
+    .select("id, merchant_id, serial, public_token, status, expires_at, title, amount_millimes, message, sender_name, holder_name, holder_phone, created_at")
+    .eq("id", giftId).maybeSingle();
+  if (error) throw new Error(`gift_query_failed: ${error.message}`);
+  if (!g) throw new Error("gift_not_found");
+  const [{ data: m, error: e1 }, { data: prog }, { data: locs }] = await Promise.all([
+    db.from("merchants").select("id, name, locale, logo_path, maps_url, brand_color").eq("id", g.merchant_id).single(),
+    db.from("loyalty_programs").select("id").eq("merchant_id", g.merchant_id).eq("status", "active").order("created_at").limit(1).maybeSingle(),
+    db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", g.merchant_id),
+  ]);
+  if (e1 || !m) throw new Error(`gift_merchant_query_failed: ${e1?.message ?? "missing"}`);
+  // the gift looks like the business's loyalty card (colours, logo, photo) when it has one
+  const { data: d } = prog ? await db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path, strip_path").eq("program_id", prog.id).maybeSingle() : { data: null };
+  return { g: { ...g, status: giftEffectiveStatus(g) as GiftStatus }, merchant: m, design: resolveGiftDesign(d, m), locations: locs ?? [], base: await baseUrlForMerchant(g.merchant_id) };
+}
+
+export async function giftStripPng(x: Awaited<ReturnType<typeof loadGiftCard>>, height = 432) {
+  const { g, merchant: m, design: d } = x;
+  const photo = await download(d.strip_path);
+  const label = m.locale === "en" ? "Gift card" : "Carte cadeau"; // the strip is drawn with Latin fonts only
+  return renderCouponStrip({
+    headline: giftHeadline(g.amount_millimes, m.locale), subtitle: g.amount_millimes ? label : g.title, badge: null,
+    background: d.background_color, foreground: d.foreground_color, accent: d.accent_color, height,
+    backgroundImage: photo ? `data:image/jpeg;base64,${(await sharp(photo).resize(1125, height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()).toString("base64")}` : null,
+  });
+}
+
+export async function buildAppleGiftPass(giftId: string, creds: AppleCreds) {
+  const x = await loadGiftCard(giftId);
+  const { g, merchant: m, design: d } = x;
+  const passJson = buildGiftPassJson(
+    { appUrl: x.base, serviceUrl: appUrl(), passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: m, design: d, locations: x.locations },
+    { ...g, authenticationToken: appleAuthToken(g.serial) },
+  );
+  const bg = d.background_color;
+  const files: Record<string, Buffer> = { "pass.json": Buffer.from(JSON.stringify(passJson)) };
+  const logo = await download(d.logo_path);
+  const iconSrc = logo ?? Buffer.from(DEFAULT_ICON_PNG_BASE64, "base64");
+  for (const [suffix, size] of [["", 29], ["@2x", 58], ["@3x", 87]] as const) {
+    files[`icon${suffix}.png`] = await sharp(iconSrc).resize(size, size, { fit: "contain", background: bg }).flatten({ background: bg }).png().toBuffer();
+  }
+  if (logo) {
+    for (const [suffix, w, h] of [["", 160, 50], ["@2x", 320, 100], ["@3x", 480, 150]] as const) {
+      files[`logo${suffix}.png`] = await sharp(logo).resize(w, h, { fit: "inside" }).png().toBuffer();
+    }
+  }
+  const strip = await giftStripPng(x);
+  files["strip@3x.png"] = strip;
+  files["strip@2x.png"] = await sharp(strip).resize(750, 288).png().toBuffer();
+  files["strip.png"] = await sharp(strip).resize(375, 144).png().toBuffer();
+  return { pkpass: packagePass(files, { certPem: creds.certPem, keyPem: creds.keyPem }, await appleWwdrPem()), g };
+}
+
+export async function ensureAppleGiftPass(g: { id: string; merchant_id: string; serial: string }, creds: AppleCreds) {
+  const db = createAdminClient();
+  const { data: existing } = await db.from("wallet_passes").select("id").eq("gift_card_id", g.id).eq("platform", "apple").maybeSingle();
+  if (existing) { await db.from("wallet_passes").update({ pass_type_identifier: creds.passTypeIdentifier, removed_at: null }).eq("id", existing.id); return existing; }
+  const { data } = await db.from("wallet_passes").insert({ merchant_id: g.merchant_id, gift_card_id: g.id, platform: "apple", serial_number: g.serial, pass_type_identifier: creds.passTypeIdentifier, auth_token_hash: tokenHash(appleAuthToken(g.serial)) }).select("id").single();
+  return data!;
+}
+
+export async function refreshAppleGiftIfIssued(giftId: string) {
+  const { data } = await createAdminClient().from("wallet_passes").select("id").eq("gift_card_id", giftId).eq("platform", "apple").is("removed_at", null).maybeSingle();
   if (data) await notifyApplePasses([data.id]);
 }

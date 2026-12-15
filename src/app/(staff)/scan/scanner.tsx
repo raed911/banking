@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, Camera, Minus, Plus, TicketPlus, Check, Flashlight, Gift, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
+import { ArrowLeft, Camera, Minus, Plus, TicketPlus, Check, Flashlight, Gift, HandHeart, Keyboard, Loader2, MapPin, ScanLine, Ticket, X } from "lucide-react";
 import type QrScannerType from "qr-scanner";
 import { applyCoupon, earn, redeem, resolveCard, type OpResult, type ScannedCard } from "@/features/loyalty/actions";
 import { giveCoupon, listGiftableCoupons, previewWalletCoupon, redeemWalletCoupon, type GiftableCoupon, type WalletCouponPreview } from "@/features/coupons/wallet-actions";
+import { lookupGiftsByPhone, previewGiftCard, redeemGiftCard, type GiftPreview } from "@/features/gift-cards/actions";
+import { parseGiftCode } from "@/lib/gift-cards/format";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +20,7 @@ const LOCATION_KEY = "vayro.scan.location";
 export function Scanner({ merchantName, locations, permissions }: { merchantName: string; locations: { id: string; name: string }[]; permissions: string[] }) {
   const t = useTranslations("scan");
   const tw = useTranslations("scan.wc");
+  const tg = useTranslations("scan.gift");
   const format = useFormatter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScannerType | null>(null);
@@ -33,6 +36,9 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
   const [coupon, setCoupon] = useState("");
   const [qty, setQty] = useState(1);
   const [walletCoupon, setWalletCoupon] = useState<WalletCouponPreview | null>(null);
+  const [giftCard, setGiftCard] = useState<GiftPreview | null>(null);
+  const [gifts, setGifts] = useState<GiftPreview[]>([]);
+  const [giftPhone, setGiftPhone] = useState("");
   const [gift, setGift] = useState<{ list: GiftableCoupon[] | null; couponId: string; days: number; done: { name: string; qr: string } | null } | null>(null);
   const [pending, start] = useTransition();
   const [locationId, setLocationId] = useState<string | null>(() => {
@@ -48,6 +54,8 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
     return t.has(`errors.${r.error}`) ? t(`errors.${r.error}` as "errors.generic") : t("errors.generic");
   }, [t, format]);
 
+  const openGift = useCallback((g: GiftPreview) => { setGiftCard(g); setGiftPhone(g.verifiedPhone ?? ""); setFeedback(null); }, []);
+
   const lookup = useCallback((value: string) => {
     if (busy.current) return;
     busy.current = true;
@@ -62,18 +70,30 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
         setWalletCoupon(w.coupon);
         return;
       }
-      const r = await resolveCard(value);
+      if (parseGiftCode(value)) {
+        const gc = await previewGiftCard(value);
+        busy.current = false;
+        if (!gc.ok) { setFeedback({ tone: "error", text: errorText(gc) }); navigator.vibrate?.(200); return; }
+        scannerRef.current?.stop();
+        navigator.vibrate?.(40);
+        openGift(gc.gift);
+        return;
+      }
+      // a typed phone number may also hold gift cards (the number is then already checked)
+      const [r, phoneGifts] = await Promise.all([resolveCard(value), /^[+\d\s().-]{8,20}$/.test(value.trim()) ? lookupGiftsByPhone(value).catch(() => [] as GiftPreview[]) : Promise.resolve([] as GiftPreview[])]);
       busy.current = false;
-      if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.(200); return; }
+      if (!r.ok && !phoneGifts.length) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.(200); return; }
       scannerRef.current?.stop();
       navigator.vibrate?.(40);
-      if (r.cards.length === 1) setCard(r.cards[0]!); else setCards(r.cards);
+      if (!r.ok) { if (phoneGifts.length === 1) openGift(phoneGifts[0]!); else { setGifts(phoneGifts); setCards([]); } return; }
+      setGifts(phoneGifts);
+      if (r.cards.length === 1 && !phoneGifts.length) setCard(r.cards[0]!); else setCards(r.cards);
     });
-  }, [errorText]);
+  }, [errorText, openGift]);
 
   // camera lifecycle
   useEffect(() => {
-    if (mode !== "camera" || card || cards || walletCoupon) return;
+    if (mode !== "camera" || card || cards || walletCoupon || giftCard) return;
     let cancelled = false;
     (async () => {
       const { default: QrScanner } = await import("qr-scanner");
@@ -90,9 +110,9 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
       }
     })();
     return () => { cancelled = true; scannerRef.current?.destroy(); scannerRef.current = null; };
-  }, [mode, card, cards, walletCoupon, lookup, t]);
+  }, [mode, card, cards, walletCoupon, giftCard, lookup, t]);
 
-  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setQty(1); setFeedback(null); setWalletCoupon(null); setGift(null); }
+  function reset() { setCard(null); setCards(null); setPurchase(""); setCoupon(""); setQty(1); setFeedback(null); setWalletCoupon(null); setGift(null); setGiftCard(null); setGifts([]); setGiftPhone(""); }
 
   function run(op: () => Promise<OpResult>, success: (d: Record<string, unknown>) => Feedback) {
     start(async () => {
@@ -160,12 +180,12 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
             <Button type="submit" variant="accent" size="lg" loading={pending}>{t("search")}</Button>
           </form>
         )}
-        {feedback && !card && <div role="status" className={cn("absolute inset-x-4 top-4 animate-fade-up rounded-2xl px-4 py-3 text-sm font-medium shadow-lg", feedback.tone === "success" ? "bg-lime-300 text-ink-900" : "bg-danger-500")}>{feedback.text}</div>}
-        {pending && !card && <div className="absolute inset-0 grid place-items-center bg-ink-950/40"><Loader2 className="size-8 animate-spin text-lime-300" /></div>}
+        {feedback && !card && !giftCard && <div role="status" className={cn("absolute inset-x-4 top-4 animate-fade-up rounded-2xl px-4 py-3 text-sm font-medium shadow-lg", feedback.tone === "success" ? "bg-lime-300 text-ink-900" : "bg-danger-500")}>{feedback.text}</div>}
+        {pending && !card && !giftCard && <div className="absolute inset-0 grid place-items-center bg-ink-950/40"><Loader2 className="size-8 animate-spin text-lime-300" /></div>}
       </div>
 
       {/* mode switch */}
-      {!card && !walletCoupon && (
+      {!card && !walletCoupon && !giftCard && (
         <div className="relative z-10 flex flex-wrap justify-center gap-2 px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-4">
           {(can(permissions, "coupons.redeem") ? (["camera", "manual", "coupon"] as const) : (["camera", "manual"] as const)).map((m) => (
             <button key={m} onClick={() => { setMode(m); setFeedback(null); setCoupon(""); }} className={cn("flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition", mode === m ? "bg-white text-ink-900" : "bg-white/10 text-white")}>
@@ -176,9 +196,15 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
       )}
 
       {/* multiple cards for one phone number */}
-      {cards && !card && (
+      {cards && !card && !giftCard && (
         <Sheet onClose={reset} title={t("chooseCard")}>
           <div className="space-y-2">
+            {gifts.map((g) => (
+              <button key={g.serial} onClick={() => openGift(g)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-lime-400 bg-lime-50 p-4 text-start hover:bg-lime-100" data-testid="choose-gift">
+                <span className="flex min-w-0 items-center gap-3"><HandHeart className="size-5 shrink-0 text-lime-700" /><span className="min-w-0"><span className="block truncate font-semibold">{tg("choose", { title: g.title })}</span><span className="text-sm text-fg-muted">{g.holder}</span></span></span>
+                <span className="tabular shrink-0 font-semibold" dir="ltr">{g.amount ?? "🎁"}</span>
+              </button>
+            ))}
             {cards.map((c) => (
               <button key={c.id} onClick={() => setCard(c)} className="flex w-full items-center justify-between rounded-2xl border border-border p-4 text-start hover:bg-surface-muted">
                 <span><span className="block font-semibold">{c.program.name}</span><span className="text-sm text-fg-muted">{c.customer.first_name} {c.customer.last_name ?? ""}</span></span>
@@ -339,6 +365,55 @@ export function Scanner({ merchantName, locations, permissions }: { merchantName
               }}><Ticket className="!size-5" />{tw("use")}</Button>
             ) : !feedback && (
               <p className="rounded-2xl bg-danger-50 px-4 py-3 font-semibold text-danger-700">{tw(`status_${walletCoupon.status}` as "status_used")}</p>
+            )}
+            <Button variant="primary" size="lg" className="w-full" onClick={reset}><ScanLine />{t("scanNext")}</Button>
+          </div>
+        </Sheet>
+      )}
+      {/* a gift card: used once, only with the phone it was activated with */}
+      {giftCard && (
+        <Sheet onClose={reset} title={tg("title")}>
+          <div className="space-y-4" data-testid="gift-sheet">
+            <div className="rounded-2xl bg-ink-900 p-5 text-white">
+              <div className="flex items-center gap-4">
+                <div className="font-display text-5xl leading-none text-lime-300" dir="ltr">{giftCard.amount ?? "🎁"}</div>
+                <div className="min-w-0"><div className="truncate font-semibold">{giftCard.title}</div>{giftCard.holder && <div className="text-sm text-ink-300">{tg("for", { name: giftCard.holder })}</div>}</div>
+              </div>
+              {giftCard.sender && <div className="mt-3 text-xs text-ink-400">{tg("from", { name: giftCard.sender })}</div>}
+            </div>
+            {giftCard.expires_at && giftCard.status === "claimed" && <p className="text-sm text-fg-muted">{tg("expires", { date: format.dateTime(new Date(giftCard.expires_at), { day: "numeric", month: "short", year: "numeric" }) })}</p>}
+            {feedback && (
+              <div role="status" className={cn("flex items-center gap-3 rounded-2xl px-4 py-3", feedback.tone === "success" ? "bg-lime-300 text-ink-900" : "bg-danger-50 text-danger-700")}>
+                {feedback.tone === "success" ? <Check className="size-5" /> : <X className="size-5" />}<span><span className="block font-semibold">{feedback.text}</span>{feedback.sub && <span className="block text-sm opacity-80">{feedback.sub}</span>}</span>
+              </div>
+            )}
+            {giftCard.status === "claimed" ? (
+              <form className="space-y-3" onSubmit={(e) => {
+                e.preventDefault();
+                const gc = giftCard;
+                start(async () => {
+                  const r = await redeemGiftCard(gc.serial, giftPhone, crypto.randomUUID(), locationId);
+                  if (!r.ok) { setFeedback({ tone: "error", text: errorText(r) }); navigator.vibrate?.([80, 60, 80]); return; }
+                  navigator.vibrate?.(60);
+                  setGiftCard({ ...gc, status: "used", used_at: new Date().toISOString() });
+                  setFeedback({ tone: "success", text: tg("usedOk"), sub: [gc.title, gc.amount].filter(Boolean).join(" · ") });
+                });
+              }}>
+                {giftCard.verifiedPhone ? (
+                  <p className="rounded-2xl bg-lime-50 px-4 py-3 text-sm font-medium text-lime-800">{tg("phoneVerified", { phone: giftCard.verifiedPhone })}</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    <label htmlFor="gift-phone" className="text-sm font-medium">{tg("phone")}</label>
+                    <Input id="gift-phone" value={giftPhone} onChange={(e) => setGiftPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="off" required placeholder="20 123 456" className="h-12 text-lg" dir="ltr" />
+                    {giftCard.phoneHint && <p className="text-xs text-fg-muted" dir="auto">{tg("phoneHint", { hint: giftCard.phoneHint })}</p>}
+                  </div>
+                )}
+                <Button type="submit" size="xl" variant="accent" className="h-16 w-full text-lg" loading={pending} disabled={!giftPhone.trim()}><HandHeart className="!size-5" />{tg("use")}</Button>
+              </form>
+            ) : feedback?.tone !== "success" && (
+              <p className="rounded-2xl bg-danger-50 px-4 py-3 font-semibold text-danger-700">
+                {giftCard.status === "used" && giftCard.used_at ? tg("status_used", { date: format.dateTime(new Date(giftCard.used_at), { day: "numeric", month: "short", year: "numeric" }) }) : giftCard.status === "used" ? t("errors.gift_already_used") : tg(`status_${giftCard.status}` as "status_sent")}
+              </p>
             )}
             <Button variant="primary" size="lg" className="w-full" onClick={reset}><ScanLine />{t("scanNext")}</Button>
           </div>

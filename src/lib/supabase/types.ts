@@ -1635,6 +1635,116 @@ export type Database = {
           },
         ]
       }
+      gift_cards: {
+        Row: {
+          amount_millimes: number | null
+          claimed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string | null
+          email_error: string | null
+          email_sent_at: string | null
+          expires_at: string | null
+          holder_name: string | null
+          holder_phone: string | null
+          id: string
+          merchant_id: string
+          message: string | null
+          public_token: string
+          recipient_email: string
+          recipient_name: string | null
+          resend_count: number
+          sender_name: string | null
+          serial: string
+          status: string
+          title: string
+          updated_at: string
+          used_at: string | null
+          used_by: string | null
+          used_key: string | null
+          used_location_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_millimes?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          email_error?: string | null
+          email_sent_at?: string | null
+          expires_at?: string | null
+          holder_name?: string | null
+          holder_phone?: string | null
+          id?: string
+          merchant_id: string
+          message?: string | null
+          public_token?: string
+          recipient_email: string
+          recipient_name?: string | null
+          resend_count?: number
+          sender_name?: string | null
+          serial?: string
+          status?: string
+          title: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+          used_key?: string | null
+          used_location_id?: string | null
+        }
+        Update: {
+          amount_millimes?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string | null
+          email_error?: string | null
+          email_sent_at?: string | null
+          expires_at?: string | null
+          holder_name?: string | null
+          holder_phone?: string | null
+          id?: string
+          merchant_id?: string
+          message?: string | null
+          public_token?: string
+          recipient_email?: string
+          recipient_name?: string | null
+          resend_count?: number
+          sender_name?: string | null
+          serial?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          used_at?: string | null
+          used_by?: string | null
+          used_key?: string | null
+          used_location_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_cards_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_cards_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_cards_used_location_id_fkey"
+            columns: ["used_location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       installment_plans: {
         Row: {
           created_at: string
@@ -4161,6 +4271,7 @@ export type Database = {
           auth_token_hash: string | null
           card_id: string | null
           created_at: string
+          gift_card_id: string | null
           google_class_id: string | null
           google_object_id: string | null
           id: string
@@ -4180,6 +4291,7 @@ export type Database = {
           auth_token_hash?: string | null
           card_id?: string | null
           created_at?: string
+          gift_card_id?: string | null
           google_class_id?: string | null
           google_object_id?: string | null
           id?: string
@@ -4198,6 +4310,7 @@ export type Database = {
           auth_token_hash?: string | null
           card_id?: string | null
           created_at?: string
+          gift_card_id?: string | null
           google_class_id?: string | null
           google_object_id?: string | null
           id?: string
@@ -4218,6 +4331,13 @@ export type Database = {
             columns: ["card_id"]
             isOneToOne: false
             referencedRelation: "loyalty_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_passes_gift_card_id_fkey"
+            columns: ["gift_card_id"]
+            isOneToOne: false
+            referencedRelation: "gift_cards"
             referencedColumns: ["id"]
           },
           {
@@ -4466,6 +4586,7 @@ export type Database = {
         }
         Returns: Json
       }
+      cancel_gift_card: { Args: { p_id: string }; Returns: Json }
       cancel_issued_coupon: { Args: { p_id: string }; Returns: Json }
       cancel_my_appointment: {
         Args: { p_appointment_id: string; p_card_token: string }
@@ -4481,6 +4602,18 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
       }
+      claim_gift_card: {
+        Args: {
+          p_birthday: string
+          p_first_name: string
+          p_last_name: string
+          p_locale?: string
+          p_marketing_consent: boolean
+          p_phone: string
+          p_token: string
+        }
+        Returns: Json
+      }
       complete_appointment: {
         Args: { p_amount_millimes?: number; p_id: string }
         Returns: Json
@@ -4493,6 +4626,19 @@ export type Database = {
           p_minutes: number
           p_note?: string
           p_starts_at: string
+        }
+        Returns: Json
+      }
+      create_gift_card: {
+        Args: {
+          p_amount_millimes: number
+          p_expires_at: string
+          p_merchant_id: string
+          p_message: string
+          p_recipient_email: string
+          p_recipient_name: string
+          p_sender_name: string
+          p_title: string
         }
         Returns: Json
       }
@@ -4708,6 +4854,16 @@ export type Database = {
         }
         Returns: Json
       }
+      redeem_gift_card: {
+        Args: {
+          p_idempotency_key: string
+          p_location_id?: string
+          p_merchant_id: string
+          p_phone: string
+          p_serial: string
+        }
+        Returns: Json
+      }
       redeem_issued_coupon: {
         Args: {
           p_idempotency_key: string
@@ -4734,6 +4890,10 @@ export type Database = {
       request_subscription_invoice: {
         Args: { p_merchant_id: string; p_price_id: string; p_quantity?: number }
         Returns: string
+      }
+      resend_gift_card: {
+        Args: { p_email?: string; p_id: string }
+        Returns: Json
       }
       reverse_transaction: {
         Args: { p_reason: string; p_transaction_id: string }

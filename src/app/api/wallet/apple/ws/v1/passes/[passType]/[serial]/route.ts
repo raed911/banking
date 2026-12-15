@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withRetry } from "@/lib/retry";
-import { appleCredsFor, buildApplePass, buildAppleCouponPass, checkAppleAuth } from "@/lib/wallet/apple-sync";
+import { appleCredsFor, buildApplePass, buildAppleCouponPass, buildAppleGiftPass, checkAppleAuth } from "@/lib/wallet/apple-sync";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ passType
   let pass;
   try {
     pass = await withRetry(async () => {
-      const { data, error } = await db.from("wallet_passes").select("id, card_id, issued_coupon_id, merchant_id, last_updated_at").eq("platform", "apple").eq("serial_number", serial).eq("pass_type_identifier", passType).maybeSingle();
+      const { data, error } = await db.from("wallet_passes").select("id, card_id, issued_coupon_id, gift_card_id, merchant_id, last_updated_at").eq("platform", "apple").eq("serial_number", serial).eq("pass_type_identifier", passType).maybeSingle();
       if (error) throw new Error(`pass_lookup_failed: ${error.message}`);
       return data;
     });
@@ -35,7 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ passType
   try {
     const creds = await withRetry(async () => (await appleCredsFor(pass.merchant_id)) ?? Promise.reject(NO_CREDENTIALS)).catch((e) => (e === NO_CREDENTIALS ? null : Promise.reject(e)));
     if (!creds) return new Response(null, { status: 404 });
-    const pkpass = await withRetry(async () => (pass.issued_coupon_id ? (await buildAppleCouponPass(pass.issued_coupon_id, creds)).pkpass : (await buildApplePass(pass.card_id!, creds)).pkpass));
+    const pkpass = await withRetry(async () => (pass.gift_card_id ? (await buildAppleGiftPass(pass.gift_card_id, creds)).pkpass : pass.issued_coupon_id ? (await buildAppleCouponPass(pass.issued_coupon_id, creds)).pkpass : (await buildApplePass(pass.card_id!, creds)).pkpass));
     return new Response(new Uint8Array(pkpass), { headers: { "Content-Type": "application/vnd.apple.pkpass", "Last-Modified": modified.toUTCString(), "Cache-Control": "no-store" } });
   } catch (e) {
     await log(e);

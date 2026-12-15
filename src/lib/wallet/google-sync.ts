@@ -4,7 +4,8 @@ import { effectiveCredentials } from "@/lib/integrations";
 import { currentCampaign } from "./relevance";
 import { addObjectMessage, googleIds, upsert, type GoogleCreds } from "./google";
 import { buildOfferClass, buildOfferObject } from "./coupon-pass";
-import { loadIssuedCoupon } from "./apple-sync";
+import { loadGiftCard, loadIssuedCoupon } from "./apple-sync";
+import { buildGiftOfferClass, buildGiftOfferObject, giftOfferIds } from "./gift-pass";
 import { baseUrlForMerchant } from "@/lib/brand";
 import { buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
@@ -114,4 +115,28 @@ export async function announceCouponOnGoogleCard(cardId: string, issued: { seria
   if (!creds) return;
   const now = new Date();
   await addObjectMessage(creds, pass.google_object_id, { id: `coupon_${issued.serial}`, header: issued.title, body: issued.body, notify: true, start: now, end: new Date(+now + 30 * 86400000) });
+}
+
+// ───────────── Gift cards (Google "Offer", one class per gift card) ─────────────
+
+/** Creates/updates the gift card's offer class and object, records the pass. */
+export async function syncGoogleGift(giftId: string, creds?: GoogleCreds | null) {
+  const x = await loadGiftCard(giftId);
+  const { g, merchant: m, design: d } = x;
+  creds ??= await googleCredsFor(g.merchant_id);
+  if (!creds) throw new Error("google_not_configured");
+  const { classId, objectId } = giftOfferIds(creds.issuerId, g.serial);
+  const logoUrl = d.logo_path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${d.logo_path}` : `${x.base}/api/brand/logo/${m.id}`;
+  await upsert(creds, "offerClass", classId, buildGiftOfferClass(classId, { merchantName: d.logo_text, locale: m.locale, background: d.background_color, heroUrl: `${x.base}/api/wallet/gift-image/${g.serial}`, logoUrl }, g));
+  await upsert(creds, "offerObject", objectId, buildGiftOfferObject(objectId, classId, g, x.base, m.locale));
+  const db = createAdminClient();
+  const { data: existing } = await db.from("wallet_passes").select("id, version").eq("gift_card_id", g.id).eq("platform", "google").maybeSingle();
+  if (existing) await db.from("wallet_passes").update({ version: existing.version + 1, last_updated_at: new Date().toISOString(), removed_at: null }).eq("id", existing.id);
+  else await db.from("wallet_passes").insert({ merchant_id: g.merchant_id, gift_card_id: g.id, platform: "google", serial_number: objectId, google_object_id: objectId, google_class_id: classId });
+  return { objectId, creds };
+}
+
+export async function refreshGoogleGiftIfIssued(giftId: string) {
+  const { data } = await createAdminClient().from("wallet_passes").select("id").eq("gift_card_id", giftId).eq("platform", "google").is("removed_at", null).maybeSingle();
+  if (data) await syncGoogleGift(giftId);
 }
