@@ -15,7 +15,7 @@ export function ClaimForm({ token, merchant }: { token: string; merchant: string
   const [state, action] = useActionState(claimGift.bind(null, token), null);
   return (
     <ActionForm action={action} className="mt-4 space-y-4">
-      <FormAlert>{state?.error ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
+      <FormAlert>{state?.error && !state.fieldErrors ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("firstName")} htmlFor="first_name"><Input id="first_name" name="first_name" autoComplete="given-name" required maxLength={60} className="h-12 text-base" /></Field>
         <Field label={t("lastName")} htmlFor="last_name" optional={t("optional")}><Input id="last_name" name="last_name" autoComplete="family-name" maxLength={60} className="h-12 text-base" /></Field>
@@ -38,7 +38,7 @@ export function UnlockForm({ token }: { token: string }) {
   const [state, action] = useActionState(unlockGift.bind(null, token), null);
   return (
     <ActionForm action={action} className="mt-4 space-y-4">
-      <FormAlert>{state?.error ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
+      <FormAlert>{state?.error && !state.fieldErrors ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
       <Field label={t("phone")} htmlFor="phone" error={state?.fieldErrors?.phone ? t(state.error === "wrong_phone" ? "errors.wrong_phone" : "errors.invalid_phone") : undefined}>
         <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="20 123 456" className="h-12 text-base" dir="ltr" />
       </Field>
