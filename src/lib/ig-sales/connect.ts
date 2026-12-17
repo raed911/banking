@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadCredentials } from "@/lib/integrations";
 import { IG_GRAPH_VERSION, VAYRO_IG_USER_ID } from "./core";
+import { retryDraft } from "./server";
 import { IG_WEBHOOK_PATH, VAYRO_IG_APP_ID, WEBHOOK_POLL_GAP_MS, formatReport, linkedPage, redact, scrub, type ReportStep } from "./webhook";
 
 export type IgConnection = { igUserId: string; token: string; appId: string; appSecret: string | null; verifyToken: string | null };
@@ -121,15 +122,30 @@ export async function saveDiagnosis(report: string) {
 }
 
 /**
- * A diagnosis asked for in the database (ig_sales_settings.diagnose_requested_at newer than the last one) runs once,
- * from the cron. True when it ran: the caller then skips its read for this turn (the next one comes 2 minutes later).
+ * Admin requests written in the database, run by the 2-minute cron instead of a read (the next read comes 2 minutes later):
+ * connect_requested_at → «ربط الاستقبال», retry_draft_id → one more try to send that draft,
+ * diagnose_requested_at newer than the last report → «تشخيص». Each request is taken before it runs, so it runs once.
+ * The outcome goes to last_diagnosis. True when something ran.
  */
-export async function runRequestedDiagnosis(origin: string): Promise<boolean> {
+export async function runAdminRequests(origin: string): Promise<boolean> {
   const db = createAdminClient();
-  const { data: s } = await db.from("ig_sales_settings").select("diagnose_requested_at, last_diagnosis_at").eq("id", true).maybeSingle();
-  const asked = s?.diagnose_requested_at ? Date.parse(s.diagnose_requested_at) : NaN;
-  if (!Number.isFinite(asked) || (s?.last_diagnosis_at && Date.parse(s.last_diagnosis_at) >= asked)) return false;
+  const { data: s } = await db.from("ig_sales_settings").select("connect_requested_at, retry_draft_id, diagnose_requested_at, last_diagnosis_at").eq("id", true).maybeSingle();
+  if (!s) return false;
+  const asked = s.diagnose_requested_at ? Date.parse(s.diagnose_requested_at) : NaN;
+  const diagnose = Number.isFinite(asked) && !(s.last_diagnosis_at && Date.parse(s.last_diagnosis_at) >= asked);
+  if (!s.connect_requested_at && !s.retry_draft_id && !diagnose) return false;
   const c = await igConnection();
-  await saveDiagnosis(c ? await diagnoseIg(c, `${origin}${IG_WEBHOOK_PATH}`) : "ig-sales diagnosis: Instagram VAYRO is not configured (Integrations)");
+  const parts: string[] = [];
+  if (s.connect_requested_at) {
+    const { data: took } = await db.from("ig_sales_settings").update({ connect_requested_at: null }).eq("id", true).not("connect_requested_at", "is", null).select("id").maybeSingle();
+    if (took) parts.push(c ? (await subscribeIgWebhook(c)).report : "ig-sales subscribe: Instagram VAYRO is not configured (Integrations)");
+  }
+  if (s.retry_draft_id) {
+    const { data: took } = await db.from("ig_sales_settings").update({ retry_draft_id: null }).eq("id", true).eq("retry_draft_id", s.retry_draft_id).select("id").maybeSingle();
+    if (took) parts.push(await retryDraft(s.retry_draft_id));
+  }
+  if (diagnose) parts.push(c ? await diagnoseIg(c, `${origin}${IG_WEBHOOK_PATH}`) : "ig-sales diagnosis: Instagram VAYRO is not configured (Integrations)");
+  if (!parts.length) return false;
+  await saveDiagnosis(parts.join("\n\n==========\n\n"));
   return true;
 }

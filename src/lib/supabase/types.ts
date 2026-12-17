@@ -2002,6 +2002,8 @@ export type Database = {
           diagnose_requested_at: string | null
           last_diagnosis: string | null
           last_diagnosis_at: string | null
+          connect_requested_at: string | null
+          retry_draft_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2022,6 +2024,8 @@ export type Database = {
           diagnose_requested_at?: string | null
           last_diagnosis?: string | null
           last_diagnosis_at?: string | null
+          connect_requested_at?: string | null
+          retry_draft_id?: string | null
         }
         Update: {
           auto_since?: string | null
@@ -2041,6 +2045,8 @@ export type Database = {
           diagnose_requested_at?: string | null
           last_diagnosis?: string | null
           last_diagnosis_at?: string | null
+          connect_requested_at?: string | null
+          retry_draft_id?: string | null
         }
         Relationships: []
       }

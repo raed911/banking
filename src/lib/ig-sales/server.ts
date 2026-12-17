@@ -250,3 +250,34 @@ export async function sendIgText(creds: IgCreds, recipientId: string, text: stri
   const r = await igGraph<{ message_id?: string }>(creds, `${creds.igUserId}/messages`, { method: "POST", body: { recipient: { id: recipientId }, message: { text: text.slice(0, 1000) } } });
   return r.message_id ?? null;
 }
+
+/**
+ * One more try to send a pending draft, asked for by a person (a database request read by the cron).
+ * Same checks as the «إرسال» button: still pending, 24 h window open, claimed before sending. Returns a line for the report.
+ */
+export async function retryDraft(draftId: string): Promise<string> {
+  const db = createAdminClient();
+  const { data: d } = await db.from("ig_sales_drafts").select("id, status, draft_text, thread:ig_sales_threads!inner(id, customer_igsid, customer_username, last_customer_message_at, messages)").eq("id", draftId).maybeSingle();
+  if (!d) return `retry ${draftId}: not found`;
+  const who = `retry ${draftId} (@${d.thread.customer_username ?? "?"})`;
+  if (d.status !== "pending") return `${who}: not pending (${d.status})`;
+  if (windowRemainingMs(d.thread.last_customer_message_at) <= 0) return `${who}: 24 h window closed`;
+  const ig = await igCreds();
+  if (!ig) return `${who}: Instagram VAYRO is not configured`;
+  const body = d.draft_text.trim().slice(0, 1000);
+  const at = new Date().toISOString();
+  const { data: claimed } = await db.from("ig_sales_drafts").update({ status: "sent", sent_text: body, sent_at: at, error: null }).eq("id", d.id).eq("status", "pending").select("id").maybeSingle();
+  if (!claimed) return `${who}: already handled`;
+  try {
+    const mid = await sendIgText(ig, d.thread.customer_igsid, body);
+    const messages = Array.isArray(d.thread.messages) ? d.thread.messages : [];
+    await db.from("ig_sales_drafts").update({ sent_message_id: mid }).eq("id", d.id);
+    await db.from("ig_sales_threads").update({ messages: [...messages, { id: mid ?? `local-${d.id}`, text: body, fromId: ig.igUserId, fromUs: true, at }], last_message_id: mid, last_message_at: at }).eq("id", d.thread.id);
+    await db.from("audit_logs").insert({ merchant_id: null, actor_id: null, actor_type: "system", action: "ig_sales.retry_sent", entity_type: "ig_sales_draft", entity_id: d.id, details: {} });
+    return `${who}: SENT${mid ? "" : " (no message id)"}`;
+  } catch (e) {
+    const reason = e instanceof IgGraphError ? e.detail : "send_failed";
+    await db.from("ig_sales_drafts").update({ status: "pending", sent_text: null, sent_at: null, error: reason }).eq("id", d.id);
+    return `${who}: FAILED ${reason}`;
+  }
+}

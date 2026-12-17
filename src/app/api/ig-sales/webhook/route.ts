@@ -29,8 +29,13 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const raw = await req.text();
   const c = await igConnection();
-  if (!c?.appSecret || !verifyMetaSignature(raw, req.headers.get("x-hub-signature-256"), c.appSecret)) {
-    await log("warn", c?.appSecret ? "Webhook refused: invalid signature (check the App Secret in Integrations)" : "Webhook refused: no App Secret saved in Integrations");
+  if (!c?.appSecret) {
+    // nothing can be trusted without the secret: acknowledge (so Meta keeps delivering) and act on nothing; the cron reads anyway
+    await log("warn", "Webhook delivery ignored: no App Secret saved in Integrations");
+    return NextResponse.json({ ok: true, ignored: true });
+  }
+  if (!verifyMetaSignature(raw, req.headers.get("x-hub-signature-256"), c.appSecret)) {
+    await log("warn", "Webhook refused: invalid signature (check the App Secret in Integrations)");
     return new NextResponse("invalid signature", { status: 401 });
   }
   let body: unknown;
