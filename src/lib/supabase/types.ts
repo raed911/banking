@@ -1745,6 +1745,206 @@ export type Database = {
           },
         ]
       }
+      ig_sales_calls: {
+        Row: {
+          created_at: string
+          id: number
+          input_tokens: number
+          model: string
+          ok: boolean | null
+          output_tokens: number
+          thread_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          model: string
+          ok?: boolean | null
+          output_tokens?: number
+          thread_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          input_tokens?: number
+          model?: string
+          ok?: boolean | null
+          output_tokens?: number
+          thread_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ig_sales_calls_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ig_sales_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ig_sales_drafts: {
+        Row: {
+          answers_message_ids: string[]
+          answers_text: string | null
+          created_at: string
+          draft_text: string
+          error: string | null
+          handoff: boolean
+          handoff_reason: string | null
+          id: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+          sent_at: string | null
+          sent_by: string | null
+          sent_message_id: string | null
+          sent_text: string | null
+          status: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers_message_ids?: string[]
+          answers_text?: string | null
+          created_at?: string
+          draft_text: string
+          error?: string | null
+          handoff?: boolean
+          handoff_reason?: string | null
+          id?: string
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          sent_at?: string | null
+          sent_by?: string | null
+          sent_message_id?: string | null
+          sent_text?: string | null
+          status?: string
+          thread_id: string
+        }
+        Update: {
+          answers_message_ids?: string[]
+          answers_text?: string | null
+          created_at?: string
+          draft_text?: string
+          error?: string | null
+          handoff?: boolean
+          handoff_reason?: string | null
+          id?: string
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          sent_at?: string | null
+          sent_by?: string | null
+          sent_message_id?: string | null
+          sent_text?: string | null
+          status?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ig_sales_drafts_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ig_sales_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ig_sales_settings: {
+        Row: {
+          daily_cap: number
+          enabled: boolean
+          hourly_cap: number
+          id: boolean
+          last_poll_error: string | null
+          last_polled_at: string | null
+          mode: string
+          model: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          daily_cap?: number
+          enabled?: boolean
+          hourly_cap?: number
+          id?: boolean
+          last_poll_error?: string | null
+          last_polled_at?: string | null
+          mode?: string
+          model?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          daily_cap?: number
+          enabled?: boolean
+          hourly_cap?: number
+          id?: boolean
+          last_poll_error?: string | null
+          last_polled_at?: string | null
+          mode?: string
+          model?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ig_sales_threads: {
+        Row: {
+          conversation_id: string
+          conversation_updated_at: string | null
+          created_at: string
+          customer_igsid: string
+          customer_username: string | null
+          handoff_reason: string | null
+          id: string
+          last_customer_message_at: string | null
+          last_handled_message_id: string | null
+          last_message_at: string | null
+          last_message_id: string | null
+          messages: NonNullable<Json>
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          conversation_updated_at?: string | null
+          created_at?: string
+          customer_igsid: string
+          customer_username?: string | null
+          handoff_reason?: string | null
+          id?: string
+          last_customer_message_at?: string | null
+          last_handled_message_id?: string | null
+          last_message_at?: string | null
+          last_message_id?: string | null
+          messages?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          conversation_id?: string
+          conversation_updated_at?: string | null
+          created_at?: string
+          customer_igsid?: string
+          customer_username?: string | null
+          handoff_reason?: string | null
+          id?: string
+          last_customer_message_at?: string | null
+          last_handled_message_id?: string | null
+          last_message_at?: string | null
+          last_message_id?: string | null
+          messages?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       installment_plans: {
         Row: {
           created_at: string
@@ -4695,6 +4895,10 @@ export type Database = {
       has_merchant_permission: {
         Args: { mid: string; perm: string }
         Returns: boolean
+      }
+      ig_sales_take_call: {
+        Args: { p_model: string; p_thread: string }
+        Returns: number
       }
       invitation_preview: { Args: { p_token_hash: string }; Returns: Json }
       invoice_sale: { Args: { p_sale_id: string }; Returns: Json }

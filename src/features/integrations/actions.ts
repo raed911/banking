@@ -12,7 +12,7 @@ import { appleWwdrPem } from "@/lib/wallet/apple-wwdr";
 import { signManifest } from "@/lib/wallet/apple-pass";
 import type { ActionState } from "@/lib/action";
 
-type Provider = "google_wallet" | "apple_wallet" | "resend" | "meta" | "anthropic";
+type Provider = "google_wallet" | "apple_wallet" | "resend" | "meta" | "anthropic" | "instagram_vayro";
 type Scope = { kind: "platform" } | { kind: "merchant" };
 
 async function resolveScope(scope: Scope) {
@@ -24,7 +24,7 @@ async function resolveScope(scope: Scope) {
 }
 export async function saveIntegration(scope: Scope, provider: Provider, _: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId, userId } = await resolveScope(scope);
-  if ((provider === "resend" || provider === "meta" || provider === "anthropic") && merchantId) return { error: "forbidden" }; // platform services
+  if ((provider === "resend" || provider === "meta" || provider === "anthropic" || provider === "instagram_vayro") && merchantId) return { error: "forbidden" }; // platform services
   const existing = await current(provider, merchantId);
   const prevSecrets = existing?.secret_ciphertext ? (JSON.parse(decryptSecret(existing.secret_ciphertext, aad(provider, merchantId))) as Record<string, string>) : {};
   const s = (k: string) => String(form.get(k) ?? "").trim();
@@ -37,6 +37,13 @@ export async function saveIntegration(scope: Scope, provider: Provider, _: Actio
     // the webhook verify token is ours (random), kept across saves; it is pasted in Meta's webhook settings
     const verifyToken = (existing?.config as Record<string, string> | undefined)?.verifyToken || randomBytes(24).toString("base64url");
     config = { ...p.data, verifyToken }; secrets = { appSecret }; hints = { appSecret: hint(appSecret) };
+  } else if (provider === "instagram_vayro") {
+    // VAYRO's own Instagram account, through the «Vayro studio» Meta app (instagram_basic + instagram_manage_messages)
+    const p = z.object({ igUserId: z.string().regex(/^\d{6,25}$/) }).safeParse({ igUserId: s("igUserId") || "17841413759076643" });
+    if (!p.success) return { error: "validation" };
+    const accessToken = s("accessToken") || prevSecrets.accessToken || "";
+    if (!/^[A-Za-z0-9_|.-]{40,1000}$/.test(accessToken)) return { error: "invalid_api_key" };
+    config = p.data; secrets = { accessToken }; hints = { accessToken: hint(accessToken) };
   } else if (provider === "anthropic") {
     const p = z.object({ model: z.enum(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]) }).safeParse({ model: s("model") || "claude-opus-5-5" });
     if (!p.success) return { error: "validation" };
@@ -95,6 +102,8 @@ export async function testIntegration(scope: Scope, provider: Provider): Promise
     ? await testMeta(creds)
     : provider === "anthropic"
     ? await testAnthropic(creds)
+    : provider === "instagram_vayro"
+    ? await testInstagramVayro(creds)
     : provider === "google_wallet"
     ? await verifyGoogleCredentials({ issuerId: creds.config.issuerId!, serviceAccountEmail: creds.config.serviceAccountEmail!, privateKey: creds.secrets.privateKey! })
     : await testApple(creds);
@@ -132,6 +141,17 @@ async function testMeta(creds: { config: Record<string, string>; secrets: Record
     return { ok: false as const, error: "meta_webhook_failed" };
   }
   return { ok: true as const, issuerName: name };
+}
+
+/** VAYRO's Instagram token: reads the account's username (read-only, nothing is sent). */
+async function testInstagramVayro(creds: { config: Record<string, string>; secrets: Record<string, string> }) {
+  const { igUsername } = await import("@/lib/ig-sales/server");
+  try {
+    const username = await igUsername({ igUserId: creds.config.igUserId!, token: creds.secrets.accessToken! });
+    return { ok: true as const, issuerName: username ? `@${username}` : undefined };
+  } catch {
+    return { ok: false as const, error: "instagram_rejected" };
+  }
 }
 
 /** Claude: the key can read the chosen model. */

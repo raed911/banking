@@ -830,7 +830,8 @@
       "integrations": "التكاملات",
       "partners": "الشركاء",
       "sales": "فريق المبيعات",
-      "studio": "الاستوديو"
+      "studio": "الاستوديو",
+      "igSales": "مساعد المبيعات"
     },
     "overview": {
       "title": "منصة VAYRO",
@@ -1143,6 +1144,80 @@
         "size": "كبير جداً (500 ميغا كحد أقصى)",
         "upload": "فشل الرفع، أعد المحاولة",
         "delete": "تعذّر الحذف"
+      }
+    },
+    "igSales": {
+      "title": "مساعد المبيعات",
+      "subtitle": "الذكاء الاصطناعي يقرأ رسائل ‎@vayrocard.company ويحضّر ردّاً. ما يتبعث شيء من غيرك.",
+      "trial": "وضع التجربة",
+      "trialNote": "وضع التجربة: الذكاء الاصطناعي يكتب مسودات فقط. إنت تبعث، تعدّل ولا تتجاهل كل ردّ.",
+      "notConfigured": "زيد رمز إنستغرام متاع VAYRO في التكاملات باش تبدا.",
+      "anthropicMissing": "مفتاح Claude ‏(Anthropic) موش مضبوط في التكاملات.",
+      "openIntegrations": "افتح التكاملات",
+      "pollNow": "ثبّت توّا",
+      "polled": "{count, plural, =0 {ما فمّاش مسودات جديدة} one {مسودة جديدة} other {# مسودات جديدة}}",
+      "pollSkipped": "ما فمّا شيء ({reason})",
+      "lastPoll": "آخر تثبيت {time}",
+      "neverPolled": "مازال ما تثبّتش",
+      "pollError": "خطأ إنستغرام: {error}",
+      "usageToday": "Claude اليوم",
+      "calls": "{count} طلب",
+      "tokens": "{input} رمز داخل · {output} خارج",
+      "capsLine": "الحدود: {hourly}/ساعة · {daily}/يوم",
+      "threads": "المحادثات",
+      "empty": "ما فمّاش محادثات للتوّ.",
+      "unknownCustomer": "client إنستغرام",
+      "windowLeft": "النافذة: {h} س {m} د",
+      "windowClosed": "نافذة 24 ساعة تسكّرت",
+      "hasDraft": "مسودة جاهزة",
+      "back": "المحادثات",
+      "us": "VAYRO",
+      "customer": "le client",
+      "draft": "مسودة الذكاء الاصطناعي",
+      "noDraft": "ما فمّاش مسودة في الانتظار.",
+      "handoff": "الذكاء الاصطناعي يقترح إنك تتكفّل إنت",
+      "answers": "يردّ على",
+      "send": "إرسال",
+      "editSend": "تعديل وإرسال",
+      "dismiss": "تجاهل",
+      "sent": "الرسالة تبعثت على إنستغرام.",
+      "confirmSend": "تبعث هالرسالة للclient على إنستغرام؟",
+      "statusTitle": "شكون يردّ؟",
+      "history": "المسودات السابقة",
+      "tokensUsed": "{model} · {input} + {output} رمز",
+      "status": {
+        "bot": "الذكاء الاصطناعي (مسودات)",
+        "needs_raed": "يستنّى رائد",
+        "raed_handles": "رائد يتكفّل"
+      },
+      "draftStatus": {
+        "pending": "في الانتظار",
+        "sent": "تبعثت",
+        "edited_sent": "تعدّلت وتبعثت",
+        "dismissed": "متجاهلة",
+        "superseded": "تعوّضت"
+      },
+      "settings": {
+        "title": "الإعدادات",
+        "enabled": "كتابة المسودات",
+        "enabledHint": "المفتاح العام: كي يكون مطفي، الذكاء الاصطناعي ما يقرا شيء وما يطلب Claude.",
+        "hourlyCap": "أقصى طلبات Claude / ساعة",
+        "dailyCap": "أقصى طلبات Claude / يوم",
+        "model": "النموذج",
+        "mode": "الوضع",
+        "modeDraft": "وضع التجربة (مسودات)",
+        "modeAuto": "تلقائي — لاحقاً",
+        "save": "حفظ",
+        "saved": "الإعدادات تسجّلت."
+      },
+      "errors": {
+        "window_closed": "فاتت 24 ساعة على آخر رسالة من الclient: إنستغرام ما عادش يسمح بالردّ.",
+        "already_handled": "المسودة هاذي تعاملت معاها قبل.",
+        "send_failed": "إنستغرام رفض الإرسال. عاود.",
+        "not_configured": "رمز إنستغرام ناقص.",
+        "validation": "الرسالة لازم تكون بين 1 و1000 حرف.",
+        "not_found": "المسودة ما لقيناهاش.",
+        "generic": "صار خطأ."
       }
     }
   },
@@ -2071,7 +2146,8 @@
       "forbidden": "غير مسموح.",
       "meta_rejected": "رفضت Meta هذا الـ App ID / App Secret.",
       "anthropic_unavailable": "Anthropic لا تستجيب، حاول مرة أخرى.",
-      "meta_webhook_failed": "تطبيق Meta صحيح، لكن فشل الاشتراك في الـ Webhook. تأكد أن الموقع يعمل ثم أعد المحاولة."
+      "meta_webhook_failed": "تطبيق Meta صحيح، لكن فشل الاشتراك في الـ Webhook. تأكد أن الموقع يعمل ثم أعد المحاولة.",
+      "instagram_rejected": "إنستغرام رفض الرمز (منتهي الصلاحية أو صلاحيات ناقصة)."
     },
     "resend": {
       "title": "البريد الإلكتروني (Resend)",
@@ -2108,6 +2184,13 @@
       "best": "Claude Opus 5.5 — أفضل جودة",
       "balanced": "Claude Sonnet 5.5 — متوازن",
       "cheapest": "Claude Haiku 5.5 — الأرخص"
+    },
+    "igVayro": {
+      "title": "إنستغرام VAYRO (مساعد المبيعات)",
+      "desc": "حساب إنستغرام متاع VAYRO ‏(vayrocard.company) عبر تطبيق Meta «Vayro studio». يُستعمل لقراءة الرسائل الخاصة وإرسال المسودات بعد موافقتك.",
+      "igUserId": "معرّف حساب إنستغرام",
+      "accessToken": "رمز الوصول (طويل المدة)",
+      "accessTokenHint": "رمز تطبيق «Vayro studio» بصلاحيات instagram_basic و instagram_manage_messages ‏(Graph API Explorer ثم تحويله إلى رمز طويل المدة)."
     }
   },
   "auto": {

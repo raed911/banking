@@ -830,7 +830,8 @@
       "integrations": "Intégrations",
       "partners": "Partenaires",
       "sales": "Commerciaux",
-      "studio": "Studio"
+      "studio": "Studio",
+      "igSales": "Assistant Instagram"
     },
     "overview": {
       "title": "Plateforme VAYRO",
@@ -1143,6 +1144,80 @@
         "size": "Trop lourd (500 Mo max)",
         "upload": "Échec, réessaie",
         "delete": "Suppression impossible"
+      }
+    },
+    "igSales": {
+      "title": "Assistant commercial Instagram",
+      "subtitle": "L'IA lit les messages privés de @vayrocard.company et prépare une réponse. Rien n'est envoyé sans vous.",
+      "trial": "Mode essai",
+      "trialNote": "Mode essai : l'IA écrit seulement des brouillons. Vous envoyez, modifiez ou ignorez chaque réponse.",
+      "notConfigured": "Ajoutez le jeton Instagram de VAYRO dans Intégrations pour démarrer.",
+      "anthropicMissing": "La clé Claude (Anthropic) n'est pas configurée dans Intégrations.",
+      "openIntegrations": "Ouvrir Intégrations",
+      "pollNow": "Vérifier maintenant",
+      "polled": "{count, plural, =0 {Aucun nouveau brouillon} one {# nouveau brouillon} other {# nouveaux brouillons}}",
+      "pollSkipped": "Rien à faire ({reason})",
+      "lastPoll": "Dernière vérification {time}",
+      "neverPolled": "Pas encore vérifié",
+      "pollError": "Erreur Instagram : {error}",
+      "usageToday": "Claude aujourd'hui",
+      "calls": "{count} appels",
+      "tokens": "{input} jetons entrée · {output} sortie",
+      "capsLine": "Limites : {hourly}/heure · {daily}/jour",
+      "threads": "Conversations",
+      "empty": "Aucune conversation pour l'instant.",
+      "unknownCustomer": "Client Instagram",
+      "windowLeft": "Fenêtre : {h} h {m} min",
+      "windowClosed": "Fenêtre de 24 h fermée",
+      "hasDraft": "Brouillon prêt",
+      "back": "Conversations",
+      "us": "VAYRO",
+      "customer": "Client",
+      "draft": "Brouillon de l'IA",
+      "noDraft": "Pas de brouillon en attente.",
+      "handoff": "L'IA propose de vous passer la main",
+      "answers": "Répond à",
+      "send": "Envoyer",
+      "editSend": "Modifier et envoyer",
+      "dismiss": "Ignorer",
+      "sent": "Message envoyé sur Instagram.",
+      "confirmSend": "Envoyer ce message au client sur Instagram ?",
+      "statusTitle": "Qui répond ?",
+      "history": "Brouillons précédents",
+      "tokensUsed": "{model} · {input} + {output} jetons",
+      "status": {
+        "bot": "IA (brouillons)",
+        "needs_raed": "À traiter par Raed",
+        "raed_handles": "Raed s'en occupe"
+      },
+      "draftStatus": {
+        "pending": "En attente",
+        "sent": "Envoyé",
+        "edited_sent": "Modifié et envoyé",
+        "dismissed": "Ignoré",
+        "superseded": "Remplacé"
+      },
+      "settings": {
+        "title": "Réglages",
+        "enabled": "Écrire des brouillons",
+        "enabledHint": "Interrupteur général : éteint, l'IA ne lit plus rien et n'appelle plus Claude.",
+        "hourlyCap": "Appels Claude max / heure",
+        "dailyCap": "Appels Claude max / jour",
+        "model": "Modèle",
+        "mode": "Mode",
+        "modeDraft": "Mode essai (brouillons)",
+        "modeAuto": "Automatique — plus tard",
+        "save": "Enregistrer",
+        "saved": "Réglages enregistrés."
+      },
+      "errors": {
+        "window_closed": "Plus de 24 h depuis le dernier message du client : Instagram n'autorise plus la réponse.",
+        "already_handled": "Ce brouillon a déjà été traité.",
+        "send_failed": "Instagram a refusé l'envoi. Réessayez.",
+        "not_configured": "Jeton Instagram manquant.",
+        "validation": "Le message doit faire entre 1 et 1000 caractères.",
+        "not_found": "Brouillon introuvable.",
+        "generic": "Une erreur est survenue."
       }
     }
   },
@@ -2071,7 +2146,8 @@
       "forbidden": "Action non autorisée.",
       "meta_rejected": "Meta a refusé cet App ID / App Secret.",
       "anthropic_unavailable": "Anthropic ne répond pas, réessayez.",
-      "meta_webhook_failed": "App Meta valide, mais l'abonnement au webhook a échoué. Vérifiez que le site est en ligne puis réessayez."
+      "meta_webhook_failed": "App Meta valide, mais l'abonnement au webhook a échoué. Vérifiez que le site est en ligne puis réessayez.",
+      "instagram_rejected": "Instagram a refusé le jeton (expiré, ou permissions manquantes)."
     },
     "resend": {
       "title": "E-mails (Resend)",
@@ -2108,6 +2184,13 @@
       "best": "Claude Opus 5.5 — meilleure qualité",
       "balanced": "Claude Sonnet 5.5 — équilibré",
       "cheapest": "Claude Haiku 5.5 — le moins cher"
+    },
+    "igVayro": {
+      "title": "Instagram VAYRO (assistant commercial)",
+      "desc": "Le compte Instagram de VAYRO (vayrocard.company) via l'app Meta « Vayro studio ». Sert à lire les messages privés et à envoyer les brouillons validés.",
+      "igUserId": "ID du compte Instagram",
+      "accessToken": "Jeton d'accès (long)",
+      "accessTokenHint": "Jeton de l'app « Vayro studio » avec instagram_basic + instagram_manage_messages (Graph API Explorer, puis échange en jeton longue durée)."
     }
   },
   "auto": {

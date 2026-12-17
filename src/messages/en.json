@@ -830,7 +830,8 @@
       "integrations": "Integrations",
       "partners": "Partners",
       "sales": "Sales team",
-      "studio": "Studio"
+      "studio": "Studio",
+      "igSales": "Instagram sales"
     },
     "overview": {
       "title": "VAYRO platform",
@@ -1143,6 +1144,80 @@
         "size": "Too large (500 MB max)",
         "upload": "Failed, try again",
         "delete": "Could not delete"
+      }
+    },
+    "igSales": {
+      "title": "Instagram sales assistant",
+      "subtitle": "The AI reads @vayrocard.company's DMs and prepares a reply. Nothing is sent without you.",
+      "trial": "Trial mode",
+      "trialNote": "Trial mode: the AI only writes drafts. You send, edit or dismiss each reply.",
+      "notConfigured": "Add VAYRO's Instagram token in Integrations to start.",
+      "anthropicMissing": "The Claude (Anthropic) key is not configured in Integrations.",
+      "openIntegrations": "Open Integrations",
+      "pollNow": "Check now",
+      "polled": "{count, plural, =0 {No new draft} one {# new draft} other {# new drafts}}",
+      "pollSkipped": "Nothing to do ({reason})",
+      "lastPoll": "Last check {time}",
+      "neverPolled": "Not checked yet",
+      "pollError": "Instagram error: {error}",
+      "usageToday": "Claude today",
+      "calls": "{count} calls",
+      "tokens": "{input} input tokens · {output} output",
+      "capsLine": "Caps: {hourly}/hour · {daily}/day",
+      "threads": "Conversations",
+      "empty": "No conversation yet.",
+      "unknownCustomer": "Instagram customer",
+      "windowLeft": "Window: {h} h {m} min",
+      "windowClosed": "24 h window closed",
+      "hasDraft": "Draft ready",
+      "back": "Conversations",
+      "us": "VAYRO",
+      "customer": "Customer",
+      "draft": "AI draft",
+      "noDraft": "No pending draft.",
+      "handoff": "The AI suggests you take over",
+      "answers": "Answers",
+      "send": "Send",
+      "editSend": "Edit and send",
+      "dismiss": "Dismiss",
+      "sent": "Message sent on Instagram.",
+      "confirmSend": "Send this message to the customer on Instagram?",
+      "statusTitle": "Who replies?",
+      "history": "Previous drafts",
+      "tokensUsed": "{model} · {input} + {output} tokens",
+      "status": {
+        "bot": "AI (drafts)",
+        "needs_raed": "Needs Raed",
+        "raed_handles": "Raed handles it"
+      },
+      "draftStatus": {
+        "pending": "Pending",
+        "sent": "Sent",
+        "edited_sent": "Edited and sent",
+        "dismissed": "Dismissed",
+        "superseded": "Superseded"
+      },
+      "settings": {
+        "title": "Settings",
+        "enabled": "Write drafts",
+        "enabledHint": "Kill switch: when off, the AI reads nothing and never calls Claude.",
+        "hourlyCap": "Max Claude calls / hour",
+        "dailyCap": "Max Claude calls / day",
+        "model": "Model",
+        "mode": "Mode",
+        "modeDraft": "Trial mode (drafts)",
+        "modeAuto": "Automatic — later",
+        "save": "Save",
+        "saved": "Settings saved."
+      },
+      "errors": {
+        "window_closed": "More than 24 h since the customer's last message: Instagram no longer allows a reply.",
+        "already_handled": "This draft was already handled.",
+        "send_failed": "Instagram refused to send. Try again.",
+        "not_configured": "Instagram token missing.",
+        "validation": "The message must be 1 to 1000 characters.",
+        "not_found": "Draft not found.",
+        "generic": "Something went wrong."
       }
     }
   },
@@ -2071,7 +2146,8 @@
       "forbidden": "Not allowed.",
       "meta_rejected": "Meta rejected this App ID / App Secret.",
       "anthropic_unavailable": "Anthropic is not responding, try again.",
-      "meta_webhook_failed": "Meta app is valid, but the webhook subscription failed. Check the site is online and try again."
+      "meta_webhook_failed": "Meta app is valid, but the webhook subscription failed. Check the site is online and try again.",
+      "instagram_rejected": "Instagram rejected the token (expired, or missing permissions)."
     },
     "resend": {
       "title": "Emails (Resend)",
@@ -2108,6 +2184,13 @@
       "best": "Claude Opus 5.5 — best quality",
       "balanced": "Claude Sonnet 5.5 — balanced",
       "cheapest": "Claude Haiku 5.5 — cheapest"
+    },
+    "igVayro": {
+      "title": "VAYRO Instagram (sales assistant)",
+      "desc": "VAYRO's own Instagram account (vayrocard.company) through the “Vayro studio” Meta app. Used to read DMs and send the drafts you approve.",
+      "igUserId": "Instagram account ID",
+      "accessToken": "Access token (long-lived)",
+      "accessTokenHint": "A “Vayro studio” app token with instagram_basic + instagram_manage_messages (Graph API Explorer, then exchanged for a long-lived token)."
     }
   },
   "auto": {

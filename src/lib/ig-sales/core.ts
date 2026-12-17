@@ -1,0 +1,142 @@
+// مساعد المبيعات — pure helpers (no I/O): Instagram payload parsing, who spoke last, the 24 h window and the caps.
+
+/** VAYRO's own Instagram account (vayrocard.company). */
+export const VAYRO_IG_USER_ID = "17841413759076643";
+/** Graph API version checked against the «Vayro studio» app token. */
+export const IG_GRAPH_VERSION = "v21.0";
+export const WINDOW_MS = 24 * 3600 * 1000;
+/** Messages given to Claude / kept per thread. */
+export const HISTORY_LIMIT = 20;
+
+export const IG_SALES_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"] as const;
+export type IgSalesModel = (typeof IG_SALES_MODELS)[number];
+export const THREAD_STATUSES = ["bot", "needs_raed", "raed_handles"] as const;
+export type ThreadStatus = (typeof THREAD_STATUSES)[number];
+
+export type IgConversation = { id: string; updatedTime: string | null; customer: { id: string; username: string | null } | null };
+/** One message, oldest first after parsing. `fromUs` = sent by VAYRO's account. */
+export type IgMessage = { id: string; text: string; fromId: string; fromUs: boolean; at: string };
+
+type Raw = Record<string, unknown>;
+const obj = (v: unknown): Raw | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Raw) : null);
+const str = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ? String(v) : null);
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : Array.isArray(obj(v)?.data) ? (obj(v)!.data as unknown[]) : []);
+
+/** `GET /{ig-id}/conversations?platform=instagram&fields=updated_time,participants` → conversations. */
+export function parseConversations(payload: unknown, ourId = VAYRO_IG_USER_ID): IgConversation[] {
+  const out: IgConversation[] = [];
+  for (const item of list(payload)) {
+    const c = obj(item);
+    const id = str(c?.id);
+    if (!c || !id) continue;
+    const other = list(c.participants).map(obj).find((p) => p && str(p.id) && str(p.id) !== ourId);
+    out.push({ id, updatedTime: str(c.updated_time), customer: other ? { id: str(other.id)!, username: str(other.username) } : null });
+  }
+  return out;
+}
+
+/**
+ * `GET /{conversation-id}?fields=messages{id,message,from,created_time}` (or `/{conversation-id}/messages`) → messages, OLDEST FIRST.
+ * Instagram returns the newest first; messages without text (photo, sticker, story reply…) get a placeholder.
+ */
+export function parseMessages(payload: unknown, ourId = VAYRO_IG_USER_ID): IgMessage[] {
+  const root = obj(payload);
+  const items = root && "messages" in root ? list(root.messages) : list(payload);
+  const out: IgMessage[] = [];
+  for (const item of items) {
+    const m = obj(item);
+    const id = str(m?.id);
+    const from = obj(m?.from);
+    const fromId = str(from?.id);
+    const at = str(m?.created_time);
+    if (!m || !id || !fromId || !at || Number.isNaN(Date.parse(at))) continue;
+    const text = (str(m.message) ?? "").trim();
+    out.push({ id, text: text || "[pièce jointe / attachment]", fromId, fromUs: fromId === ourId, at: new Date(Date.parse(at)).toISOString() });
+  }
+  return out.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+/** Who wrote the newest message. */
+export function lastSpeaker(messages: IgMessage[]): "customer" | "us" | null {
+  const last = messages[messages.length - 1];
+  return last ? (last.fromUs ? "us" : "customer") : null;
+}
+
+/** The customer's messages since our last reply (what a draft answers). */
+export function unansweredCustomerMessages(messages: IgMessage[]): IgMessage[] {
+  const out: IgMessage[] = [];
+  for (let i = messages.length - 1; i >= 0 && !messages[i]!.fromUs; i--) out.unshift(messages[i]!);
+  return out;
+}
+
+export function lastCustomerMessageAt(messages: IgMessage[]): string | null {
+  for (let i = messages.length - 1; i >= 0; i--) if (!messages[i]!.fromUs) return messages[i]!.at;
+  return null;
+}
+
+/** Instagram only allows a reply within 24 h of the customer's last message. Milliseconds left (0 = closed). */
+export function windowRemainingMs(lastCustomerAt: string | null | undefined, now = Date.now()): number {
+  if (!lastCustomerAt) return 0;
+  const t = Date.parse(lastCustomerAt);
+  if (Number.isNaN(t)) return 0;
+  return Math.max(0, t + WINDOW_MS - now);
+}
+
+/**
+ * Should the poller write a draft for this thread now? Only when the newest message is from the customer,
+ * it is newer than what we already handled, and the assistant still handles the thread.
+ */
+export function needsDraft(t: { status: string; lastHandledMessageId: string | null }, messages: IgMessage[]): boolean {
+  if (t.status !== "bot") return false;
+  const last = messages[messages.length - 1];
+  if (!last || last.fromUs) return false;
+  return last.id !== t.lastHandledMessageId;
+}
+
+/** Is a conversation new or changed since we last read it? */
+export function conversationChanged(updatedTime: string | null, seen: string | null | undefined): boolean {
+  if (!seen || !updatedTime) return true;
+  return Date.parse(updatedTime) > Date.parse(seen);
+}
+
+export type CapState = { enabled: boolean; hourlyCap: number; dailyCap: number; usedHour: number; usedDay: number };
+/** Same rule as public.ig_sales_take_call (which enforces it atomically). */
+export function capAllows(s: CapState): { ok: true } | { ok: false; reason: "disabled" | "hourly_cap" | "daily_cap" } {
+  if (!s.enabled) return { ok: false, reason: "disabled" };
+  if (s.usedHour >= s.hourlyCap) return { ok: false, reason: "hourly_cap" };
+  if (s.usedDay >= s.dailyCap) return { ok: false, reason: "daily_cap" };
+  return { ok: true };
+}
+
+/** Start of today in Tunis, as an ISO instant (the daily cap's day). */
+export function tunisDayStart(now = new Date()): string {
+  const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  // Tunisia is UTC+1 all year (no daylight saving time)
+  return new Date(`${d}T00:00:00+01:00`).toISOString();
+}
+
+export type DraftOutput = { reply: string; handoff: boolean; reason: string };
+/** Raed-will-answer fallback when Claude's output can't be used. */
+export const FALLBACK_HANDOFF: DraftOutput = { reply: "Merci pour votre message 🙏 Raed va vous répondre personnellement très bientôt.", handoff: true, reason: "unreadable_model_output" };
+
+/** Claude's answer → {reply, handoff, reason}. Accepts a bare JSON object, a ```json block or JSON inside text; otherwise hands off. */
+export function parseDraftOutput(text: string | null | undefined): DraftOutput {
+  if (!text) return FALLBACK_HANDOFF;
+  const candidates: string[] = [text.trim()];
+  const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  if (fence?.[1]) candidates.push(fence[1].trim());
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a >= 0 && b > a) candidates.push(text.slice(a, b + 1));
+  for (const c of candidates) {
+    try {
+      const j = obj(JSON.parse(c));
+      if (!j) continue;
+      const reply = typeof j.reply === "string" ? j.reply.trim() : "";
+      const handoff = j.handoff === true || j.handoff === "true";
+      const reason = typeof j.reason === "string" ? j.reason.trim().slice(0, 300) : "";
+      if (!reply) return { ...FALLBACK_HANDOFF, reason: reason || "empty_reply" };
+      return { reply: reply.slice(0, 1900), handoff, reason };
+    } catch { /* next candidate */ }
+  }
+  return FALLBACK_HANDOFF;
+}

@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Bot, Copy, MessageCircle } from "lucide-react";
+import { AtSign, Bot, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { saveIntegration } from "@/features/integrations/actions";
 import { ActionForm } from "@/components/forms/action-form";
@@ -77,6 +77,27 @@ export function AnthropicForm({ state }: { state: IntegrationState }) {
             <option value="claude-sonnet-5-5">{t("anthropic.balanced")}</option>
             <option value="claude-haiku-5-5">{t("anthropic.cheapest")}</option>
           </select>
+        </Field>
+        <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
+      </ActionForm>
+    </Shell>
+  );
+}
+
+/** VAYRO's own Instagram account (vayrocard.company) for the sales assistant, through the «Vayro studio» Meta app. */
+export function InstagramVayroForm({ state }: { state: IntegrationState }) {
+  const t = useTranslations("integ");
+  const scope = { kind: "platform" } as const;
+  const [token, setToken] = useState("");
+  const [res, action] = useActionState(async (p: Awaited<ReturnType<typeof saveIntegration>>, fd: FormData) => { const r = await saveIntegration(scope, "instagram_vayro", p, fd); if (r?.ok) setToken(""); return r; }, null);
+  return (
+    <Shell icon={<AtSign className="size-6" />} title={t("igVayro.title")} desc={t("igVayro.desc")} state={state} scope={scope} provider="instagram_vayro">
+      <ActionForm action={action} className="space-y-4" autoComplete="off" data-testid="ig-vayro-form">
+        <FormAlert>{res?.error ? t(`errors.${res.error}` as "errors.generic") : null}</FormAlert>
+        <FormAlert tone="success">{res?.ok ? t("saved") : null}</FormAlert>
+        <Field label={t("igVayro.igUserId")} htmlFor="igv-id"><Input id="igv-id" name="igUserId" required inputMode="numeric" defaultValue={state?.config.igUserId ?? "17841413759076643"} dir="ltr" className="font-mono" /></Field>
+        <Field label={t("igVayro.accessToken")} htmlFor="igv-token" hint={state?.hints.accessToken ? `${t("secretSaved", { hint: state.hints.accessToken })} · ${t("keepSecret")}` : t("igVayro.accessTokenHint")}>
+          <PasswordInput id="igv-token" name="accessToken" value={token} onChange={(e) => setToken(e.target.value)} required={!state?.hints.accessToken} dir="ltr" autoComplete="off" />
         </Field>
         <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
       </ActionForm>

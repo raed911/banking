@@ -24,6 +24,11 @@ _Last updated: 2026-11-23_
 ## Live site
 - **https://vayrocard.company** (domain bought via Vercel 2026-11-24, renews yearly ~$16.5; `www.` redirects to it). `https://vayro-app.vercel.app` stays live as an alias — Apple passes issued before the switch keep using it for updates, and the pg_cron worker calls it. Auto-deploys on every push to the development branch.
 
+## مساعد المبيعات — Instagram sales assistant for VAYRO's own DMs (Dec 2026, trial mode)
+- `/admin/ig-sales` (platform admin): the AI reads @vayrocard.company's DMs and writes ONE draft per conversation; Raed sends it (as-is or edited) or dismisses it. Nothing is sent automatically (mode `draft`; `auto` is shown as "later" and cannot be enabled). Threads: `bot` → drafts, `needs_raed` (AI handed off: wants to pay, asks for a call, angry, off-topic, facts don't cover it), `raed_handles`. Sending is refused outside Instagram's 24 h window.
+- Token: Intégrations → "Instagram VAYRO" (provider `instagram_vayro`, «Vayro studio» Meta app, `instagram_basic` + `instagram_manage_messages`, encrypted like the others). Claude key: the platform `anthropic` integration. Model, kill switch and hourly/daily caps (default 20/150, enforced atomically by `ig_sales_take_call`) in the page's settings.
+- Poller: `/api/cron/ig-sales` (CRON_SECRET bearer), called every 2 minutes by pg_cron + pg_net (job `vayro-ig-sales`, same Vault URL/secret as the worker), only while enabled and a token is saved. Facts given to Claude: `src/lib/ig-sales/prompt.ts` + live prices from `plan_prices` / `assistant_prices`.
+
 ## Location marketing (geofencing)
 ✅ Built: merchant "Proximité" section (interactive map, coordinates, radius, enable/disable, message, phone previews),
 time-boxed location campaigns with first-party analytics, admin usage view, Apple `locations`/`maxDistance` and
