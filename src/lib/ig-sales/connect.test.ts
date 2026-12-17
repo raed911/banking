@@ -138,6 +138,33 @@ describe("«تشخيص»", () => {
     expect(text).toContain('"app_secret_saved": true');
     for (const secret of [TOKEN, PAGE_TOKEN, SECRET, conn.verifyToken!]) expect(text).not.toContain(secret);
   });
+  it("for the Reels: whether the token may publish (asked to the token itself), the publishing quota and the queue, without any secret", async () => {
+    const self = { data: { type: "SYSTEM_USER", app_id: "1143984845149867", is_valid: true, expires_at: 0, scopes: ["instagram_basic", "instagram_content_publish", "instagram_manage_messages"] } };
+    const quota = { data: [{ quota_usage: 2, config: { quota_total: 100, quota_duration: 86400 } }] };
+    const { g, seen } = fakeGraph({ [`GET ${US}/content_publishing_limit`]: { ok: true, status: 200, json: quota } });
+    const g2: GraphFn = (path, call = {}) => (path === "debug_token" && call.params?.access_token === TOKEN ? (seen.push({ path, method: "GET", params: call.params }), Promise.resolve({ ok: true, status: 200, json: self })) : g(path, call));
+    const soon = new Date(Date.now() + 90 * 60_000).toISOString();
+    rows["ig_publish_queue[]"] = [
+      { name: "d7-gym", status: "scheduled", publish_at: soon, started_at: null, published_at: null, permalink: null, error: null, attempts: 0, container_id: null, updated_at: soon },
+      { name: "d6-cafe", status: "published", publish_at: "2026-12-17T18:00:00Z", started_at: "2026-12-17T18:00:10Z", published_at: "2026-12-17T18:03:00Z", permalink: "https://www.instagram.com/reel/DPub1/", error: null, attempts: 1, container_id: "C1", updated_at: "2026-12-17T18:03:00Z" },
+    ];
+    const text = await diagnoseIg(conn, "https://vayrocard.company/api/ig-sales/webhook", g2);
+    expect(seen.every((s) => s.method === "GET")).toBe(true);
+    expect(seen.filter((s) => s.path === "debug_token").map((s) => s.params?.access_token)).toEqual([`1143984845149867|${SECRET}`, TOKEN]);
+    expect(seen.find((s) => s.path === `${US}/content_publishing_limit`)?.params).toEqual({ fields: "quota_usage,config" });
+    expect(text).toContain("[OK] instagram_content_publish: yes");
+    expect(text).toContain('"quota_total": 100');
+    expect(text).toContain('"scheduled": 1');
+    expect(text).toContain('"name": "d7-gym"');
+    expect(text).toContain("https://www.instagram.com/reel/DPub1/");
+    for (const secret of [TOKEN, PAGE_TOKEN, SECRET, conn.verifyToken!]) expect(text).not.toContain(secret);
+  });
+  it("says plainly when the token may not publish Reels", async () => {
+    const { g } = fakeGraph();
+    const text = await diagnoseIg(conn, "https://x/api/ig-sales/webhook", g);
+    expect(text).toContain("[FAILED] instagram_content_publish: no");
+    expect(text).toContain("replace it with one that has instagram_content_publish");
+  });
   it("without the app secret it says what is missing and asks the token about itself", async () => {
     const { g, seen } = fakeGraph({ "GET debug_token": { ok: false, status: 400, json: { error: { message: "(#100) You must provide an app access token", code: 100 } } } });
     const text = await diagnoseIg({ ...conn, appSecret: null }, "https://x/api/ig-sales/webhook", g);

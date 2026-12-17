@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { loadCredentials } from "@/lib/integrations";
 import { IG_GRAPH_VERSION, VAYRO_IG_USER_ID } from "./core";
 import { retryDraft } from "./server";
+import { queueSummary } from "./publish-core";
 import { IG_WEBHOOK_PATH, VAYRO_IG_APP_ID, WEBHOOK_POLL_GAP_MS, formatReport, linkedPage, redact, scrub, type ReportStep } from "./webhook";
 
 export type IgConnection = { igUserId: string; token: string; appId: string; appSecret: string | null; verifyToken: string | null };
@@ -65,9 +66,24 @@ export async function subscribeIgWebhook(c: IgConnection, g: GraphFn = graph): P
   return { ok, report: redact(formatReport("ig-sales subscribe", steps), secrets) };
 }
 
+/** What debug_token says about a token (never the token itself). */
+function tokenFacts(c: IgConnection) {
+  return (j: unknown) => {
+    const d = ((j as { data?: Record<string, unknown> })?.data ?? {}) as Record<string, unknown>;
+    return { type: d.type, app_id: d.app_id, application: d.application, is_valid: d.is_valid, expires_at: d.expires_at, data_access_expires_at: d.data_access_expires_at, user_id: d.user_id, profile_id: d.profile_id, scopes: d.scopes, granular_scopes: d.granular_scopes, error: d.error, app_matches_setting: String(d.app_id ?? "") === c.appId };
+  };
+}
+
+/** The permissions in a debug_token answer. */
+function tokenScopes(j: unknown): string[] {
+  const scopes = ((j as { data?: { scopes?: unknown } })?.data?.scopes);
+  return Array.isArray(scopes) ? scopes.filter((x): x is string => typeof x === "string") : [];
+}
+
 /**
  * «تشخيص»: read-only picture of the connection, as copyable text. Shows the token's type, app and permissions, the
- * linked Page, who is subscribed, the app's webhook subscriptions and the last refused send. Never the token itself.
+ * linked Page, who is subscribed, the app's webhook subscriptions and the last refused send; for the Reels: whether the
+ * token may publish (instagram_content_publish), the account's publishing quota and the queue. Never the token itself.
  */
 export async function diagnoseIg(c: IgConnection, callbackUrl: string, g: GraphFn = graph): Promise<string> {
   const steps: ReportStep[] = [];
@@ -79,11 +95,7 @@ export async function diagnoseIg(c: IgConnection, callbackUrl: string, g: GraphF
 
   // the token: with the app secret Meta tells everything about it; without, only what the token can say about itself
   const dbg = add(`GET /debug_token (${appToken ? "app token" : "the token itself: save the App Secret for the full answer"})`,
-    await g("debug_token", { params: { input_token: c.token, access_token: appToken ?? c.token } }),
-    (j) => {
-      const d = ((j as { data?: Record<string, unknown> })?.data ?? {}) as Record<string, unknown>;
-      return { type: d.type, app_id: d.app_id, application: d.application, is_valid: d.is_valid, expires_at: d.expires_at, data_access_expires_at: d.data_access_expires_at, user_id: d.user_id, profile_id: d.profile_id, scopes: d.scopes, granular_scopes: d.granular_scopes, error: d.error, app_matches_setting: String(d.app_id ?? "") === c.appId };
-    });
+    await g("debug_token", { params: { input_token: c.token, access_token: appToken ?? c.token } }), tokenFacts(c));
   if (!dbg.ok) add("GET /me/permissions", await g("me/permissions", { token: c.token }));
   add("GET /me?fields=id,name", await g("me", { token: c.token, params: { fields: "id,name" } }));
   add(`GET /${c.igUserId}?fields=id,username`, await g(c.igUserId, { token: c.token, params: { fields: "id,username" } }));
@@ -96,15 +108,26 @@ export async function diagnoseIg(c: IgConnection, callbackUrl: string, g: GraphF
   if (appToken) add(`GET /${c.appId}/subscriptions (webhooks of the app)`, await g(`${c.appId}/subscriptions`, { params: { access_token: appToken } }));
   else steps.push({ step: "webhooks of the app", ok: false, answer: "needs the App Secret (Integrations)" });
 
+  // Reels (ig_publish_queue): what the token says about itself, whether it may publish, the account's publishing quota
+  const self = appToken
+    ? add("GET /debug_token (the token itself, for publishing)", await g("debug_token", { params: { input_token: c.token, access_token: c.token } }), tokenFacts(c))
+    : dbg;
+  const canPublish = tokenScopes(self.json).includes("instagram_content_publish");
+  steps.push({ step: `instagram_content_publish: ${self.ok ? (canPublish ? "yes" : "no") : "unknown"}`, ok: self.ok && canPublish,
+    answer: self.ok ? (canPublish ? "the token may publish Reels" : "the token may NOT publish Reels: replace it with one that has instagram_content_publish") : "the token could not describe itself (see debug_token above)" });
+  add(`GET /${c.igUserId}/content_publishing_limit?fields=quota_usage,config`, await g(`${c.igUserId}/content_publishing_limit`, { token: c.token, params: { fields: "quota_usage,config" } }));
+
   const db = createAdminClient();
-  const [{ data: failed }, { data: settings }, { data: logs }] = await Promise.all([
+  const [{ data: failed }, { data: settings }, { data: logs }, queue] = await Promise.all([
     db.from("ig_sales_drafts").select("error, status, created_at, sent_at, thread_id").not("error", "is", null).order("created_at", { ascending: false }).limit(3),
     db.from("ig_sales_settings").select("enabled, mode, last_polled_at, last_poll_error, last_webhook_at").eq("id", true).maybeSingle(),
     db.from("system_logs").select("level, message, created_at").eq("source", "ig_sales.webhook").order("created_at", { ascending: false }).limit(5),
+    db.from("ig_publish_queue").select("name, status, publish_at, started_at, published_at, permalink, error, attempts, container_id, updated_at").order("publish_at", { ascending: false }).limit(1000),
   ]);
   steps.push({ step: "last refused sends (stored draft errors)", ok: !failed?.length, answer: failed?.length ? failed : "none" });
   steps.push({ step: "webhook deliveries received", ok: !!settings?.last_webhook_at, answer: { last_webhook_at: settings?.last_webhook_at ?? null, recent: logs ?? [] } });
   steps.push({ step: "assistant", ok: true, answer: settings ?? null });
+  steps.push({ step: "reels queue (ig_publish_queue)", ok: !queue.error, answer: queue.error ? `not readable: ${queue.error.message}` : scrub(queueSummary(queue.data ?? [], Date.now()), secrets) });
   return redact(formatReport("ig-sales diagnosis", steps), secrets);
 }
 

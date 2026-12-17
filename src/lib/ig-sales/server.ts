@@ -16,7 +16,7 @@ import { BRAND_BUCKET } from "@/lib/storage";
 export const SITE_URL = "https://vayrocard.company";
 
 /** Time budget of one poller run (the route may run 60 s). */
-const RUN_BUDGET_MS = 45_000;
+export const RUN_BUDGET_MS = 45_000;
 /** At most this many drafts (Claude calls) per run. */
 const MAX_DRAFTS_PER_RUN = 3;
 /** At most this many conversations re-read per run. */
@@ -131,10 +131,10 @@ export type PollResult = { ok: boolean; skipped?: string; conversations?: number
 /**
  * One poller run: read recent conversations, refresh the changed ones, write at most a few drafts.
  * Mode 'draft': drafts only, nothing is sent. Mode 'auto': the drafts that pass every rule of
- * autoSendDecision are then sent by autoSendDrafts.
+ * autoSendDecision are then sent by autoSendDrafts. `deadline`: when the reads must stop (the cron passes its own, as the
+ * Reels publisher runs before the poller in the same run).
  */
-export async function pollIgSales(): Promise<PollResult> {
-  const started = Date.now();
+export async function pollIgSales(deadline = Date.now() + RUN_BUDGET_MS): Promise<PollResult> {
   const db = createAdminClient();
   const { data: settings } = await db.from("ig_sales_settings").select("enabled, mode, model, hourly_cap, daily_cap, auto_since").eq("id", true).maybeSingle<Settings>();
   if (!settings?.enabled) return { ok: true, skipped: "disabled" };
@@ -158,7 +158,7 @@ export async function pollIgSales(): Promise<PollResult> {
   // oldest change first among the changed ones, so nobody waits forever behind newer threads
   const changed = conversations.filter((c) => conversationChanged(c.updatedTime, byConv.get(c.id)?.conversation_updated_at)).reverse();
   for (const conv of changed) {
-    if (read >= MAX_THREAD_READS_PER_RUN || Date.now() - started > RUN_BUDGET_MS) break;
+    if (read >= MAX_THREAD_READS_PER_RUN || Date.now() > deadline) break;
     read++;
     let messages: IgMessage[];
     try { messages = await readMessages(ig, conv.id); } catch { errors++; continue; }
@@ -185,7 +185,7 @@ export async function pollIgSales(): Promise<PollResult> {
     // the thread is marked read only once nothing is left to do for it (a capped thread is retried next run)
     const markRead = () => db.from("ig_sales_threads").update({ conversation_updated_at: conv.updatedTime }).eq("id", thread.id);
     if (!wants) { await markRead(); continue; }
-    if (!apiKey || capped || drafts >= MAX_DRAFTS_PER_RUN || Date.now() - started > RUN_BUDGET_MS - 15_000) continue;
+    if (!apiKey || capped || drafts >= MAX_DRAFTS_PER_RUN || Date.now() > deadline - 15_000) continue;
 
     const { data: callId } = await db.rpc("ig_sales_take_call", { p_thread: thread.id, p_model: model });
     if (!callId) { capped = true; continue; }
@@ -217,7 +217,7 @@ export async function pollIgSales(): Promise<PollResult> {
   }
   // «محادثات قديمة»: conversations left unanswered past the 24 h window get a reply Raed can copy (never sent by the app)
   let oldDrafts = 0;
-  if (apiKey && !capped && drafts < MAX_DRAFTS_PER_RUN && Date.now() - started < RUN_BUDGET_MS - 15_000) {
+  if (apiKey && !capped && drafts < MAX_DRAFTS_PER_RUN && Date.now() < deadline - 15_000) {
     oldDrafts = await draftOldThreads(apiKey, model, async () => (facts ??= await salesContext()), MAX_DRAFTS_PER_RUN - drafts).catch(() => 0);
   }
   await db.from("ig_sales_settings").update({ last_polled_at: new Date().toISOString(), last_poll_error: null }).eq("id", true);

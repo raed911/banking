@@ -24,15 +24,18 @@ export class IgGraphError extends Error {
   }
 }
 
-/** One Graph call with the Instagram token (the token goes in the Authorization header, never in a logged URL). */
-export async function igGraph<T = Record<string, unknown>>(creds: IgCreds, path: string, opts: { method?: "GET" | "POST"; params?: Record<string, string>; body?: unknown } = {}): Promise<T> {
+/**
+ * One Graph call with the Instagram token (the token goes in the Authorization header, never in a logged URL).
+ * `timeoutMs`: how long to wait for Meta's answer (15 s by default).
+ */
+export async function igGraph<T = Record<string, unknown>>(creds: IgCreds, path: string, opts: { method?: "GET" | "POST"; params?: Record<string, string>; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
   const url = new URL(`https://graph.facebook.com/${IG_GRAPH_VERSION}/${path.replace(/^\//, "")}`);
   for (const [k, v] of Object.entries(opts.params ?? {})) url.searchParams.set(k, v);
   const res = await fetch(url, {
     method: opts.method ?? "GET",
     headers: { Authorization: `Bearer ${creds.token}`, ...(opts.body ? { "Content-Type": "application/json" } : {}) },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
     cache: "no-store",
   });
   const json = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number; error_subcode?: number } };

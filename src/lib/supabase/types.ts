@@ -2024,6 +2024,64 @@ export type Database = {
           },
         ]
       }
+      ig_publish_queue: {
+        Row: {
+          attempts: number
+          caption: string
+          container_id: string | null
+          cover_path: string | null
+          created_at: string
+          error: string | null
+          id: string
+          media_id: string | null
+          name: string
+          permalink: string | null
+          publish_at: string
+          published_at: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+          video_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          caption: string
+          container_id?: string | null
+          cover_path?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          media_id?: string | null
+          name: string
+          permalink?: string | null
+          publish_at: string
+          published_at?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          video_path: string
+        }
+        Update: {
+          attempts?: number
+          caption?: string
+          container_id?: string | null
+          cover_path?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          media_id?: string | null
+          name?: string
+          permalink?: string | null
+          publish_at?: string
+          published_at?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          video_path?: string
+        }
+        Relationships: []
+      }
       ig_sales_calls: {
         Row: {
           created_at: string

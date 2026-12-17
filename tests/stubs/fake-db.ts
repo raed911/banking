@@ -1,5 +1,5 @@
 // A small in-memory stand-in for the Supabase admin client, for unit tests of server code. It supports the part of
-// the query builder the app uses (select / insert / update / upsert / delete with eq, is, in, gte, lt, not, order,
+// the query builder the app uses (select / insert / update / upsert / delete with eq, neq, is, in, gte, lt, lte, not, order,
 // limit, single, maybeSingle and head counts, "col->>key" JSON paths) plus storage upload / download.
 // Rows get id / created_at / updated_at like the database defaults; updates touch updated_at like its triggers.
 // Nothing leaves the process.
@@ -93,6 +93,7 @@ export function fakeDb(tables: Record<string, Row[]>, opts: FakeDbOptions = {}) 
       in(k: string, vs: unknown[]) { filters.push((r) => vs.some((v) => same(get(r, k), v))); return b; },
       gte(k: string, v: unknown) { filters.push((r) => get(r, k) != null && String(get(r, k)) >= String(v)); return b; },
       lt(k: string, v: unknown) { filters.push((r) => get(r, k) != null && String(get(r, k)) < String(v)); return b; },
+      lte(k: string, v: unknown) { filters.push((r) => get(r, k) != null && String(get(r, k)) <= String(v)); return b; },
       not(k: string, o: string, v: unknown) { if (o === "is" && v === null) filters.push((r) => get(r, k) != null); return b; },
       order() { return b; },
       limit(n: number) { limit = n; return b; },
