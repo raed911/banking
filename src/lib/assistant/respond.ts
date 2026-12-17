@@ -1,41 +1,32 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { decryptSecret } from "@/lib/crypto/vault";
-import { loadCredentials } from "@/lib/integrations";
 import { baseUrlForMerchant, brandForMerchant } from "@/lib/brand";
 import { normalizePhone } from "@/lib/phone";
 import { DAY, HHMM } from "@/lib/appointments/time";
-import { contactName, metaCreds, sendText, type MetaCreds } from "@/lib/meta/graph";
+import { metaCreds, type MetaCreds } from "@/lib/meta/graph";
 import type { InboundEvent } from "@/lib/meta/webhook";
-import { ASSISTANT_DEFAULT_MODEL, runAssistantLoop, systemPrompt, toClaudeMessages, type ToolExec } from "./loop";
+import { runAssistantLoop, systemPrompt, toClaudeMessages, type ToolExec } from "./loop";
 import { subscriptionEntitled, usageMonth } from "./entitlement";
+import { anthropicCreds, channelAccess, channelContactName, isVayroStudioEcho, sendChannelText } from "./channel-access";
 
-export const channelTokenAad = (channelId: string) => `social_channel:${channelId}`;
+// the channel's token (page token, or VAYRO's system token for Instagram channels on it) is chosen in ./channel-access
+export { channelTokenAad } from "./channel-access";
 const WINDOW_MS = 24 * 3600 * 1000;
-
-async function anthropicCreds() {
-  const c = await loadCredentials("anthropic", null);
-  return c?.secrets.apiKey ? { apiKey: c.secrets.apiKey, model: c.config.model || ASSISTANT_DEFAULT_MODEL } : null;
-}
-
-async function channelToken(channelId: string) {
-  const { data } = await createAdminClient().from("social_channels").select("token_ciphertext").eq("id", channelId).single();
-  return data?.token_ciphertext ? decryptSecret(data.token_ciphertext, channelTokenAad(channelId)) : null;
-}
 
 /** Stores one webhook message. Returns the conversation to answer, if the assistant should answer it. */
 export async function storeInbound(ev: InboundEvent, creds: MetaCreds): Promise<string | null> {
   const db = createAdminClient();
   const { data: ch } = await db.from("social_channels").select("id, merchant_id, status").eq("platform", ev.platform).eq("external_id", ev.accountId).maybeSingle();
   if (!ch || ch.status === "disconnected") return null;
-  // our own replies come back as echoes: already stored with their message id
-  if (ev.echo && ev.appId === creds.appId) return null;
+  // our own replies come back as echoes: already stored with their message id (sent through VAYRO's Meta app, or
+  // through «Vayro studio» for the Instagram channels on VAYRO's system token)
+  if (ev.echo && ev.appId && (ev.appId === creds.appId || (await isVayroStudioEcho(ev.appId)))) return null;
 
   let { data: conv } = await db.from("conversations").select("id, status").eq("channel_id", ch.id).eq("external_user_id", ev.userId).maybeSingle();
   if (!conv) {
-    const token = await channelToken(ch.id).catch(() => null);
-    const name = token ? await contactName(creds, ev.platform, ev.userId, token) : null;
+    const access = await channelAccess(ch.id).catch(() => null);
+    const name = access ? await channelContactName(access, creds, ev.platform, ev.userId) : null;
     const { data: created } = await db.from("conversations").upsert(
       { merchant_id: ch.merchant_id, channel_id: ch.id, platform: ev.platform, external_user_id: ev.userId, contact_name: name },
       { onConflict: "channel_id,external_user_id" },
@@ -75,15 +66,16 @@ export async function respondToConversation(conversationId: string, opts: { debo
   }
   if (!conv.last_inbound_at || Date.now() - Date.parse(conv.last_inbound_at) > WINDOW_MS) return { ok: false as const, reason: "window_closed" };
 
-  const [{ data: settings }, { data: merchant }, { data: booking }, { data: usage }, meta, ai, token] = await Promise.all([
+  const [{ data: settings }, { data: merchant }, { data: booking }, { data: usage }, meta, ai, access] = await Promise.all([
     db.from("assistant_settings").select("*").eq("merchant_id", conv.merchant_id).maybeSingle(),
     db.from("merchants").select("name, timezone, status").eq("id", conv.merchant_id).single(),
     db.from("booking_settings").select("enabled, code, program_id").eq("merchant_id", conv.merchant_id).maybeSingle(),
     db.from("assistant_usage").select("replies").eq("merchant_id", conv.merchant_id).eq("month", usageMonth()).maybeSingle(),
-    metaCreds(), anthropicCreds(), channelToken(conv.channel_id).catch(() => null),
+    metaCreds(), anthropicCreds(), channelAccess(conv.channel_id).catch(() => null),
   ]);
   if (!settings?.enabled || merchant?.status !== "active") return { ok: false as const, reason: "disabled" };
-  if (!meta || !ai || !token) return { ok: false as const, reason: "not_configured" };
+  // a page-token channel needs VAYRO's Meta app; a channel on the system token does not (nor a page token)
+  if (!ai || !access || (access.source === "page" && !meta)) return { ok: false as const, reason: "not_configured" };
   if ((usage?.replies ?? 0) >= settings.monthly_reply_cap) return { ok: false as const, reason: "cap_reached" };
   const { data: sub } = await db.from("subscriptions").select("status, trial_ends_at, current_period_end").eq("merchant_id", conv.merchant_id).maybeSingle();
   if (!subscriptionEntitled(sub)) return { ok: false as const, reason: "not_entitled" };
@@ -200,7 +192,7 @@ export async function respondToConversation(conversationId: string, opts: { debo
     await db.from("conversations").update({ status: "human", handoff_reason: result.handoff }).eq("id", conv.id);
   }
   if (!result.reply) return { ok: true as const, sent: false };
-  const mid = await sendText(meta, token, conv.external_user_id, result.reply);
+  const mid = await sendChannelText(access, meta, conv.external_user_id, result.reply);
   await db.from("conversation_messages").insert({ conversation_id: conv.id, merchant_id: conv.merchant_id, direction: "out", author: "assistant", body: result.reply.slice(0, 4000), external_id: mid });
   await db.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conv.id);
   return { ok: true as const, sent: true };
@@ -212,10 +204,10 @@ export async function sendStaffReply(conversationId: string, text: string) {
   const { data: conv } = await db.from("conversations").select("id, merchant_id, channel_id, external_user_id, last_inbound_at").eq("id", conversationId).single();
   if (!conv) return { ok: false as const, error: "not_found" };
   if (!conv.last_inbound_at || Date.now() - Date.parse(conv.last_inbound_at) > WINDOW_MS) return { ok: false as const, error: "window_closed" };
-  const [meta, token] = await Promise.all([metaCreds(), channelToken(conv.channel_id).catch(() => null)]);
-  if (!meta || !token) return { ok: false as const, error: "not_configured" };
+  const [meta, access] = await Promise.all([metaCreds(), channelAccess(conv.channel_id).catch(() => null)]);
+  if (!access || (access.source === "page" && !meta)) return { ok: false as const, error: "not_configured" };
   try {
-    const mid = await sendText(meta, token, conv.external_user_id, text);
+    const mid = await sendChannelText(access, meta, conv.external_user_id, text);
     await db.from("conversation_messages").insert({ conversation_id: conv.id, merchant_id: conv.merchant_id, direction: "out", author: "staff", body: text.slice(0, 4000), external_id: mid });
     await db.from("conversations").update({ last_message_at: new Date().toISOString(), unread: 0 }).eq("id", conv.id);
     return { ok: true as const };

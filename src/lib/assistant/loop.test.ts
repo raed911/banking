@@ -88,4 +88,21 @@ describe("derja", () => {
     expect(p).toContain("TUNISIAN Arabic only");
     expect(p).toContain("برشا (not بزاف");
   });
+
+  it("keeps a French word whole and apart inside an Arabic-letter sentence", async () => {
+    const { systemPrompt, MIXED_SCRIPT_RULE } = await import("./loop");
+    const p = systemPrompt({ name: "Salon", info: "x", tone: "", booking: true, brand: "VAYRO" });
+    expect(p).toContain(`- ${MIXED_SCRIPT_RULE}`);
+    expect(p).toContain("write that French word whole in Latin letters, with a space on each side: never glue it to Arabic letters or to the Arabic article ال");
+    expect(p).toContain("Write «في le rond-point» or «في الروند بوان», never «الرond-point» or «الtunnel».");
+  });
+
+  it("never translates proper names", async () => {
+    const { systemPrompt, PROPER_NAMES_RULE } = await import("./loop");
+    const p = systemPrompt({ name: "Salon", info: "Jardins d'El Menzah (حدائق المنزه)", tone: "", booking: true, brand: "VAYRO" });
+    expect(p).toContain(`- ${PROPER_NAMES_RULE}`);
+    expect(p).toContain("Never translate proper names (neighbourhoods, streets, shops, brands, people): write them exactly as the business information writes them.");
+    expect(p).toContain("If the business information gives an Arabic form of a name, use that form in Arabic sentences");
+    expect(p).toContain("«Jardins d'El Menzah» never becomes «جنان المنزه»; its Arabic name is «حدائق المنزه»");
+  });
 });

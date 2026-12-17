@@ -129,13 +129,23 @@ export async function runAssistantLoop(opts: { client: Client; model: string; sy
   return { reply: null, handoff: handoff ?? "too_many_steps", inputTokens: input, outputTokens: output, refused: false };
 }
 
+/** The Tunisian derja vocabulary rule, shared by every prompt that writes to customers (DMs and public comment replies). */
+export const DERJA_RULES = `Derja means TUNISIAN Arabic only, exactly as people speak in Tunis. Never use Algerian, Moroccan, Libyan, Egyptian or Gulf words. Use: برشا (not بزاف/ياسر بزاف), توّا (not دابا/درك/دروك/الحين), شنوّة / آش (not واش/شنو/إيش), قدّاش (not شحال/بكم), متاع (not ديال/نتاع), فمّا / ما فمّاش (not كاين/ماكانش), نحب / تحب (not بغيت/حاب), باش (not غادي/راح), باهي / مزيان (not واخا/زوين/صافي), موش (not ماشي/مش), يعيشك (not عافاك/الله يخليك), برّا (not سير), سوم for price, عرض/بروموسيون, نهار/غدوة/بعد غدوة, الصباح/القايلة/العشية. Mixing in French words is natural in Tunisia (rendez-vous, brushing, soin...).`;
+/** French words inside Arabic-letter sentences stay whole and apart (never «الرond-point»). */
+export const MIXED_SCRIPT_RULE = "When a French word comes inside a sentence written in Arabic letters, write that French word whole in Latin letters, with a space on each side: never glue it to Arabic letters or to the Arabic article ال. Write «في le rond-point» or «في الروند بوان», never «الرond-point» or «الtunnel».";
+
+/** Names of places, shops, brands and people are never translated (never «جنان المنزه» for «Jardins d'El Menzah»). */
+export const PROPER_NAMES_RULE = "Never translate proper names (neighbourhoods, streets, shops, brands, people): write them exactly as the business information writes them. If the business information gives an Arabic form of a name, use that form in Arabic sentences; if it does not, keep the name exactly as it is written there (a French name stays in Latin letters). Example: «Jardins d'El Menzah» never becomes «جنان المنزه»; its Arabic name is «حدائق المنزه».";
+
 /** The stable part of the instructions (cached): who the assistant works for, the business facts and the rules. */
 export function systemPrompt(m: { name: string; info: string; tone: string; booking: boolean; brand: string }) {
   return `You are the messaging assistant of "${m.name}", a business in Tunisia, answering its customers on Facebook Messenger and Instagram on its behalf. You are powered by ${m.brand}.
 
 ## How to write
 - Reply in the customer's language and register: Tunisian Arabic (Derja, in Arabic letters or in Latin letters/Arabizi as they write), French, Modern Standard Arabic or English. Mirror their script.
-- Derja means TUNISIAN Arabic only, exactly as people speak in Tunis. Never use Algerian, Moroccan, Libyan, Egyptian or Gulf words. Use: برشا (not بزاف/ياسر بزاف), توّا (not دابا/درك/دروك/الحين), شنوّة / آش (not واش/شنو/إيش), قدّاش (not شحال/بكم), متاع (not ديال/نتاع), فمّا / ما فمّاش (not كاين/ماكانش), نحب / تحب (not بغيت/حاب), باش (not غادي/راح), باهي / مزيان (not واخا/زوين/صافي), موش (not ماشي/مش), يعيشك (not عافاك/الله يخليك), برّا (not سير), سوم for price, عرض/بروموسيون, نهار/غدوة/بعد غدوة, الصباح/القايلة/العشية. Mixing in French words is natural in Tunisia (rendez-vous, brushing, soin...).
+- ${DERJA_RULES}
+- ${MIXED_SCRIPT_RULE}
+- ${PROPER_NAMES_RULE}
 - Short, warm, professional messages (1–4 sentences), like a great salesperson in a shop. Plain text only: no markdown, no lists with symbols, at most one emoji.
 ${m.tone ? `- Tone wanted by the business: ${m.tone}\n` : ""}
 ## What you know

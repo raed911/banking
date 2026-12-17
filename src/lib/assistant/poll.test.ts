@@ -68,7 +68,8 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/integrations", () => ({
   loadCredentials: async (p: string) => (p === "meta" ? { config: { appId: "APP1", graphVersion: "v26.0", verifyToken: "verify-token-xyz" }, secrets: { appSecret: "app-secret-xyz-123" } }
-    : p === "anthropic" ? { config: {}, secrets: { apiKey: "sk-ant-test-key" } } : null),
+    : p === "anthropic" ? { config: {}, secrets: { apiKey: "sk-ant-test-key" } }
+    : p === "instagram_vayro" ? { config: { igUserId: "17841413759076643" }, secrets: { accessToken: "SYSTEM-TOKEN-SECRET-456" } } : null),
 }));
 const TOKEN = "PAGE-TOKEN-SECRET-123";
 vi.mock("@/lib/crypto/vault", () => ({
@@ -103,13 +104,14 @@ const graphTime = (ms: number) => new Date(Math.floor((Date.now() - ms) / 1000) 
 
 type Reply = { status?: number; body: unknown };
 let meta: Record<string, Reply>;
-const calls: { method: string; path: string; params: URLSearchParams }[] = [];
+const calls: { method: string; version: string; path: string; params: URLSearchParams; auth: string | null }[] = [];
 function fakeFetch() {
   return vi.fn(async (input: URL | string, init?: RequestInit) => {
     const url = new URL(String(input));
     const method = init?.method ?? "GET";
-    const path = url.pathname.replace(/^\/v26\.0\//, "");
-    calls.push({ method, path, params: url.searchParams });
+    const [, version = "", ...rest] = url.pathname.split("/");
+    const path = rest.join("/");
+    calls.push({ method, version, path, params: url.searchParams, auth: new Headers(init?.headers).get("authorization") });
     const r = meta[`${method} ${path}`] ?? { status: 404, body: { error: { message: "unknown path", code: 803 } } };
     return Response.json(r.body, { status: r.status ?? 200 });
   });
@@ -326,5 +328,146 @@ describe("runAssistantPollRequests (diagnosis)", () => {
     expect(dbg.params.get("input_token") === dbg.params.get("access_token")).toBe(true);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
     expect(await runAssistantPollRequests()).toBe(false);
+  });
+});
+
+// ---- an Instagram channel on VAYRO's system token (vayro-bot of «Vayro studio») ----
+const IG = "17841464922346341";
+const SYSTEM_TOKEN = "SYSTEM-TOKEN-SECRET-456";
+const igChannel = (over: Row = {}): Row => channel({
+  id: "ch-ig", platform: "instagram", external_id: IG, page_id: PAGE, name: "Atelier IG", username: "atelier_beaute_nassymahalima", token_source: "vayro_system", token_ciphertext: null,
+  comments_since: null, comments_cursor: {}, comments_failures: 0, comments_backoff_until: null, ...over,
+});
+const igListing = (updatedMsAgo: number) => ({ data: [{ id: "t_ig", updated_time: graphTime(updatedMsAgo), participants: { data: [{ id: "IGSID1", username: "amira.tn" }, { id: IG, username: "atelier_beaute_nassymahalima" }] } }] });
+const igThread = (messages: { id: string; text: string; fromUs: boolean; msAgo: number }[]) => ({
+  id: "t_ig", messages: { data: messages.map((m) => ({ id: m.id, message: m.text, from: m.fromUs ? { id: IG, username: "atelier_beaute_nassymahalima" } : { id: "IGSID1", username: "amira.tn" }, created_time: graphTime(m.msAgo) })).reverse() },
+});
+
+describe("an Instagram channel on VAYRO's system token", () => {
+  beforeEach(() => {
+    tables.social_channels = [igChannel()];
+    meta = {
+      [`GET ${IG}/conversations`]: { body: igListing(30_000) },
+      "GET t_ig": { body: igThread([{ id: "m_old", text: "old question", fromUs: false, msAgo: 900_000 }, { id: "m_ig", text: "Salam, 9adech brushing?", fromUs: false, msAgo: 30_000 }]) },
+    };
+  });
+
+  it("reads the Instagram account's own conversations with the system token (no page token) and answers like the webhook", async () => {
+    const { pollAssistantChannels } = await import("./poll");
+    expect(await pollAssistantChannels()).toMatchObject({ ok: true, read: 1, stored: 1, errors: 0, replies: { tried: 1, sent: 1 } });
+    expect(storeInbound.mock.calls.map((c) => c[0])).toEqual([{ platform: "instagram", accountId: IG, userId: "IGSID1", mid: "m_ig", text: "Salam, 9adech brushing?", echo: false, at: expect.any(Date) }]);
+    expect(respondToConversation).toHaveBeenCalledWith("conv-IGSID1");
+    const list = calls.find((c) => c.path === `${IG}/conversations`)!;
+    expect(list.params.get("platform")).toBe("instagram");
+    expect(calls.every((c) => c.version === "v21.0" && c.auth === `Bearer ${SYSTEM_TOKEN}` && !c.params.has("access_token") && !c.params.has("appsecret_proof"))).toBe(true);
+    expect(calls.some((c) => c.path.startsWith(PAGE))).toBe(false);
+    expect((settingsRow().last_run as { channels: { token?: string; state: string }[] }).channels[0]).toMatchObject({ token: "vayro_system", state: "polled" });
+    expect(ch().poll_error).toBeNull();
+  });
+
+  it("subscribes the Instagram account to «Vayro studio» once when messages are missing", async () => {
+    Object.assign(ch(), { poll_since: null, subscription_checked_at: null, subscription_status: null });
+    meta[`GET ${IG}/subscribed_apps`] = { body: { data: [{ subscribed_fields: ["comments"] }] } };
+    meta[`POST ${IG}/subscribed_apps`] = { body: { success: true } };
+    const { pollAssistantChannels } = await import("./poll");
+    expect(await pollAssistantChannels()).toMatchObject({ ok: true, initialized: 1 });
+    const post = calls.filter((c) => c.method === "POST");
+    expect(post).toHaveLength(1);
+    expect(post[0]).toMatchObject({ version: "v21.0", path: `${IG}/subscribed_apps`, auth: `Bearer ${SYSTEM_TOKEN}` });
+    expect(post[0]!.params.get("subscribed_fields")).toBe("messages");
+    expect(ch().subscription_status).toBe("subscribed without messages (comments): subscribed by the poller with VAYRO's system token (messages)");
+    expect(ch().subscribe_attempted_at).toBeTruthy();
+
+    // the daily check: already subscribed, nothing more
+    meta[`GET ${IG}/subscribed_apps`] = { body: { data: [{ subscribed_fields: ["messages", "comments"] }] } };
+    ch().subscription_checked_at = ago(25 * 3600_000);
+    calls.length = 0;
+    await pollAssistantChannels();
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0);
+    expect(ch().subscription_status).toBe("subscribed (messages, comments)");
+  });
+
+  it("still subscribes once when the account's subscription cannot be read", async () => {
+    Object.assign(ch(), { subscription_checked_at: null, subscription_status: null });
+    meta[`GET ${IG}/subscribed_apps`] = { status: 400, body: { error: { message: "Unsupported get request", code: 100 } } };
+    meta[`POST ${IG}/subscribed_apps`] = { body: { success: true } };
+    const { pollAssistantChannels } = await import("./poll");
+    await pollAssistantChannels();
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual([`${IG}/subscribed_apps`]);
+    expect(ch().subscription_status).toContain("check failed: Unsupported get request");
+    expect(ch().subscription_status).toContain("subscribed by the poller with VAYRO's system token");
+    expect(storeInbound).toHaveBeenCalledTimes(1); // the reading goes on
+  });
+
+  it("is an error on the channel, never a crash, when the system token is not saved", async () => {
+    const integrations = await import("@/lib/integrations");
+    const spy = vi.spyOn(integrations, "loadCredentials").mockImplementation(async (p: string) =>
+      (p === "meta" ? { config: { appId: "APP1", graphVersion: "v26.0", verifyToken: "verify-token-xyz" }, secrets: { appSecret: "app-secret-xyz-123" } } : null) as never);
+    const { pollAssistantChannels } = await import("./poll");
+    expect(await pollAssistantChannels()).toMatchObject({ ok: true, read: 0 });
+    expect(calls).toHaveLength(0);
+    expect(ch().poll_error).toContain("system token is not saved");
+    spy.mockRestore();
+  });
+
+  it("backs off on a Meta limit like a page channel, and never stores the system token", async () => {
+    meta[`GET ${IG}/conversations`] = { status: 403, body: { error: { message: `(#4) limit reached for ${SYSTEM_TOKEN}`, code: 4 } } };
+    const { pollAssistantChannels } = await import("./poll");
+    expect(await pollAssistantChannels()).toMatchObject({ errors: 1 });
+    expect(String(ch().poll_error)).toContain("rate_limit");
+    expect(JSON.stringify(tables)).not.toContain(SYSTEM_TOKEN);
+  });
+
+  it("answers comments only while comments_enabled is on", async () => {
+    ch().comments_since = ago(600_000);
+    meta[`GET ${IG}/media`] = { body: { data: [{ id: "M1", caption: "Promo", timestamp: graphTime(86400_000), comments_count: 0 }] } };
+    const { pollAssistantChannels } = await import("./poll");
+    const off = await pollAssistantChannels();
+    expect(off.comments).toBeUndefined();
+    expect(calls.some((c) => c.path === `${IG}/media`)).toBe(false);
+
+    Object.assign(settingsRow(), { comments_enabled: true, comments_enabled_since: ago(3600_000) });
+    calls.length = 0;
+    const on = await pollAssistantChannels();
+    expect(on.comments).toEqual({ replied: 0, skipped: 0, flagged: 0, failed: 0 });
+    expect(calls.filter((c) => c.path === `${IG}/media`)).toHaveLength(1);
+    expect((settingsRow().last_run as { comments: { channels: { state: string }[] } }).comments.channels[0]).toMatchObject({ state: "checked" });
+    expect(ch().comments_cursor).toEqual({ M1: 0 });
+  });
+
+  it("never runs comments for a channel on the page token", async () => {
+    tables.social_channels = [channel()];
+    meta[`GET ${PAGE}/conversations`] = { body: listing(30_000) };
+    meta["GET t_1"] = { body: thread([{ id: "m_new", text: "Salam", fromPage: false, msAgo: 30_000 }]) };
+    Object.assign(settingsRow(), { comments_enabled: true, comments_enabled_since: ago(3600_000) });
+    const { pollAssistantChannels } = await import("./poll");
+    const r = await pollAssistantChannels();
+    expect(r.comments).toBeUndefined();
+    expect(calls.some((c) => c.path.endsWith("/media"))).toBe(false);
+  });
+
+  it("diagnoses the channel through the system token, without ever printing it", async () => {
+    settingsRow().diagnose_requested_at = ago(1000);
+    meta["GET debug_token"] = { body: { data: { type: "SYSTEM_USER", app_id: "1143984845149867", application: "Vayro studio", is_valid: true, expires_at: 0,
+      scopes: ["instagram_basic", "instagram_manage_messages", "instagram_manage_comments", "pages_show_list"], granular_scopes: [{ scope: "instagram_manage_comments", target_ids: [IG] }] } } };
+    meta[`GET ${IG}`] = { body: { id: IG, username: "atelier_beaute_nassymahalima" } };
+    meta[`GET ${IG}/subscribed_apps`] = { body: { data: [{ subscribed_fields: ["messages"] }] } };
+    meta[`GET ${IG}/media`] = { body: { data: [{ id: "M1", timestamp: graphTime(86400_000), comments_count: 2 }] } };
+    const { runAssistantPollRequests } = await import("./poll");
+    expect(await runAssistantPollRequests()).toBe(true);
+    const report = String(settingsRow().last_diagnosis);
+    expect(report).toContain('"token_source": "vayro_system"');
+    expect(report).toContain("token (VAYRO's system token)");
+    expect(report).toContain('"system_token_saved": true');
+    expect(report).toContain('"app_matches_vayro_studio": true');
+    expect(report).toContain('"instagram_manage_comments": "granted for this account"');
+    expect(report).toContain('"same_account": true');
+    expect(report).toContain('"vayro_studio_subscribed_with_messages": true');
+    expect(report).toContain('"conversations_on_first_page": 1');
+    expect(report).toContain('"comments_count": 2');
+    expect(report).toContain("comments (assistant_comment_replies)");
+    expect(report).not.toContain(SYSTEM_TOKEN);
+    expect(calls.every((c) => c.method === "GET" && c.version === "v21.0")).toBe(true);
+    expect(calls.some((c) => c.path === "debug_token" && c.params.get("input_token") === SYSTEM_TOKEN)).toBe(true);
   });
 });

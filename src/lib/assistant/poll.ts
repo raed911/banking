@@ -1,17 +1,23 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Json } from "@/lib/supabase/types";
+import type { Json, Tables } from "@/lib/supabase/types";
 import { decryptSecret } from "@/lib/crypto/vault";
 import { loadCredentials } from "@/lib/integrations";
-import { GraphError, graph, metaCreds, subscribePage, type MetaCreds } from "@/lib/meta/graph";
-import { channelTokenAad, respondToConversation, storeInbound } from "./respond";
+import { graph, metaCreds, subscribePage, type MetaCreds } from "@/lib/meta/graph";
+import { IG_GRAPH_VERSION } from "@/lib/ig-sales/core";
+import { igCreds, igGraph, type IgCreds } from "@/lib/ig-sales/graph";
+import { respondToConversation, storeInbound } from "./respond";
+import { channelTokenAad, failureOf, systemCredsFor } from "./channel-access";
+import { answerComments, commentsReport, type CommentsResult } from "./comments";
+import { parseMediaList } from "./comments-core";
 import { merchantReadiness, usageMonth, type Readiness } from "./entitlement";
 import {
-  CONVERSATION_FIELDS, MESSAGE_FIELDS, WINDOW_MS, backoffMs, changedSince, channelPollState, describeFailure, diagnosisPending, failureKind,
+  MESSAGE_FIELDS, WINDOW_MS, backoffMs, changedSince, channelPollState, describeFailure, diagnosisPending, failureKind,
   formatReport, needsNextPage, needsReply, nextCursor, parseConversationList, parseSubscribedApps, parseThreadMessages, planMessages, pollCutoff,
   readStopsChannel, redact, scopeReport, sendStopsChannel, subscriptionCheckDue, toInboundEvent,
-  type GraphFailure, type Outcome, type PolledConversation, type PolledMessage, type ReportStep, type StoredMessage,
+  type Outcome, type PolledConversation, type PolledMessage, type ReportStep, type StoredMessage,
 } from "./poll-core";
+import { conversationListRequest, ourAccountIds, parseAccountSubscribedApps, pollableChannel, subscriptionTarget, tokenSourceOf, usesSystemToken } from "./token-source";
 
 /** Reading Meta stops after this, leaving time for the replies (the route may run 60 s). */
 const READ_BUDGET_MS = 25_000;
@@ -34,35 +40,62 @@ type Db = ReturnType<typeof createAdminClient>;
 type Platform = "facebook" | "instagram";
 type ChannelRow = {
   id: string; merchant_id: string; platform: string; external_id: string; page_id: string; name: string; username: string | null; token_ciphertext: string | null;
+  token_source: string;
   poll_since: string | null; poll_cursor: string | null; poll_error: string | null; poll_failures: number; poll_backoff_until: string | null;
   subscription_checked_at: string | null; subscribe_attempted_at: string | null;
+  comments_since: string | null; comments_cursor: Json; comments_failures: number; comments_backoff_until: string | null;
 };
 type ChannelUpdate = {
   last_polled_at?: string; poll_since?: string | null; poll_cursor?: string | null; poll_error?: string | null; poll_error_at?: string | null;
   poll_failures?: number; poll_backoff_until?: string | null; subscription_status?: string; subscription_checked_at?: string; subscribe_attempted_at?: string;
 };
 type ChannelRun = {
-  id: string; platform: string; name: string; merchant_id: string; readiness: Readiness["reason"];
+  id: string; platform: string; name: string; merchant_id: string; readiness: Readiness["reason"]; token?: "vayro_system";
   state: "not_ready" | "backoff" | "next_run" | "initialized" | "polled" | "error";
   read: number; stored: number; held: number; more?: boolean; error?: string; backoff_until?: string | null; subscription?: string;
 };
 type Replies = { tried: number; sent: number; failed: number; reasons: Record<string, number> };
-export type AssistantPollResult = { ok: boolean; skipped?: string; channels?: number; initialized?: number; read?: number; stored?: number; errors?: number; replies?: Replies };
+type CommentTotals = Omit<CommentsResult, "channels">;
+export type AssistantPollResult = {
+  ok: boolean; skipped?: string; channels?: number; initialized?: number; read?: number; stored?: number; errors?: number; replies?: Replies; comments?: CommentTotals;
+};
 
-const failureOf = (e: unknown): GraphFailure =>
-  e instanceof GraphError ? { code: e.code ?? null, subcode: e.subcode ?? null, status: e.status ?? null, message: e.message } : null;
 /** The channel's last error was a refused reply (kept, and counted for the back-off, until a reply goes through). */
 const REPLY_REFUSED = "reply refused";
 const replyRefused = (error: string | null | undefined) => !!error && error.startsWith(REPLY_REFUSED);
 const platformOf = (p: string): Platform => (p === "instagram" ? "instagram" : "facebook");
 const graphPlatform = (p: string) => (p === "instagram" ? "instagram" : "messenger");
+const SYSTEM_TOKEN_MISSING = "VAYRO's system token is not saved (Integrations, Instagram VAYRO)";
 
-/** Channels the poller looks at: connected, with a page token. Least recently polled first. */
+/** Channels the poller looks at: connected, with a page token or on VAYRO's system token. Least recently polled first. */
 async function activeChannels(db: Db) {
   const { data } = await db.from("social_channels")
-    .select("id, merchant_id, platform, external_id, page_id, name, username, token_ciphertext, poll_since, poll_cursor, poll_error, poll_failures, poll_backoff_until, subscription_checked_at, subscribe_attempted_at")
-    .eq("status", "active").not("token_ciphertext", "is", null).order("last_polled_at", { ascending: true, nullsFirst: true });
-  return (data ?? []) as ChannelRow[];
+    .select("id, merchant_id, platform, external_id, page_id, name, username, token_ciphertext, token_source, poll_since, poll_cursor, poll_error, poll_failures, poll_backoff_until, subscription_checked_at, subscribe_attempted_at, comments_since, comments_cursor, comments_failures, comments_backoff_until")
+    .eq("status", "active").order("last_polled_at", { ascending: true, nullsFirst: true });
+  return ((data ?? []) as ChannelRow[]).filter(pollableChannel);
+}
+
+/**
+ * How the poller reads one channel: Graph GETs with the channel's page token (VAYRO's merchant app), or with VAYRO's
+ * system token on the Instagram account itself. `secrets`: what never appears in a stored error.
+ */
+type Get = (path: string, params?: Record<string, string>) => Promise<unknown>;
+type Access = ({ source: "page"; token: string } | { source: "vayro_system"; ig: IgCreds }) & { get: Get; secrets: string[] };
+
+/** The channel's access, or why there is none. */
+function openAccess(creds: MetaCreds, sys: IgCreds | null, ch: ChannelRow): Access | string {
+  if (usesSystemToken(ch)) {
+    if (!sys) return SYSTEM_TOKEN_MISSING;
+    const ig = systemCredsFor(sys, ch.external_id);
+    return { source: "vayro_system", ig, get: (path, params) => igGraph(ig, path, { params }), secrets: [ig.token] };
+  }
+  let token: string;
+  try {
+    token = decryptSecret(ch.token_ciphertext!, channelTokenAad(ch.id));
+  } catch {
+    return "the stored page token cannot be read: the page must be reconnected";
+  }
+  return { source: "page", token, get: (path, params) => graph(creds, path, { token, params }), secrets: [token, creds.appSecret] };
 }
 
 /** Assistant on, business active, subscription, paid add-on and monthly cap, per business (the rules of respondToConversation). */
@@ -94,27 +127,34 @@ async function claimRun(db: Db, now: number) {
 }
 
 /**
- * Meta lets the app receive this page's messages, and answer them inside the 24 h window, only while the page is
- * subscribed to the app with the `messages` field. Checked on the first poll of a channel and then daily; when missing,
- * the page is subscribed once (the fields of the connect flow) and Meta's answer is recorded on the channel.
+ * Meta lets the app receive this account's messages, and answer them inside the 24 h window, only while the account is
+ * subscribed to the app with the `messages` field: the Facebook Page (page token, the fields of the connect flow), or on
+ * VAYRO's system token the Instagram account itself (`POST /{ig-user-id}/subscribed_apps?subscribed_fields=messages`).
+ * Checked on the first poll of a channel and then daily; when missing, subscribed once, and Meta's answer is recorded.
  */
-async function ensureSubscribed(creds: MetaCreds, ch: ChannelRow, token: string): Promise<{ status: string; attempted: boolean }> {
-  let apps;
+async function ensureSubscribed(creds: MetaCreds, ch: ChannelRow, access: Access): Promise<{ status: string; attempted: boolean }> {
+  const target = subscriptionTarget(ch);
+  const system = access.source === "vayro_system";
+  let found: string;
   try {
-    apps = parseSubscribedApps(await graph(creds, `${ch.page_id}/subscribed_apps`, { token }), creds.appId);
+    const json = await access.get(target.path);
+    const apps = access.source === "vayro_system" ? parseAccountSubscribedApps(json, access.ig.appId) : parseSubscribedApps(json, creds.appId);
+    if (apps.messages) return { status: `subscribed (${apps.fields.join(", ")})`, attempted: false };
+    found = apps.ours ? `subscribed without messages (${apps.fields.join(", ") || "no field"})` : "not subscribed";
   } catch (e) {
     const f = failureOf(e);
     const kind = failureKind(f);
     // limits, token, block, no answer: the channel stops; a refused check alone does not stop the reading
     if (kind !== "permission" && kind !== "other") throw e;
-    return { status: `check failed: ${describeFailure(f)}`, attempted: false };
+    // the Instagram account cannot always be asked: it is subscribed once all the same (sends need it)
+    if (!system) return { status: `check failed: ${describeFailure(f)}`, attempted: false };
+    found = `check failed: ${describeFailure(f)}`;
   }
-  if (apps.messages) return { status: `subscribed (${apps.fields.join(", ")})`, attempted: false };
-  const found = apps.ours ? `subscribed without messages (${apps.fields.join(", ") || "no field"})` : "not subscribed";
   if (ch.subscribe_attempted_at) return { status: `${found}; subscribing was already tried at ${ch.subscribe_attempted_at.slice(0, 16)}`, attempted: false };
   try {
-    await subscribePage(creds, ch.page_id, token);
-    return { status: `${found}: subscribed by the poller (messages, messaging_postbacks, message_echoes)`, attempted: true };
+    if (access.source === "vayro_system") await igGraph(access.ig, target.path, { method: "POST", params: { subscribed_fields: target.fields } });
+    else await subscribePage(creds, ch.page_id, access.token);
+    return { status: `${found}: subscribed by the poller ${system ? "with VAYRO's system token (messages)" : "(messages, messaging_postbacks, message_echoes)"}`, attempted: true };
   } catch (e) {
     return { status: `${found}; subscribing failed: ${describeFailure(failureOf(e))}`, attempted: true };
   }
@@ -133,14 +173,14 @@ async function storedMessages(db: Db, channelId: string, customerId: string, cut
  * webhook had delivered them. Only messages after the cutoff; a message already stored (by id) is never stored again.
  * A listing error throws (the whole channel stops); a reading error stops the channel or skips one conversation.
  */
-async function readChannel(db: Db, creds: MetaCreds, ch: ChannelRow, token: string, cutoffMs: number, now: number, takeRead: () => boolean) {
-  const ours = [ch.external_id, ch.page_id];
+async function readChannel(db: Db, creds: MetaCreds, ch: ChannelRow, access: Access, cutoffMs: number, now: number, takeRead: () => boolean) {
+  const ours = ourAccountIds(ch);
   const sinceMs = Math.max(cutoffMs, ch.poll_cursor ? Date.parse(ch.poll_cursor) : Number.NEGATIVE_INFINITY);
   const listed: PolledConversation[] = [];
   let after: string | null = null;
   for (let page = 0; page < MAX_LIST_PAGES; page++) {
-    const r = await graph(creds, `${ch.page_id}/conversations`, { token, params: { platform: graphPlatform(ch.platform), fields: CONVERSATION_FIELDS, limit: "25", ...(after ? { after } : {}) } });
-    const p = parseConversationList(r, ours, ch.username);
+    const req = conversationListRequest(ch, after);
+    const p = parseConversationList(await access.get(req.path, req.params), ours, ch.username);
     listed.push(...p.conversations);
     if (!needsNextPage(p.conversations, p.after, sinceMs)) break;
     after = p.after;
@@ -153,7 +193,7 @@ async function readChannel(db: Db, creds: MetaCreds, ch: ChannelRow, token: stri
     out.read++;
     let messages: PolledMessage[];
     try {
-      messages = parseThreadMessages(await graph(creds, conv.id, { token, params: { fields: MESSAGE_FIELDS } }), ours, ch.username);
+      messages = parseThreadMessages(await access.get(conv.id, { fields: MESSAGE_FIELDS }), ours, ch.username);
     } catch (e) {
       if (readStopsChannel(failureKind(failureOf(e)))) { out.failure = e; outcomes.push({ updatedTime: conv.updatedTime, done: false }); break; }
       out.skipped++; // this one conversation cannot be read (e.g. the person is gone): not retried
@@ -183,16 +223,18 @@ async function readChannel(db: Db, creds: MetaCreds, ch: ChannelRow, token: stri
 
 /**
  * One poller run (every 2 minutes while assistant_poll_settings.enabled):
- *  1. for each connected channel of a business whose assistant is on and paid: subscribe the page to the app if needed,
- *     read the conversations changed since the cursor and store their new messages (as the webhook does);
- *  2. answer the stored conversations waiting for a reply with respondToConversation, within the run's time budget.
+ *  1. for each connected channel of a business whose assistant is on and paid: subscribe the account to the app if
+ *     needed, read the conversations changed since the cursor and store their new messages (as the webhook does), with
+ *     the page token or, for an Instagram channel set to token_source 'vayro_system', VAYRO's system token;
+ *  2. answer the stored conversations waiting for a reply with respondToConversation, within the run's time budget;
+ *  3. while comments_enabled: the new comments under the posts of the Instagram channels on the system token.
  * A channel refused by Meta (limit, block, permission, token) is left alone for a while (back-off on the channel row).
  */
 export async function pollAssistantChannels(now = Date.now()): Promise<AssistantPollResult> {
   const started = Date.now();
   const elapsed = () => Date.now() - started;
   const db = createAdminClient();
-  const { data: settings } = await db.from("assistant_poll_settings").select("enabled, enabled_since").eq("id", true).maybeSingle();
+  const { data: settings } = await db.from("assistant_poll_settings").select("enabled, enabled_since, comments_enabled, comments_enabled_since").eq("id", true).maybeSingle();
   if (!settings?.enabled) return { ok: true, skipped: "disabled" };
   const creds = await metaCreds();
   if (!creds) return { ok: true, skipped: "meta_not_configured" };
@@ -201,18 +243,21 @@ export async function pollAssistantChannels(now = Date.now()): Promise<Assistant
   const nowIso = new Date(now).toISOString();
   const runs: ChannelRun[] = [];
   const held = new Set<string>();
-  const pages = new Map<string, { status: string; attempted: boolean }>();
+  const subscriptions = new Map<string, { status: string; attempted: boolean }>();
   const replyCutoffs = new Map<string, number>();
   const replies: Replies = { tried: 0, sent: 0, failed: 0, reasons: {} };
+  let comments: CommentsResult | null = null;
   let reads = 0, initialized = 0, readTotal = 0, stored = 0, errors = 0, channelCount = 0;
   try {
     const channels = await activeChannels(db);
     const ready = await readiness(db, [...new Set(channels.map((c) => c.merchant_id))], now);
+    const sys = channels.some(usesSystemToken) ? await igCreds().catch(() => null) : null;
     channelCount = channels.length;
 
     for (const ch of channels) {
       const r = ready.get(ch.merchant_id) ?? { poll: false, reply: false, reason: "assistant_disabled" as const };
       const run: ChannelRun = { id: ch.id, platform: ch.platform, name: ch.name, merchant_id: ch.merchant_id, readiness: r.reason, state: "not_ready", read: 0, stored: 0, held: 0 };
+      if (usesSystemToken(ch)) run.token = "vayro_system";
       runs.push(run);
       if (!r.poll) {
         // assistant off or not paid: forget where polling stood, so switching it back on never answers what came meanwhile
@@ -230,22 +275,21 @@ export async function pollAssistantChannels(now = Date.now()): Promise<Assistant
         continue;
       }
 
-      let token: string;
-      try {
-        token = decryptSecret(ch.token_ciphertext!, channelTokenAad(ch.id));
-      } catch {
+      const access = openAccess(creds, sys, ch);
+      if (typeof access === "string") {
         run.state = "error";
-        run.error = "the stored page token cannot be read: the page must be reconnected";
+        run.error = access;
         await db.from("social_channels").update({ last_polled_at: nowIso, poll_error: run.error, poll_error_at: nowIso }).eq("id", ch.id);
         continue;
       }
-      const secrets = [token, creds.appSecret];
+      const secrets = access.secrets;
       const update: ChannelUpdate = { last_polled_at: nowIso };
       let failure: unknown;
       try {
         if (subscriptionCheckDue(ch.subscription_checked_at, now)) {
-          const s = pages.get(ch.page_id) ?? (await ensureSubscribed(creds, ch, token));
-          pages.set(ch.page_id, s);
+          const key = subscriptionTarget(ch).key;
+          const s = subscriptions.get(key) ?? (await ensureSubscribed(creds, ch, access));
+          subscriptions.set(key, s);
           run.subscription = redact(s.status, secrets).slice(0, 300);
           update.subscription_status = run.subscription;
           update.subscription_checked_at = nowIso;
@@ -265,7 +309,7 @@ export async function pollAssistantChannels(now = Date.now()): Promise<Assistant
             perChannel++;
             return true;
           };
-          const got = await readChannel(db, creds, ch, token, cutoffMs, now, takeRead);
+          const got = await readChannel(db, creds, ch, access, cutoffMs, now, takeRead);
           run.state = "polled";
           run.read = got.read;
           run.stored = got.stored;
@@ -301,14 +345,24 @@ export async function pollAssistantChannels(now = Date.now()): Promise<Assistant
 
     const refused = new Set(channels.filter((c) => replyRefused(c.poll_error)).map((c) => c.id));
     if (elapsed() < REPLY_START_MS) await answerWaiting(db, runs, replyCutoffs, held, refused, replies);
+
+    if (settings.comments_enabled && channels.some(usesSystemToken)) {
+      comments = await answerComments(db, { channels, ready, sys, switches: [settings.enabled_since, settings.comments_enabled_since], elapsed, now }).catch(async (e) => {
+        const f = failureOf(e);
+        await log(db, "error", "comments pass failed", { error: f ? describeFailure(f) : "internal error" });
+        return null;
+      });
+    }
   } finally {
-    const summary = { at: nowIso, ms: elapsed(), initialized, read: readTotal, stored, errors, replies, channels: runs };
+    const summary = { at: nowIso, ms: elapsed(), initialized, read: readTotal, stored, errors, replies, channels: runs, ...(comments ? { comments } : {}) };
     await db.from("assistant_poll_settings").update({ run_started_at: null, last_run_at: new Date().toISOString(), last_run: summary as unknown as Json }).eq("id", true);
   }
-  if (stored || replies.tried) {
-    await log(db, "info", `${stored} message(s) stored, ${replies.sent} repl${replies.sent === 1 ? "y" : "ies"} sent`, { read: readTotal, replies });
+  const commentTotals = comments ? { replied: comments.replied, skipped: comments.skipped, flagged: comments.flagged, failed: comments.failed } : undefined;
+  if (stored || replies.tried || commentTotals?.replied || commentTotals?.flagged || commentTotals?.failed) {
+    const said = commentTotals ? `, ${commentTotals.replied} comment repl${commentTotals.replied === 1 ? "y" : "ies"}, ${commentTotals.flagged} flagged` : "";
+    await log(db, "info", `${stored} message(s) stored, ${replies.sent} repl${replies.sent === 1 ? "y" : "ies"} sent${said}`, { read: readTotal, replies, ...(commentTotals ? { comments: commentTotals } : {}) });
   }
-  return { ok: true, channels: channelCount, initialized, read: readTotal, stored, errors, replies };
+  return { ok: true, channels: channelCount, initialized, read: readTotal, stored, errors, replies, ...(commentTotals ? { comments: commentTotals } : {}) };
 }
 
 /** Phase 2: the stored conversations waiting for an answer (oldest first), answered in parallel by respondToConversation. */
@@ -342,7 +396,7 @@ async function answerWaiting(db: Db, runs: ChannelRun[], cutoffs: Map<string, nu
     await log(db, "error", "assistant reply failed", { conversation_id: conv.id, error: f ? `graph_${f.code ?? f.status ?? "error"}` : "error", subcode: f?.subcode ?? null });
     const run = runs.find((x) => x.id === conv.channel_id);
     if (f && run && sendStopsChannel(kind)) {
-      // Meta refuses this page's replies for a while: stop polling it too, instead of hammering
+      // Meta refuses this channel's replies for a while: stop polling it too, instead of hammering
       const { data: ch } = await db.from("social_channels").select("poll_failures").eq("id", conv.channel_id).maybeSingle();
       const failures = (ch?.poll_failures ?? 0) + 1;
       run.error = `${REPLY_REFUSED}, ${kind}: ${describeFailure(f)}`.slice(0, 500);
@@ -367,11 +421,27 @@ async function call(p: Promise<unknown>): Promise<Call> {
   }
 }
 const unix = (v: unknown) => (typeof v === "number" ? (v === 0 ? "never" : new Date(v * 1000).toISOString()) : v ?? null);
+const record = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** debug_token's answer, as shown in the report (type, app, validity, scopes; never the token). */
+function tokenFacts(json: unknown) {
+  const d = record(record(json).data);
+  const scopes = Array.isArray(d.scopes) ? d.scopes.map(String) : [];
+  const granular = Array.isArray(d.granular_scopes) ? (d.granular_scopes as { scope?: unknown; target_ids?: unknown }[]) : [];
+  return {
+    d, scopes, granular, facts: {
+      type: d.type, app_id: d.app_id, application: d.application, is_valid: d.is_valid,
+      expires_at: unix(d.expires_at), data_access_expires_at: unix(d.data_access_expires_at), issued_at: unix(d.issued_at), profile_id: d.profile_id, user_id: d.user_id,
+      scopes, granular_scopes: granular, error: d.error,
+    },
+  };
+}
 
 /**
  * Read-only picture of every active channel (or one business's): the token as it describes itself (debug_token called
- * with the token: type, app, validity, scopes), what it allows (messages, comments), the page's subscription to the
- * app, the conversations Meta shows and the newest message's time, plus the poller's state. Never a token or a message text.
+ * with the token: type, app, validity, scopes), what it allows (messages, comments), the account's subscription to the
+ * app, the conversations Meta shows and the newest message's time, plus the poller's state; for a channel on VAYRO's
+ * system token, also its recent posts and the comments' state. Never a token or a message text.
  */
 export async function diagnoseAssistantChannels(merchantId?: string | null): Promise<string> {
   const started = Date.now();
@@ -380,7 +450,7 @@ export async function diagnoseAssistantChannels(merchantId?: string | null): Pro
   const secrets: (string | null | undefined)[] = [creds?.appSecret, creds?.verifyToken];
   const steps: ReportStep[] = [];
   const [{ data: settings }, ai, { data: hooks }] = await Promise.all([
-    db.from("assistant_poll_settings").select("enabled, enabled_since, last_run_at, last_run").eq("id", true).maybeSingle(),
+    db.from("assistant_poll_settings").select("enabled, enabled_since, comments_enabled, comments_enabled_since, last_run_at, last_run").eq("id", true).maybeSingle(),
     loadCredentials("anthropic", null).catch(() => null),
     db.from("system_logs").select("level, message, created_at").eq("source", "meta.webhook").order("created_at", { ascending: false }).limit(3),
   ]);
@@ -399,6 +469,8 @@ export async function diagnoseAssistantChannels(merchantId?: string | null): Pro
   }
   const ids = [...new Set(channels.map((c) => c.merchant_id))];
   const [ready, { data: names }] = await Promise.all([readiness(db, ids, Date.now()), db.from("merchants").select("id, name").in("id", ids)]);
+  const sys = channels.some(usesSystemToken) ? await igCreds().catch(() => null) : null;
+  if (sys) secrets.push(sys.token);
 
   for (const ch of channels) {
     if (Date.now() - started > DIAGNOSIS_BUDGET_MS) {
@@ -406,15 +478,19 @@ export async function diagnoseAssistantChannels(merchantId?: string | null): Pro
       break;
     }
     const title = `${ch.platform} «${ch.name}»${ch.username ? ` @${ch.username}` : ""} · ${names?.find((m) => m.id === ch.merchant_id)?.name ?? ch.merchant_id}`;
-    const ours = [ch.external_id, ch.page_id];
+    const ours = ourAccountIds(ch);
     const r = ready.get(ch.merchant_id);
     const cutoff = pollCutoff(ch.poll_since, settings?.enabled_since);
     steps.push({ step: `${title}: channel and poller state`, ok: !!r?.poll, answer: {
-      channel_id: ch.id, merchant_id: ch.merchant_id, external_id: ch.external_id, page_id: ch.page_id, assistant: r?.reason ?? "unknown",
+      channel_id: ch.id, merchant_id: ch.merchant_id, external_id: ch.external_id, page_id: ch.page_id, token_source: tokenSourceOf(ch), assistant: r?.reason ?? "unknown",
       poll_since: ch.poll_since, poll_cursor: ch.poll_cursor, last_polled_at: ch.last_polled_at, poll_error: ch.poll_error, poll_error_at: ch.poll_error_at,
       poll_failures: ch.poll_failures, poll_backoff_until: ch.poll_backoff_until, subscription_status: ch.subscription_status,
       subscription_checked_at: ch.subscription_checked_at, subscribe_attempted_at: ch.subscribe_attempted_at,
     } });
+    if (usesSystemToken(ch)) {
+      await diagnoseSystemChannel(db, ch, { sys, title, ours, cutoff, steps, commentsEnabled: !!settings?.comments_enabled });
+      continue;
+    }
     let token: string | null = null;
     try {
       token = ch.token_ciphertext ? decryptSecret(ch.token_ciphertext, channelTokenAad(ch.id)) : null;
@@ -429,15 +505,9 @@ export async function diagnoseAssistantChannels(merchantId?: string | null): Pro
 
     const dbg = await call(graph(creds, "debug_token", { token, params: { input_token: token } }));
     if (dbg.ok) {
-      const d = ((dbg.json as { data?: Record<string, unknown> })?.data ?? {}) as Record<string, unknown>;
-      const scopes = Array.isArray(d.scopes) ? d.scopes.map(String) : [];
-      const granular = Array.isArray(d.granular_scopes) ? (d.granular_scopes as { scope?: unknown; target_ids?: unknown }[]) : [];
-      steps.push({ step: `${title}: GET /debug_token (called with the token itself)`, ok: d.is_valid === true, answer: {
-        type: d.type, app_id: d.app_id, app_matches_vayro_meta_app: String(d.app_id ?? "") === creds.appId, application: d.application, is_valid: d.is_valid,
-        expires_at: unix(d.expires_at), data_access_expires_at: unix(d.data_access_expires_at), issued_at: unix(d.issued_at), profile_id: d.profile_id, user_id: d.user_id,
-        scopes, granular_scopes: granular, error: d.error,
-      } });
-      const rep = scopeReport(platformOf(ch.platform), scopes, granular, ours);
+      const t = tokenFacts(dbg.json);
+      steps.push({ step: `${title}: GET /debug_token (called with the token itself)`, ok: t.d.is_valid === true, answer: { ...t.facts, app_matches_vayro_meta_app: String(t.d.app_id ?? "") === creds.appId } });
+      const rep = scopeReport(platformOf(ch.platform), t.scopes, t.granular, ours);
       steps.push({ step: `${title}: what the token allows (messages; comments)`, ok: rep.messaging.ok, answer: rep });
     } else {
       steps.push({ step: `${title}: GET /debug_token (called with the token itself)`, ok: false, answer: dbg.failure });
@@ -455,20 +525,74 @@ export async function diagnoseAssistantChannels(merchantId?: string | null): Pro
       steps.push({ step: `${title}: GET /${ch.page_id}/conversations?platform=${platform}`, ok: false, answer: list.failure });
       continue;
     }
-    const p = parseConversationList(list.json, ours, ch.username);
-    const newest = p.conversations[0];
-    let newestMessage: unknown = null;
-    if (newest) {
-      const m = await call(graph(creds, newest.id, { token, params: { fields: "messages.limit(1){id,created_time,from}" } }));
-      const msg = m.ok ? parseThreadMessages(m.json, ours, ch.username).at(-1) : null;
-      newestMessage = m.ok ? (msg ? { at: msg.at, from: msg.fromUs ? "the page" : "a customer" } : "no message readable") : m.failure;
-    }
-    steps.push({ step: `${title}: GET /${ch.page_id}/conversations?platform=${platform}`, ok: p.conversations.length > 0, answer: {
-      conversations_on_first_page: p.conversations.length, more_pages: !!p.after, newest_conversation_updated_at: newest?.updatedTime ?? null, newest_message: newestMessage,
-      updated_after_poll_cutoff: Number.isFinite(cutoff) ? changedSince(p.conversations, cutoff).length : "polling not started for this channel",
-    } });
+    const get: Get = (path, params) => graph(creds, path, { token, params });
+    steps.push(await conversationsStep(get, `${title}: GET /${ch.page_id}/conversations?platform=${platform}`, list.json, ours, ch.username, cutoff));
   }
   return formatReport("assistant poll diagnosis", steps, secrets);
+}
+
+/** The first page of conversations as the report shows it, with the newest message's time and author (never its text). */
+async function conversationsStep(get: Get, step: string, json: unknown, ours: string[], username: string | null, cutoff: number): Promise<ReportStep> {
+  const p = parseConversationList(json, ours, username);
+  const newest = p.conversations[0];
+  let newestMessage: unknown = null;
+  if (newest) {
+    const m = await call(get(newest.id, { fields: "messages.limit(1){id,created_time,from}" }));
+    const msg = m.ok ? parseThreadMessages(m.json, ours, username).at(-1) : null;
+    newestMessage = m.ok ? (msg ? { at: msg.at, from: msg.fromUs ? "the business" : "a customer" } : "no message readable") : m.failure;
+  }
+  return { step, ok: p.conversations.length > 0, answer: {
+    conversations_on_first_page: p.conversations.length, more_pages: !!p.after, newest_conversation_updated_at: newest?.updatedTime ?? null, newest_message: newestMessage,
+    updated_after_poll_cutoff: Number.isFinite(cutoff) ? changedSince(p.conversations, cutoff).length : "polling not started for this channel",
+  } };
+}
+
+/**
+ * An Instagram channel on VAYRO's system token: the token (debug_token), the account it reaches, the account's
+ * subscription to «Vayro studio», the conversations visible, the recent posts and the comments' state.
+ */
+async function diagnoseSystemChannel(db: Db, ch: Tables<"social_channels">, o: { sys: IgCreds | null; title: string; ours: string[]; cutoff: number; steps: ReportStep[]; commentsEnabled: boolean }) {
+  const { title, steps } = o;
+  steps.push({ step: `${title}: token (VAYRO's system token)`, ok: !!o.sys, answer: o.sys
+    ? { token_source: "vayro_system", system_token_saved: true, app_id: o.sys.appId ?? null, graph_version: IG_GRAPH_VERSION, page_token: ch.token_ciphertext ? "stored, not used by this channel" : "none (not needed)" }
+    : SYSTEM_TOKEN_MISSING });
+  if (!o.sys) return;
+  const c = systemCredsFor(o.sys, ch.external_id);
+  const get: Get = (path, params) => igGraph(c, path, { params });
+
+  const dbg = await call(get("debug_token", { input_token: c.token }));
+  if (dbg.ok) {
+    const t = tokenFacts(dbg.json);
+    steps.push({ step: `${title}: GET /debug_token (system token, called with itself)`, ok: t.d.is_valid === true, answer: { ...t.facts, app_matches_vayro_studio: String(t.d.app_id ?? "") === (o.sys.appId ?? "") } });
+    steps.push({ step: `${title}: what the system token allows (messages; comments)`, ok: true, answer: scopeReport("instagram", t.scopes, t.granular, [ch.external_id, ch.page_id]) });
+  } else {
+    steps.push({ step: `${title}: GET /debug_token (system token, called with itself)`, ok: false, answer: dbg.failure });
+  }
+
+  const me = await call(get(ch.external_id, { fields: "id,username" }));
+  const account = record(me.ok ? me.json : null);
+  steps.push({ step: `${title}: GET /${ch.external_id}?fields=id,username (system token)`, ok: me.ok && String(account.id ?? "") === ch.external_id, answer: me.ok
+    ? { id: account.id ?? null, username: account.username ?? null, same_account: String(account.id ?? "") === ch.external_id, same_username: !ch.username || account.username === ch.username }
+    : me.failure });
+
+  const target = subscriptionTarget(ch);
+  const sub = await call(get(target.path));
+  const apps = sub.ok ? parseAccountSubscribedApps(sub.json, o.sys.appId) : null;
+  steps.push({ step: `${title}: GET /${target.path} (system token)`, ok: !!apps?.messages, answer: sub.ok
+    ? { vayro_studio_subscribed_with_messages: apps!.messages, fields: apps!.fields, apps: apps!.apps }
+    : sub.failure });
+
+  const req = conversationListRequest(ch, null);
+  const step = `${title}: GET /${req.path}?platform=instagram (system token)`;
+  const list = await call(get(req.path, req.params));
+  steps.push(list.ok ? await conversationsStep(get, step, list.json, o.ours, ch.username, o.cutoff) : { step, ok: false, answer: list.failure });
+
+  const media = await call(get(`${ch.external_id}/media`, { fields: "id,timestamp,comments_count", limit: "5" }));
+  steps.push({ step: `${title}: GET /${ch.external_id}/media (system token)`, ok: media.ok, answer: media.ok
+    ? { posts: parseMediaList(media.json).map((m) => ({ id: m.id, timestamp: m.timestamp, comments_count: m.commentsCount })) }
+    : media.failure });
+
+  steps.push(await commentsReport(db, ch, o.commentsEnabled, title));
 }
 
 /**
@@ -486,7 +610,8 @@ export async function runAssistantPollRequests(): Promise<boolean> {
   try {
     report = await diagnoseAssistantChannels(s.diagnose_merchant_id);
   } catch (e) {
-    report = `assistant poll diagnosis · ${new Date().toISOString()}\nFAILED: ${e instanceof GraphError ? describeFailure(failureOf(e)) : "internal error"}`;
+    const f = failureOf(e);
+    report = `assistant poll diagnosis · ${new Date().toISOString()}\nFAILED: ${f ? describeFailure(f) : "internal error"}`;
   }
   await db.from("assistant_poll_settings").update({ last_diagnosis: report.slice(0, 60_000), last_diagnosis_at: new Date().toISOString() }).eq("id", true);
   return true;

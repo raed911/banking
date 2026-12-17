@@ -324,8 +324,89 @@ export type Database = {
           },
         ]
       }
+      assistant_comment_replies: {
+        Row: {
+          action: string
+          author_id: string | null
+          author_username: string | null
+          channel_id: string
+          comment_at: string | null
+          comment_id: string
+          comment_text: string
+          created_at: string
+          id: string
+          input_tokens: number
+          media_id: string | null
+          media_permalink: string | null
+          merchant_id: string
+          output_tokens: number
+          reason: string | null
+          reply_id: string | null
+          reply_text: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          author_id?: string | null
+          author_username?: string | null
+          channel_id: string
+          comment_at?: string | null
+          comment_id: string
+          comment_text?: string
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          media_id?: string | null
+          media_permalink?: string | null
+          merchant_id: string
+          output_tokens?: number
+          reason?: string | null
+          reply_id?: string | null
+          reply_text?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          author_id?: string | null
+          author_username?: string | null
+          channel_id?: string
+          comment_at?: string | null
+          comment_id?: string
+          comment_text?: string
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          media_id?: string | null
+          media_permalink?: string | null
+          merchant_id?: string
+          output_tokens?: number
+          reason?: string | null
+          reply_id?: string | null
+          reply_text?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_comment_replies_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assistant_comment_replies_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assistant_poll_settings: {
         Row: {
+          comments_enabled: boolean
+          comments_enabled_since: string | null
           diagnose_merchant_id: string | null
           diagnose_requested_at: string | null
           enabled: boolean
@@ -340,6 +421,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          comments_enabled?: boolean
+          comments_enabled_since?: string | null
           diagnose_merchant_id?: string | null
           diagnose_requested_at?: string | null
           enabled?: boolean
@@ -353,6 +436,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          comments_enabled?: boolean
+          comments_enabled_since?: string | null
           diagnose_merchant_id?: string | null
           diagnose_requested_at?: string | null
           enabled?: boolean
@@ -4468,6 +4553,13 @@ export type Database = {
       }
       social_channels: {
         Row: {
+          comments_backoff_until: string | null
+          comments_checked_at: string | null
+          comments_cursor: Json
+          comments_error: string | null
+          comments_error_at: string | null
+          comments_failures: number
+          comments_since: string | null
           connected_by: string | null
           created_at: string
           external_id: string
@@ -4489,10 +4581,18 @@ export type Database = {
           subscription_checked_at: string | null
           subscription_status: string | null
           token_ciphertext: string | null
+          token_source: string
           username: string | null
         }
         ComputedFields: never
         Insert: {
+          comments_backoff_until?: string | null
+          comments_checked_at?: string | null
+          comments_cursor?: Json
+          comments_error?: string | null
+          comments_error_at?: string | null
+          comments_failures?: number
+          comments_since?: string | null
           connected_by?: string | null
           created_at?: string
           external_id: string
@@ -4514,9 +4614,17 @@ export type Database = {
           subscription_checked_at?: string | null
           subscription_status?: string | null
           token_ciphertext?: string | null
+          token_source?: string
           username?: string | null
         }
         Update: {
+          comments_backoff_until?: string | null
+          comments_checked_at?: string | null
+          comments_cursor?: Json
+          comments_error?: string | null
+          comments_error_at?: string | null
+          comments_failures?: number
+          comments_since?: string | null
           connected_by?: string | null
           created_at?: string
           external_id?: string
@@ -4538,6 +4646,7 @@ export type Database = {
           subscription_checked_at?: string | null
           subscription_status?: string | null
           token_ciphertext?: string | null
+          token_source?: string
           username?: string | null
         }
         Relationships: [
