@@ -12,6 +12,7 @@ const text = z.string().trim().min(1).max(1000);
 
 function refresh(threadId?: string) {
   revalidatePath("/admin/ig-sales");
+  revalidatePath("/admin/ig-sales/setup");
   if (threadId) revalidatePath(`/admin/ig-sales/${threadId}`);
 }
 
@@ -79,14 +80,16 @@ export async function saveIgSalesSettings(_: ActionState, form: FormData): Promi
     daily_cap: z.coerce.number().int().min(0).max(10000),
     model: z.enum(IG_SALES_MODELS),
     mode: z.enum(["draft", "auto"]),
-  }).safeParse({ enabled: form.get("enabled") === "on", hourly_cap: form.get("hourly_cap"), daily_cap: form.get("daily_cap"), model: form.get("model"), mode: form.get("mode") ?? "draft" });
+    concierge_auto: z.boolean(),
+  }).safeParse({ concierge_auto: form.get("concierge_auto") === "on", enabled: form.get("enabled") === "on", hourly_cap: form.get("hourly_cap"), daily_cap: form.get("daily_cap"), model: form.get("model"), mode: form.get("mode") ?? "draft" });
   if (!p.success) return { error: "validation" };
   // 'auto' = the cron sends the drafts by itself (the database notes when it was switched on: older drafts stay for a person)
   const db = createAdminClient();
-  const { data: before } = await db.from("ig_sales_settings").select("mode").eq("id", true).maybeSingle();
+  const { data: before } = await db.from("ig_sales_settings").select("mode, concierge_auto").eq("id", true).maybeSingle();
   const { error } = await db.from("ig_sales_settings").update({ ...p.data, updated_by: user.id, ...(p.data.mode === "auto" && before?.mode !== "auto" ? { last_poll_error: null } : {}) }).eq("id", true);
   if (error) return { error: "generic" };
   if (before?.mode !== p.data.mode) await db.from("audit_logs").insert({ merchant_id: null, actor_id: user.id, actor_type: "admin", action: "ig_sales.mode_changed", entity_type: "ig_sales_settings", entity_id: "settings", details: { from: before?.mode ?? null, to: p.data.mode } });
+  if (before && before.concierge_auto !== p.data.concierge_auto) await db.from("audit_logs").insert({ merchant_id: null, actor_id: user.id, actor_type: "admin", action: "account_setup.auto_changed", entity_type: "ig_sales_settings", entity_id: "settings", details: { to: p.data.concierge_auto } });
   refresh();
   return { ok: true };
 }

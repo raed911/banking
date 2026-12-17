@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  FALLBACK_HANDOFF, VAYRO_IG_USER_ID, WINDOW_MS, capAllows, conversationChanged, lastCustomerMessageAt, lastSpeaker, needsDraft,
-  parseConversations, parseDraftOutput, parseMessages, tunisDayStart, unansweredCustomerMessages, windowRemainingMs,
+  FALLBACK_HANDOFF, OLD_REPLY_MAX_AGE_MS, VAYRO_IG_USER_ID, WINDOW_MS, capAllows, conversationChanged, isOnboardingHandoff, lastCustomerMessageAt, lastSpeaker,
+  needsDraft, needsOldReply, parseConversations, parseDraftOutput, parseMessages, signupCodeOf, signupUrl, tunisDayStart, unansweredCustomerMessages,
+  windowRemainingMs, type IgMessage,
 } from "./core";
 
 const US = VAYRO_IG_USER_ID;
@@ -116,5 +117,42 @@ describe("parseDraftOutput", () => {
     expect(parseDraftOutput("")).toEqual(FALLBACK_HANDOFF);
     expect(parseDraftOutput("just text")).toEqual(FALLBACK_HANDOFF);
     expect(parseDraftOutput('{"reply":"","handoff":false}')).toMatchObject({ handoff: true, reason: "empty_reply" });
+  });
+});
+
+describe("«محادثات قديمة»: one reply to copy per conversation left unanswered", () => {
+  const now = Date.parse("2026-12-17T12:00:00Z");
+  const at = (msAgo: number) => new Date(now - msAgo).toISOString();
+  const said = (fromUs: boolean, msAgo: number): IgMessage => ({ id: `m${msAgo}`, text: "x", fromId: fromUs ? US : "555", fromUs, at: at(msAgo) });
+  const t = (msAgo: number, over: Partial<{ status: string; oldReplyAt: string | null }> = {}) => ({ status: "bot", lastCustomerMessageAt: at(msAgo), oldReplyAt: null, ...over });
+  it("only once the 24 h window is closed and the customer had the last word", () => {
+    expect(needsOldReply(t(WINDOW_MS + 60_000), [said(true, WINDOW_MS + 120_000), said(false, WINDOW_MS + 60_000)], now)).toBe(true);
+    expect(needsOldReply(t(60_000), [said(false, 60_000)], now)).toBe(false);
+    expect(needsOldReply(t(WINDOW_MS + 60_000), [said(false, WINDOW_MS + 60_000), said(true, WINDOW_MS)], now)).toBe(false);
+    expect(needsOldReply(t(WINDOW_MS + 60_000), [], now)).toBe(false);
+  });
+  it("never twice, never for Raed's conversations, never older than 60 days", () => {
+    const m = [said(false, WINDOW_MS + 60_000)];
+    expect(needsOldReply(t(WINDOW_MS + 60_000, { oldReplyAt: at(1000) }), m, now)).toBe(false);
+    expect(needsOldReply(t(WINDOW_MS + 60_000, { status: "needs_raed" }), m, now)).toBe(false);
+    expect(needsOldReply(t(WINDOW_MS + 60_000, { status: "raed_handles" }), m, now)).toBe(false);
+    expect(needsOldReply(t(OLD_REPLY_MAX_AGE_MS + 60_000), [said(false, OLD_REPLY_MAX_AGE_MS + 60_000)], now)).toBe(false);
+  });
+});
+
+describe("the personal sign-up link", () => {
+  it("reads the conversation code from the cookie, then from the account's saved value", () => {
+    expect(signupCodeOf(" AbCd2345Ef ")).toBe("abcd2345ef");
+    expect(signupCodeOf(undefined, null, "abcd2345")).toBe("abcd2345");
+    expect(signupCodeOf("bad code!", "abcd2345")).toBe("abcd2345");
+    expect(signupCodeOf("short", 12345678, { code: "abcd2345" })).toBeNull();
+    expect(signupCodeOf("a".repeat(17))).toBeNull();
+    expect(signupUrl("https://vayro.tn", "abcd2345")).toBe("https://vayro.tn/s/abcd2345");
+  });
+  it("an ONBOARDING note is for the concierge, not a call for Raed", () => {
+    expect(isOnboardingHandoff("ONBOARDING: logo reçu, couleur rouge")).toBe(true);
+    expect(isOnboardingHandoff("  onboarding : manque le lien Maps")).toBe(true);
+    expect(isOnboardingHandoff("wants to pay")).toBe(false);
+    expect(isOnboardingHandoff(null)).toBe(false);
   });
 });

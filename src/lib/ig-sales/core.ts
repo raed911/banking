@@ -15,7 +15,16 @@ export type ThreadStatus = (typeof THREAD_STATUSES)[number];
 
 export type IgConversation = { id: string; updatedTime: string | null; customer: { id: string; username: string | null } | null };
 /** One message, oldest first after parsing. `fromUs` = sent by VAYRO's account. */
-export type IgMessage = { id: string; text: string; fromId: string; fromUs: boolean; at: string };
+export type IgMessage = { id: string; text: string; fromId: string; fromUs: boolean; at: string; attachments?: IgAttachment[] };
+/** `url` is Instagram's short-lived media address: used right away to copy the picture, never stored. */
+export type IgAttachment = { type: "image" | "other"; url?: string };
+/** A picture a prospect sent, copied to storage (brand-assets bucket). */
+export type ThreadMedia = { message_id: string; index: number; path: string; at: string };
+export const IMAGE_PLACEHOLDER = "[image envoyée / image sent]";
+export const ATTACHMENT_PLACEHOLDER = "[pièce jointe / attachment]";
+/** Pictures kept per conversation, and copied per poller run. */
+export const MEDIA_PER_THREAD = 12;
+export const MEDIA_PER_RUN = 3;
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Raw) : null);
@@ -51,7 +60,12 @@ export function parseMessages(payload: unknown, ourId = VAYRO_IG_USER_ID): IgMes
     const at = str(m?.created_time);
     if (!m || !id || !fromId || !at || Number.isNaN(Date.parse(at))) continue;
     const text = (str(m.message) ?? "").trim();
-    out.push({ id, text: text || "[pièce jointe / attachment]", fromId, fromUs: fromId === ourId, at: new Date(Date.parse(at)).toISOString() });
+    const attachments = list(m.attachments).map(obj).filter((a): a is Raw => !!a).map((a): IgAttachment => {
+      const image = str(obj(a.image_data)?.url) ?? ((str(a.mime_type) ?? "").startsWith("image/") ? str(a.file_url) : null);
+      return image ? { type: "image", url: image } : { type: "other" };
+    });
+    const placeholder = attachments.some((a) => a.type === "image") ? IMAGE_PLACEHOLDER : ATTACHMENT_PLACEHOLDER;
+    out.push({ id, text: text || placeholder, fromId, fromUs: fromId === ourId, at: new Date(Date.parse(at)).toISOString(), ...(attachments.length ? { attachments } : {}) });
   }
   return out.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
@@ -91,6 +105,20 @@ export function needsDraft(t: { status: string; lastHandledMessageId: string | n
   const last = messages[messages.length - 1];
   if (!last || last.fromUs) return false;
   return last.id !== t.lastHandledMessageId;
+}
+
+/** «محادثات قديمة»: how far back a conversation left unanswered still gets a reply to copy. */
+export const OLD_REPLY_MAX_AGE_MS = 60 * 86400 * 1000;
+/**
+ * Does this conversation get its one reply for Raed to send by hand? The assistant handles it, the customer wrote
+ * last, Instagram's 24 h window is closed (not older than 60 days), and no such reply was ever written for it.
+ */
+export function needsOldReply(t: { status: string; lastCustomerMessageAt: string | null; oldReplyAt: string | null }, messages: IgMessage[], now = Date.now()): boolean {
+  if (t.status !== "bot" || t.oldReplyAt) return false;
+  const last = messages[messages.length - 1];
+  if (!last || last.fromUs || !t.lastCustomerMessageAt) return false;
+  const at = Date.parse(t.lastCustomerMessageAt);
+  return Number.isFinite(at) && windowRemainingMs(t.lastCustomerMessageAt, now) <= 0 && now - at <= OLD_REPLY_MAX_AGE_MS;
 }
 
 /** Is a conversation new or changed since we last read it? */
@@ -191,3 +219,47 @@ export function autoSendDecision(d: AutoDraft, t: AutoThread, s: { autoSince: st
   if (s.sentDay >= s.dailyCap) return { send: false, reason: "daily_cap" };
   return { send: true };
 }
+
+// ---- pictures and the personal sign-up link ----
+
+/** Instagram / Facebook media hosts a picture may be downloaded from (nothing else is ever fetched). */
+export function attachmentHostAllowed(url: string) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && /(^|\.)(fbcdn\.net|fbsbx\.com|cdninstagram\.com)$/.test(u.hostname);
+  } catch { return false; }
+}
+
+/** The customer's pictures of a conversation that are not copied yet (oldest first). */
+export function imagesToCopy(messages: IgMessage[], media: ThreadMedia[]): { messageId: string; index: number; url: string; at: string }[] {
+  const have = new Set(media.map((m) => `${m.message_id}#${m.index}`));
+  const out: { messageId: string; index: number; url: string; at: string }[] = [];
+  for (const m of messages) {
+    if (m.fromUs) continue;
+    (m.attachments ?? []).forEach((a, index) => {
+      if (a.type === "image" && a.url && attachmentHostAllowed(a.url) && !have.has(`${m.id}#${index}`)) out.push({ messageId: m.id, index, url: a.url, at: m.at });
+    });
+  }
+  return out.slice(0, Math.max(0, Math.min(MEDIA_PER_RUN, MEDIA_PER_THREAD - media.length)));
+}
+
+/** What is kept of a message in the database: the short-lived media addresses are dropped. */
+export function storedMessage(m: IgMessage): IgMessage {
+  return { ...m, text: m.text.slice(0, 2000), ...(m.attachments ? { attachments: m.attachments.map((a) => ({ type: a.type })) } : {}) };
+}
+
+export const SIGNUP_CODE = /^[a-z0-9]{8,16}$/;
+/** The first valid conversation code among the given values (the sign-up link's cookie, then the one saved with the account). */
+export function signupCodeOf(...values: unknown[]): string | null {
+  for (const v of values) {
+    const c = typeof v === "string" ? v.trim().toLowerCase() : "";
+    if (SIGNUP_CODE.test(c)) return c;
+  }
+  return null;
+}
+/** The sign-up link of one conversation: whoever registers through it is that conversation's merchant. */
+export const signupUrl = (siteUrl: string, code: string) => `${siteUrl}/s/${code}`;
+/** An onboarding handoff ("ONBOARDING: …") is information for the concierge, not a call for Raed. */
+export const isOnboardingHandoff = (reason: string | null | undefined) => /^\s*onboarding\s*:/i.test(reason ?? "");
+/** Cookie that remembers which conversation's sign-up link a visitor came through. */
+export const IG_REF_COOKIE = "vayro_ig";

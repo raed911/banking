@@ -4,13 +4,11 @@ import { z } from "zod";
 import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/action";
+import { zoneSchema } from "./schemas";
 
 export async function saveZone(locationId: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireMerchant("locations.manage");
-  const parsed = z.object({
-    latitude: z.coerce.number().min(-90).max(90), longitude: z.coerce.number().min(-180).max(180),
-    geo_radius_m: z.coerce.number().int().min(20).max(1000), geo_message: z.string().trim().max(120).optional().or(z.literal("")),
-  }).safeParse(Object.fromEntries(form));
+  const parsed = zoneSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "coordsRequired" };
   const supabase = await createClient();
   const { error } = await supabase.from("locations").update({
@@ -73,23 +71,6 @@ export async function deleteLocationCampaign(campaignId: string) {
 /** Resolves a Google Maps share link (short or full) to coordinates. Only Google hosts are fetched (no SSRF). */
 export async function resolveMapsLink(input: string): Promise<{ lat: number; lng: number } | null> {
   await requireMerchant("locations.manage");
-  const { coordsFromMapsUrl, GOOGLE_MAPS_HOSTS, SHORT_MAPS_HOSTS } = await import("@/lib/maps-link");
-  const text = input.trim().slice(0, 2000);
-  const direct = coordsFromMapsUrl(text);
-  if (direct) return direct;
-  let url: URL;
-  try { url = new URL(text.match(/https?:\/\/\S+/)?.[0] ?? text); } catch { return null; }
-  for (let hop = 0; hop < 5; hop++) {
-    if (url.protocol !== "https:" || !(SHORT_MAPS_HOSTS.includes(url.hostname) || GOOGLE_MAPS_HOSTS.test(url.hostname))) return null;
-    const res = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (VAYRO location setup)" } }).catch(() => null);
-    const loc = res?.headers.get("location");
-    if (!loc) {
-      const body = res ? (await res.text()).slice(0, 200_000) : "";
-      return coordsFromMapsUrl(body.match(/https:\/\/www\.google\.[a-z.]+\/maps\/[^"'\s]+/)?.[0] ?? "") ?? coordsFromMapsUrl(url.toString());
-    }
-    url = new URL(loc, url);
-    const found = coordsFromMapsUrl(url.toString());
-    if (found) return found;
-  }
-  return null;
+  const { resolveMapsUrl } = await import("@/lib/maps-link");
+  return (await resolveMapsUrl(input))?.coords ?? null;
 }

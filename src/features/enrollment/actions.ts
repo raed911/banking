@@ -6,6 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/request";
 import { normalizePhone } from "@/lib/phone";
 import type { ActionState } from "@/lib/action";
+import { OWNER_TOKEN } from "@/lib/account-setup/core";
+import { markOwnerCard } from "@/lib/account-setup/owner";
 
 const schema = z.object({
   first_name: z.string().trim().min(1).max(60),
@@ -15,6 +17,7 @@ const schema = z.object({
   birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
   website: z.string().max(0).optional().or(z.literal("")), // honeypot: must stay empty
   ref: z.string().regex(/^[A-Za-z2-9]{8}$/).optional().or(z.literal("")).catch(""), // friend's referral code (ignored if malformed)
+  owner: z.string().regex(OWNER_TOKEN).optional().or(z.literal("")).catch(""), // the merchant's own link from the VAYRO team (ignored if malformed)
 });
 
 export async function enroll(code: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -37,7 +40,9 @@ export async function enroll(code: string, _: ActionState, form: FormData): Prom
     p_referral_code: v.ref ? v.ref.toUpperCase() : undefined,
   });
   if (error) return { error: "generic" };
-  const r = data as { ok: boolean; error?: string; card_token?: string };
+  const r = data as { ok: boolean; error?: string; card_token?: string; card_id?: string };
   if (!r.ok) return { error: r.error ?? "generic" };
+  // enrolled through the merchant's own link: this card receives the set-up's test notification
+  if (v.owner && r.card_id) await markOwnerCard(v.owner, r.card_id).catch(() => false);
   redirect(`/c/${r.card_token}?welcome=1`);
 }

@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { WalletCard } from "@/components/loyalty/wallet-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicAssetUrl } from "@/lib/storage";
+import { OWNER_TOKEN } from "@/lib/account-setup/core";
 import { JoinForm } from "./join-form";
 
 async function load(code: string) {
@@ -32,9 +33,9 @@ async function referrer(programId: string, ref: string | undefined) {
   return data ? { code: ref.toUpperCase(), name: data.customer?.first_name ?? "" } : null;
 }
 
-export default async function JoinPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ ref?: string }> }) {
+export default async function JoinPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ ref?: string; owner?: string }> }) {
   const { code } = await params;
-  const { ref } = await searchParams;
+  const { ref, owner } = await searchParams;
   const t = await getTranslations("public.join");
   const data = await load(code);
   if (!data) {
@@ -72,7 +73,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
         )}
         <p className="text-sm text-fg-muted">{t("subtitle")}</p>
         {program.welcome_bonus > 0 && <p className="mt-2 inline-flex rounded-full bg-lime-100 px-2.5 py-1 text-xs font-semibold text-lime-800">{t("welcome", { count: program.welcome_bonus })}</p>}
-        <JoinForm code={code} merchant={merchant.name} requirePhone={link.require_phone} requireEmail={link.require_email} collectBirthday={link.collect_birthday} referralCode={friend?.code ?? null} />
+        <JoinForm code={code} merchant={merchant.name} requirePhone={link.require_phone} requireEmail={link.require_email} collectBirthday={link.collect_birthday} referralCode={friend?.code ?? null} ownerToken={typeof owner === "string" && OWNER_TOKEN.test(owner) ? owner : null} />
       </div>
       <div className="mt-8 flex justify-center opacity-60"><Logo size={22} /></div>
     </main>

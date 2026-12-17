@@ -6,11 +6,12 @@ import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/action";
 import { refreshWalletMerchant } from "@/lib/wallet/sync";
+import { reviewAutomationSchema, reviewLinkSchema } from "./schemas";
 
 /** The business's Google review link (Google Business Profile → "Ask for reviews"). */
 export async function saveReviewLink(_: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId } = await requireMerchant("settings.manage");
-  const p = z.object({ review_url: z.url({ protocol: /^https$/ }).max(500).optional().or(z.literal("")) }).safeParse(Object.fromEntries(form));
+  const p = reviewLinkSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "invalid_link" };
   const { error } = await (await createClient()).from("merchants").update({ review_url: p.data.review_url || null }).eq("id", merchantId);
   if (error) return { error: "generic" };
@@ -19,17 +20,10 @@ export async function saveReviewLink(_: ActionState, form: FormData): Promise<Ac
   return { ok: true };
 }
 
-const AutoSchema = z.object({
-  delay_value: z.coerce.number().int().min(0).max(4320),
-  delay_unit: z.enum(["minutes", "hours"]),
-  cooldown_days: z.coerce.number().int().min(7).max(365),
-  message: z.string().trim().min(3).max(300),
-});
-
 /** Automatic review request on the Wallet card, a few hours after a visit. */
 export async function saveReviewAutomation(_: ActionState, form: FormData): Promise<ActionState> {
   const { merchantId } = await requireMerchant("campaigns.manage");
-  const p = AutoSchema.safeParse(Object.fromEntries(form));
+  const p = reviewAutomationSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "validation" };
   const enabled = form.get("enabled") === "on";
   if (enabled && !p.data.message.includes("{avis}")) return { error: "avis_missing" };

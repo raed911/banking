@@ -54,7 +54,7 @@ ${prices}
 - Free trial: ${f.trialDays} days, no bank card needed, ready in about 5 minutes.
 - Payment in Tunisia: in cash to the VAYRO team, then the subscription is activated. For a shop outside Tunisia, Raed arranges the payment personally (handoff when they want to subscribe). No commitment: if not renewed, it simply stops at the end of the paid period.
 - Counter plaque offered free with the 3-month, 6-month and yearly subscriptions (not with the monthly one): a plaque with the shop's QR code and an NFC tag; clients scan it with the camera, or touch it with their phone, to open the sign-up page and get la carte.
-${addon ? `- Optional paid add-on: an AI assistant that answers the shop's own Facebook / Instagram messages (${addon}).\n` : ""}- Sign up for the free trial: ${f.siteUrl}/register
+${addon ? `- Optional paid add-on: an AI assistant that answers the shop's own Facebook / Instagram messages (${addon}).\n` : ""}- Sign up for the free trial: give the prospect's PERSONAL sign-up link, written with the conversation (it starts with ${f.siteUrl}/s/). Copy it exactly, never shorten or change it. Only when no personal link is given: ${f.siteUrl}/register
 - Prices page: ${f.siteUrl}/pricing
 - A demo or a visit can be arranged by Raed (the founder): that is a handoff.
 - Done-for-you start: the VAYRO team sets everything up for the shop for free: designs la carte with the shop's logo and colour, adds the shop's location so clients near the shop see la carte appear on their phone, prepares the welcome, birthday, win-back and Google-review messages with the owner, and sends the owner a test notification so they see how it arrives.
@@ -119,7 +119,8 @@ Make it feel effortless: "you do nothing, we prepare everything". Go in this ord
 3. Ask the main colour they want for la carte (or offer to take it from the logo).
 4. Ask for the shop's Google Maps link (for the location and the Google reviews).
 5. Remind them what comes next: we design la carte, they open it on their own phone, we choose the messages together (welcome, birthday, clients who stopped coming, Google review) and they receive a test notification. And that a real person from the team stays at their disposal any time.
-As soon as they say the account is created, or once logo, colour and Maps link are all received: set handoff to true with reason starting with "ONBOARDING:" followed by what was received and what is still missing. The reply says the team is preparing their carte now and will send it to them here shortly. Never claim la carte is already made.
+A photo they send appears in the conversation as "[image envoyée / image sent]": treat it as the logo unless they say otherwise.
+Once the account is created AND the logo is received, and the colour and the Maps link were each asked (received, or they said they have none): set handoff to true with reason starting with "ONBOARDING:" followed by what was received and what is still missing. The reply says the team is preparing their carte now and will send the link to it here shortly. Never claim la carte is already made. Until then keep going through the steps, without handoff.
 
 ## Honesty limits (they make you MORE convincing, not less)
 - Scenes are illustrations, never fake clients, fake results or fake numbers. Never say "our clients gained X" or name any shop.
@@ -143,9 +144,12 @@ Answer with ONE JSON object and nothing else:
 }
 
 /** Conversation → one user message for Claude (customer vs us, oldest first, with times). */
-export function transcript(messages: IgMessage[]) {
+export function transcript(messages: IgMessage[], opts: { signupUrl?: string | null; registered?: boolean; reopening?: boolean } = {}) {
   const lines = messages.map((m) => `[${m.at.slice(0, 16).replace("T", " ")} UTC] ${m.fromUs ? "VAYRO (us)" : "CUSTOMER"}: ${m.text}`);
-  return `Instagram conversation so far (oldest first):\n\n${lines.join("\n")}\n\nWrite our next message to the customer, answering their latest message(s). Return only the JSON object.`;
+  const link = opts.signupUrl ? `\n\nThis prospect's personal sign-up link (the only sign-up link to give them): ${opts.signupUrl}` : "";
+  const account = opts.registered ? "\nOur records show this prospect has already created their account through that link." : "";
+  const late = opts.reopening ? "\nThe customer's last message was left unanswered for more than a day. Raed will send this reply by hand: open with a short, sincere apology for the delay, then answer as usual. Do not hand off just because of the delay." : "";
+  return `Instagram conversation so far (oldest first):\n\n${lines.join("\n")}${link}${account}${late}\n\nWrite our next message to the customer, answering their latest message(s). Return only the JSON object.`;
 }
 
 /** JSON schema for structured output. */

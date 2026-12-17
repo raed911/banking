@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { SALES_REF_COOKIE } from "@/lib/auth/sales";
+import { IG_REF_COOKIE, signupCodeOf } from "@/lib/ig-sales/core";
+import { linkThreadToMerchant } from "@/lib/ig-sales/link";
 import { z } from "zod";
 import { getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
@@ -43,6 +45,7 @@ export async function createMerchant(_: ActionState, form: FormData): Promise<Ac
       if (brand.partnerId && merchantId) await attachToPartner(merchantId as string, brand.partnerId);
       // signed up through a sales rep's link → the business is that rep's
       else if (merchantId) await attachToSalesRep(merchantId as string);
+      if (merchantId) await attachToIgThread(merchantId as string).catch(() => undefined);
       redirect("/dashboard?welcome=1");
     }
     lastError = error.message.includes("slug_taken") ? "slug_taken" : error.message.includes("merchant_limit_reached") ? "merchant_limit_reached" : "generic";
@@ -57,6 +60,20 @@ async function attachToSalesRep(merchantId: string) {
   if (!code) return;
   await (await createClient()).rpc("attach_sales_rep", { p_merchant_id: merchantId, p_code: code });
   jar.delete(SALES_REF_COOKIE);
+}
+
+/**
+ * Signed up through the personal link of an Instagram conversation → that conversation now knows its merchant.
+ * The code comes from the link's cookie, or from the account (saved at sign-up: the e-mail confirmation may open in
+ * another browser than Instagram's). Never matched by name or e-mail.
+ */
+async function attachToIgThread(merchantId: string) {
+  const jar = await cookies();
+  const cookie = jar.get(IG_REF_COOKIE)?.value;
+  if (cookie) jar.delete(IG_REF_COOKIE);
+  const { data } = await (await createClient()).auth.getClaims();
+  const meta = data?.claims?.user_metadata as { ig_ref?: unknown } | undefined;
+  await linkThreadToMerchant(signupCodeOf(cookie, meta?.ig_ref), merchantId);
 }
 
 async function attachToPartner(merchantId: string, partnerId: string) {

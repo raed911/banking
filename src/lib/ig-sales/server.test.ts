@@ -107,4 +107,15 @@ describe("pollIgSales (trial mode)", () => {
     await pollIgSales();
     expect(ops.some((o) => o.table === "ig_sales_threads" && o.op === "update" && (o.payload as { status?: string }).status === "needs_raed")).toBe(true);
   });
+
+  it("keeps the conversation after the ONBOARDING note: the concierge prepares la carte, Raed is not called", async () => {
+    create.mockResolvedValue({ stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text: '{"reply":"Behi! Ab3athli el logo","handoff":true,"reason":"ONBOARDING: logo reçu, couleur rouge, Maps manquant"}' }] });
+    vi.stubGlobal("fetch", fakeFetch(false));
+    const { pollIgSales } = await import("./server");
+    await pollIgSales();
+    const threadUpdates = ops.filter((o) => o.table === "ig_sales_threads" && o.op === "update").map((o) => o.payload as { status?: string; handoff_reason?: string });
+    expect(threadUpdates.some((u) => u.status === "needs_raed")).toBe(false);
+    expect(threadUpdates.some((u) => u.handoff_reason?.startsWith("ONBOARDING:"))).toBe(true);
+    expect(ops.find((o) => o.table === "ig_sales_drafts" && o.op === "insert")?.payload).toMatchObject({ handoff: false, draft_text: "Behi! Ab3athli el logo" });
+  });
 });

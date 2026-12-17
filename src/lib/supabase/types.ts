@@ -62,6 +62,10 @@ export type Database = {
           logo: NonNullable<Json>
           logo_b64: string | null
           merchant_id: string
+          owner_card_id: string | null
+          owner_enrolled_at: string | null
+          owner_token: string | null
+          photos: NonNullable<Json>
           revision: number
           source: string
           status: string
@@ -87,6 +91,10 @@ export type Database = {
           logo?: NonNullable<Json>
           logo_b64?: string | null
           merchant_id: string
+          owner_card_id?: string | null
+          owner_enrolled_at?: string | null
+          owner_token?: string | null
+          photos?: NonNullable<Json>
           revision?: number
           source?: string
           status?: string
@@ -111,6 +119,10 @@ export type Database = {
           logo?: NonNullable<Json>
           logo_b64?: string | null
           merchant_id?: string
+          owner_card_id?: string | null
+          owner_enrolled_at?: string | null
+          owner_token?: string | null
+          photos?: NonNullable<Json>
           revision?: number
           source?: string
           status?: string
@@ -124,6 +136,13 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_setup_runs_owner_card_id_fkey"
+            columns: ["owner_card_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_cards"
             referencedColumns: ["id"]
           },
           {
@@ -1979,6 +1998,7 @@ export type Database = {
           sent_by: string | null
           sent_message_id: string | null
           sent_text: string | null
+          setup_run_id: string | null
           status: string
           thread_id: string
         }
@@ -2002,6 +2022,7 @@ export type Database = {
           sent_by?: string | null
           sent_message_id?: string | null
           sent_text?: string | null
+          setup_run_id?: string | null
           status?: string
           thread_id: string
         }
@@ -2024,10 +2045,18 @@ export type Database = {
           sent_by?: string | null
           sent_message_id?: string | null
           sent_text?: string | null
+          setup_run_id?: string | null
           status?: string
           thread_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ig_sales_drafts_setup_run_id_fkey"
+            columns: ["setup_run_id"]
+            isOneToOne: false
+            referencedRelation: "account_setup_runs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ig_sales_drafts_thread_id_fkey"
             columns: ["thread_id"]
@@ -2041,66 +2070,66 @@ export type Database = {
         Row: {
           auto_since: string | null
           concierge_auto: boolean
+          connect_requested_at: string | null
           daily_cap: number
+          diagnose_requested_at: string | null
           enabled: boolean
           hourly_cap: number
           id: boolean
+          last_diagnosis: string | null
+          last_diagnosis_at: string | null
           last_poll_error: string | null
           last_polled_at: string | null
           last_webhook_at: string | null
           mode: string
           model: string
+          retry_draft_id: string | null
           updated_at: string
           updated_by: string | null
           webhook_poll_at: string | null
-          diagnose_requested_at: string | null
-          last_diagnosis: string | null
-          last_diagnosis_at: string | null
-          connect_requested_at: string | null
-          retry_draft_id: string | null
         }
         ComputedFields: never
         Insert: {
           auto_since?: string | null
           concierge_auto?: boolean
+          connect_requested_at?: string | null
           daily_cap?: number
+          diagnose_requested_at?: string | null
           enabled?: boolean
           hourly_cap?: number
           id?: boolean
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
           last_poll_error?: string | null
           last_polled_at?: string | null
           last_webhook_at?: string | null
           mode?: string
           model?: string
+          retry_draft_id?: string | null
           updated_at?: string
           updated_by?: string | null
           webhook_poll_at?: string | null
-          diagnose_requested_at?: string | null
-          last_diagnosis?: string | null
-          last_diagnosis_at?: string | null
-          connect_requested_at?: string | null
-          retry_draft_id?: string | null
         }
         Update: {
           auto_since?: string | null
           concierge_auto?: boolean
+          connect_requested_at?: string | null
           daily_cap?: number
+          diagnose_requested_at?: string | null
           enabled?: boolean
           hourly_cap?: number
           id?: boolean
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
           last_poll_error?: string | null
           last_polled_at?: string | null
           last_webhook_at?: string | null
           mode?: string
           model?: string
+          retry_draft_id?: string | null
           updated_at?: string
           updated_by?: string | null
           webhook_poll_at?: string | null
-          diagnose_requested_at?: string | null
-          last_diagnosis?: string | null
-          last_diagnosis_at?: string | null
-          connect_requested_at?: string | null
-          retry_draft_id?: string | null
         }
         Relationships: []
       }
@@ -2121,6 +2150,7 @@ export type Database = {
           merchant_id: string | null
           merchant_linked_at: string | null
           messages: NonNullable<Json>
+          old_reply_at: string | null
           signup_code: string
           status: string
           updated_at: string
@@ -2142,6 +2172,7 @@ export type Database = {
           merchant_id?: string | null
           merchant_linked_at?: string | null
           messages?: NonNullable<Json>
+          old_reply_at?: string | null
           signup_code?: string
           status?: string
           updated_at?: string
@@ -2162,6 +2193,7 @@ export type Database = {
           merchant_id?: string | null
           merchant_linked_at?: string | null
           messages?: NonNullable<Json>
+          old_reply_at?: string | null
           signup_code?: string
           status?: string
           updated_at?: string

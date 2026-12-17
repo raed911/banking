@@ -1,5 +1,6 @@
 "use server";
 import { getBrand } from "@/lib/brand";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +9,7 @@ import { publicEnv } from "@/lib/env";
 import { safeNext, type ActionState } from "@/lib/action";
 import { getLocale } from "next-intl/server";
 import { clientIp } from "@/lib/request";
+import { IG_REF_COOKIE, signupCodeOf } from "@/lib/ig-sales/core";
 
 const KNOWN = new Set(["invalid_credentials", "email_not_confirmed", "user_already_exists", "weak_password", "over_email_send_rate_limit", "email_address_invalid", "otp_expired", "invalid_code"]);
 function mapAuthError(code?: string) {
@@ -63,13 +65,16 @@ export async function signUp(_: ActionState, form: FormData): Promise<ActionStat
   if (!(await allow("signup", 20, 3600))) return { error: "rate_limited" };
   const next = safeNext(form.get("next"), "/onboarding");
   const supabase = await createClient();
+  // came through the personal sign-up link of an Instagram conversation: kept with the account, so the business is
+  // linked to that conversation even when the e-mail confirmation opens in another browser
+  const igRef = signupCodeOf((await cookies()).get(IG_REF_COOKIE)?.value);
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}`,
       // signup_partner: which brand signs the account emails (code, password reset) — a label only, grants nothing
-      data: { full_name: parsed.data.fullName, locale: await getLocale(), ...((await getBrand()).partnerId ? { signup_partner: (await getBrand()).partnerId } : {}) },
+      data: { full_name: parsed.data.fullName, locale: await getLocale(), ...((await getBrand()).partnerId ? { signup_partner: (await getBrand()).partnerId } : {}), ...(igRef ? { ig_ref: igRef } : {}) },
     },
   });
   if (error) return { error: mapAuthError(error.code) };

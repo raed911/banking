@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BotMessageSquare, FlaskConical, MessageSquareText, Zap } from "lucide-react";
+import { BotMessageSquare, FlaskConical, History, MessageSquareText, Palette, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -42,6 +42,10 @@ export default async function AdminIgSales() {
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("subtitle")} actions={<div className="flex items-center gap-2">{auto ? <Badge tone="lime"><Zap />{t("autoOn")}</Badge> : <Badge tone="warning"><FlaskConical />{t("trial")}</Badge>}{ig && <PollNowButton />}</div>} />
       <Card className="border-warning-500/30 bg-warning-50/50 p-4 text-sm dark:bg-warning-500/5" data-testid="ig-mode-note">{auto ? t("autoNote") : t("trialNote")}</Card>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <Link href="/admin/ig-sales/setup" className="inline-flex items-center gap-1.5 font-medium underline" data-testid="ig-setup-link"><Palette className="size-4" />{t("setup.title")}</Link>
+        <Link href="/admin/ig-sales/old" className="inline-flex items-center gap-1.5 font-medium underline" data-testid="ig-old-link"><History className="size-4" />{t("old.title")}</Link>
+      </div>
       {(!ig || !anthropic) && (
         <Card className="space-y-1 p-4 text-sm">
           {!ig && <p>{t("notConfigured")}</p>}
@@ -87,7 +91,7 @@ export default async function AdminIgSales() {
             </CardContent>
           </Card>
           {settings && (
-            <Card>
+            <Card id="settings">
               <CardHeader><CardTitle>{t("settings.title")}</CardTitle></CardHeader>
               <CardContent><IgSalesSettingsForm settings={settings} /></CardContent>
             </Card>
