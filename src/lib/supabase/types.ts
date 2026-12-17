@@ -305,6 +305,57 @@ export type Database = {
           },
         ]
       }
+      assistant_poll_settings: {
+        Row: {
+          diagnose_merchant_id: string | null
+          diagnose_requested_at: string | null
+          enabled: boolean
+          enabled_since: string | null
+          id: boolean
+          last_diagnosis: string | null
+          last_diagnosis_at: string | null
+          last_run: Json
+          last_run_at: string | null
+          run_started_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          diagnose_merchant_id?: string | null
+          diagnose_requested_at?: string | null
+          enabled?: boolean
+          enabled_since?: string | null
+          id?: boolean
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
+          last_run?: Json
+          last_run_at?: string | null
+          run_started_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          diagnose_merchant_id?: string | null
+          diagnose_requested_at?: string | null
+          enabled?: boolean
+          enabled_since?: string | null
+          id?: boolean
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
+          last_run?: Json
+          last_run_at?: string | null
+          run_started_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_poll_settings_diagnose_merchant_id_fkey"
+            columns: ["diagnose_merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assistant_prices: {
         Row: {
           amount_millimes: number
@@ -942,6 +993,7 @@ export type Database = {
       }
       conversations: {
         Row: {
+          answered_inbound_at: string | null
           channel_id: string
           contact_name: string | null
           created_at: string
@@ -958,6 +1010,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          answered_inbound_at?: string | null
           channel_id: string
           contact_name?: string | null
           created_at?: string
@@ -973,6 +1026,7 @@ export type Database = {
           unread?: number
         }
         Update: {
+          answered_inbound_at?: string | null
           channel_id?: string
           contact_name?: string | null
           created_at?: string
@@ -4387,11 +4441,21 @@ export type Database = {
           external_id: string
           id: string
           last_error: string | null
+          last_polled_at: string | null
           merchant_id: string
           name: string
           page_id: string
           platform: string
+          poll_backoff_until: string | null
+          poll_cursor: string | null
+          poll_error: string | null
+          poll_error_at: string | null
+          poll_failures: number
+          poll_since: string | null
           status: string
+          subscribe_attempted_at: string | null
+          subscription_checked_at: string | null
+          subscription_status: string | null
           token_ciphertext: string | null
           username: string | null
         }
@@ -4402,11 +4466,21 @@ export type Database = {
           external_id: string
           id?: string
           last_error?: string | null
+          last_polled_at?: string | null
           merchant_id: string
           name?: string
           page_id: string
           platform: string
+          poll_backoff_until?: string | null
+          poll_cursor?: string | null
+          poll_error?: string | null
+          poll_error_at?: string | null
+          poll_failures?: number
+          poll_since?: string | null
           status?: string
+          subscribe_attempted_at?: string | null
+          subscription_checked_at?: string | null
+          subscription_status?: string | null
           token_ciphertext?: string | null
           username?: string | null
         }
@@ -4416,11 +4490,21 @@ export type Database = {
           external_id?: string
           id?: string
           last_error?: string | null
+          last_polled_at?: string | null
           merchant_id?: string
           name?: string
           page_id?: string
           platform?: string
+          poll_backoff_until?: string | null
+          poll_cursor?: string | null
+          poll_error?: string | null
+          poll_error_at?: string | null
+          poll_failures?: number
+          poll_since?: string | null
           status?: string
+          subscribe_attempted_at?: string | null
+          subscription_checked_at?: string | null
+          subscription_status?: string | null
           token_ciphertext?: string | null
           username?: string | null
         }

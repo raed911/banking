@@ -16,7 +16,7 @@ export async function metaCreds(): Promise<MetaCreds | null> {
 }
 
 export class GraphError extends Error {
-  constructor(message: string, public code?: number, public status?: number) { super(message); }
+  constructor(message: string, public code?: number, public status?: number, public subcode?: number) { super(message); }
 }
 
 /** One Graph API call. appsecret_proof ties every token call to our app secret. */
@@ -34,8 +34,8 @@ export async function graph<T = Record<string, unknown>>(creds: MetaCreds, path:
     signal: AbortSignal.timeout(15_000),
     cache: "no-store",
   });
-  const json = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number } };
-  if (!res.ok || json.error) throw new GraphError(json.error?.message ?? `graph_${res.status}`, json.error?.code, res.status);
+  const json = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number; error_subcode?: number } };
+  if (!res.ok || json.error) throw new GraphError(json.error?.message ?? `graph_${res.status}`, json.error?.code, res.status, json.error?.error_subcode);
   return json;
 }
 

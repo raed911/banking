@@ -9,6 +9,7 @@ import { DAY, HHMM } from "@/lib/appointments/time";
 import { contactName, metaCreds, sendText, type MetaCreds } from "@/lib/meta/graph";
 import type { InboundEvent } from "@/lib/meta/webhook";
 import { ASSISTANT_DEFAULT_MODEL, runAssistantLoop, systemPrompt, toClaudeMessages, type ToolExec } from "./loop";
+import { subscriptionEntitled, usageMonth } from "./entitlement";
 
 export const channelTokenAad = (channelId: string) => `social_channel:${channelId}`;
 const WINDOW_MS = 24 * 3600 * 1000;
@@ -78,16 +79,14 @@ export async function respondToConversation(conversationId: string, opts: { debo
     db.from("assistant_settings").select("*").eq("merchant_id", conv.merchant_id).maybeSingle(),
     db.from("merchants").select("name, timezone, status").eq("id", conv.merchant_id).single(),
     db.from("booking_settings").select("enabled, code, program_id").eq("merchant_id", conv.merchant_id).maybeSingle(),
-    db.from("assistant_usage").select("replies").eq("merchant_id", conv.merchant_id).eq("month", new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis", year: "numeric", month: "2-digit" }).format(new Date()) + "-01").maybeSingle(),
+    db.from("assistant_usage").select("replies").eq("merchant_id", conv.merchant_id).eq("month", usageMonth()).maybeSingle(),
     metaCreds(), anthropicCreds(), channelToken(conv.channel_id).catch(() => null),
   ]);
   if (!settings?.enabled || merchant?.status !== "active") return { ok: false as const, reason: "disabled" };
   if (!meta || !ai || !token) return { ok: false as const, reason: "not_configured" };
   if ((usage?.replies ?? 0) >= settings.monthly_reply_cap) return { ok: false as const, reason: "cap_reached" };
   const { data: sub } = await db.from("subscriptions").select("status, trial_ends_at, current_period_end").eq("merchant_id", conv.merchant_id).maybeSingle();
-  const entitled = !!sub && ((sub.status === "trialing" && !!sub.trial_ends_at && Date.parse(sub.trial_ends_at) > Date.now())
-    || (["active", "past_due"].includes(sub.status) && !!sub.current_period_end && Date.parse(sub.current_period_end) > Date.now() - 3 * 86400_000));
-  if (!entitled) return { ok: false as const, reason: "not_entitled" };
+  if (!subscriptionEntitled(sub)) return { ok: false as const, reason: "not_entitled" };
   // the assistant is a paid add-on (sales demo accounts are free)
   const { data: planOn } = await db.rpc("assistant_active", { p_merchant_id: conv.merchant_id });
   if (!planOn) return { ok: false as const, reason: "no_plan" };
@@ -177,6 +176,13 @@ export async function respondToConversation(conversationId: string, opts: { debo
     }
     return { text: "Unknown tool." };
   };
+
+  // One turn per customer message, whichever path (webhook or poller) gets here first: the claim is the time of the
+  // newest customer message being answered, so a later message can be claimed again but the same one never twice.
+  const { data: claimed } = await db.from("conversations").update({ answered_inbound_at: conv.last_inbound_at })
+    .eq("id", conv.id).eq("status", "bot").or(`answered_inbound_at.is.null,answered_inbound_at.lt."${conv.last_inbound_at}"`)
+    .select("id").maybeSingle();
+  if (!claimed) return { ok: false as const, reason: "already_answered" };
 
   const result = await runAssistantLoop({
     client: new Anthropic({ apiKey: ai.apiKey }),
