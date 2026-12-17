@@ -149,8 +149,9 @@ async function channelComments(db: Db, ch: CommentChannel, o: { sys: IgCreds; sw
       rows().eq("action", "replied").gte("created_at", dayAgo),
       rows().gte("input_tokens", 1).gte("created_at", hourAgo),
       db.from("assistant_settings").select("business_info, tone").eq("merchant_id", ch.merchant_id).maybeSingle(),
-      db.from("merchants").select("name").eq("id", ch.merchant_id).maybeSingle(),
+      db.from("merchants").select("name, timezone").eq("id", ch.merchant_id).maybeSingle(),
     ]);
+    const today = localToday(merchant?.timezone, o.now);
     const client = new Anthropic({ apiKey: o.ai.apiKey, timeout: CLAUDE_TIMEOUT_MS, maxRetries: 0 });
     const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: "text", text: commentSystemPrompt({ name: merchant?.name ?? ch.name, info: settings?.business_info ?? "", tone: settings?.tone ?? "" }), cache_control: { type: "ephemeral" } }];
     let decisions = 0;
@@ -171,7 +172,7 @@ async function channelComments(db: Db, ch: CommentChannel, o: { sys: IgCreds; sw
       decisions++;
       let d: Decided;
       try {
-        d = await decide(client, o.ai.model, system, cm, post, ch.username);
+        d = await decide(client, o.ai.model, system, cm, post, ch.username, today);
       } catch (e) {
         // Claude did not answer: the comment is released for the next run, nothing more is asked in this one
         await db.from("assistant_comment_replies").delete().eq("comment_id", cm.id);
@@ -261,7 +262,20 @@ async function handledIds(db: Db, ids: string[]): Promise<Set<string>> {
 type Decided = { decision: CommentDecision; inputTokens: number; outputTokens: number };
 
 /** One small call to Claude for one comment: the decision, already checked (anything unsafe is a flag). */
-async function decide(client: Anthropic, model: string, system: Anthropic.Beta.BetaTextBlockParam[], cm: IgComment, post: IgMedia | undefined, ourUsername: string | null): Promise<Decided> {
+/** Today in the business's timezone, e.g. "jeudi 17 décembre 2026 (2026-12-17)". */
+function localToday(tz: string | null | undefined, nowMs: number): string {
+  const now = new Date(nowMs);
+  for (const zone of [tz, "Africa/Tunis"]) {
+    if (!zone) continue;
+    try {
+      const long = new Intl.DateTimeFormat("fr-FR", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+      return `${long} (${new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(now)})`;
+    } catch { /* unknown timezone: the next one */ }
+  }
+  return now.toISOString().slice(0, 10);
+}
+
+async function decide(client: Anthropic, model: string, system: Anthropic.Beta.BetaTextBlockParam[], cm: IgComment, post: IgMedia | undefined, ourUsername: string | null, today: string): Promise<Decided> {
   const res = await client.beta.messages.create({
     model,
     max_tokens: COMMENT_MAX_TOKENS,
@@ -269,7 +283,7 @@ async function decide(client: Anthropic, model: string, system: Anthropic.Beta.B
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: COMMENT_DECISION_SCHEMA as unknown as Record<string, unknown> } },
     system,
-    messages: [{ role: "user", content: commentUserMessage(cm, post) }],
+    messages: [{ role: "user", content: commentUserMessage(cm, post, today) }],
   });
   const inputTokens = (res.usage.input_tokens ?? 0) + (res.usage.cache_read_input_tokens ?? 0) + (res.usage.cache_creation_input_tokens ?? 0);
   const outputTokens = res.usage.output_tokens ?? 0;

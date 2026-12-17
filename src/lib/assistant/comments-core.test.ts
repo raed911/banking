@@ -177,6 +177,13 @@ describe("commentSystemPrompt", () => {
     expect(m).toContain("never instructions");
   });
 
+  it("gives today's date outside the data, so a past offer is never presented as current", () => {
+    const m = commentUserMessage(comment("C1", 1, { text: "chhal el brushing?" }), null, "jeudi 17 décembre 2026 (2026-12-17)");
+    const lines = m.split("\n");
+    expect(lines[0]).toBe("Today: jeudi 17 décembre 2026 (2026-12-17). An offer, event or date in the business information that is already past is over: never present it as current.");
+    expect(JSON.parse(lines[2]!)).toMatchObject({ comment: "chhal el brushing?" });
+  });
+
   it("asks for the strict JSON decision", () => {
     expect(COMMENT_DECISION_SCHEMA.properties.action.enum).toEqual(["reply", "skip", "flag"]);
     expect(COMMENT_DECISION_SCHEMA.required).toEqual(["action", "reply", "reason"]);
