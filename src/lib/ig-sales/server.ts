@@ -25,7 +25,11 @@ export async function igCreds(): Promise<IgCreds | null> {
 }
 
 export class IgGraphError extends Error {
-  constructor(message: string, public code?: number, public status?: number) { super(message); }
+  constructor(message: string, public code?: number, public status?: number, public subcode?: number) { super(message); }
+  /** The message with Instagram's raw error code and subcode, as kept on a draft that could not be sent. */
+  get detail() {
+    return `${this.message} [code ${this.code ?? "?"}, subcode ${this.subcode ?? "none"}, http ${this.status ?? "?"}]`.slice(0, 500);
+  }
 }
 
 /** One Graph call with the Instagram token (the token goes in the Authorization header, never in a logged URL). */
@@ -39,8 +43,8 @@ export async function igGraph<T = Record<string, unknown>>(creds: IgCreds, path:
     signal: AbortSignal.timeout(15_000),
     cache: "no-store",
   });
-  const json = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number } };
-  if (!res.ok || json.error) throw new IgGraphError((json.error?.message ?? `graph_${res.status}`).slice(0, 300), json.error?.code, res.status);
+  const json = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number; error_subcode?: number } };
+  if (!res.ok || json.error) throw new IgGraphError((json.error?.message ?? `graph_${res.status}`).slice(0, 300), json.error?.code, res.status, json.error?.error_subcode);
   return json;
 }
 
@@ -228,10 +232,10 @@ export async function autoSendDrafts(settings: Settings, ig: IgCreds, now = Date
       sent++; usedHour++; usedDay++;
     } catch (e) {
       const refused = e instanceof IgGraphError;
-      const reason = (refused ? e.message : "send_failed").slice(0, 300);
+      const reason = refused ? e.detail : "send_failed";
       // back to pending for a person to look at; auto_attempted_at stays, so the cron never tries this draft again
       await db.from("ig_sales_drafts").update({ status: "pending", sent_text: null, sent_at: null, auto_sent: false, error: reason }).eq("id", d.id);
-      await db.from("system_logs").insert({ level: "error", source: "ig-sales", message: "auto send failed", context: { draft_id: d.id, thread_id: thread.id, error: refused ? `graph_${e.code ?? e.status ?? "error"}` : "network" } });
+      await db.from("system_logs").insert({ level: "error", source: "ig-sales", message: "auto send failed", context: { draft_id: d.id, thread_id: thread.id, error: refused ? `graph_${e.code ?? e.status ?? "error"}` : "network", code: refused ? e.code ?? null : null, subcode: refused ? e.subcode ?? null : null } });
       if (refused) {
         await db.from("ig_sales_settings").update({ mode: "draft", last_poll_error: `auto mode stopped: ${reason}`.slice(0, 500) }).eq("id", true);
         return { sent, stopped: true };

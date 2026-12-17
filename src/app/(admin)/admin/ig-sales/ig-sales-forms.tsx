@@ -66,8 +66,7 @@ export function PollNowButton() {
 export function DraftActions({ draftId, text, windowOpen }: { draftId: string; text: string; windowOpen: boolean }) {
   const t = useTranslations("admin.igSales");
   const [value, setValue] = useState(text);
-  // the confirmation runs in the browser before the server action is called
-  const [state, action] = useActionState(async (prev: Awaited<ReturnType<typeof sendDraft>>, fd: FormData) => (confirm(t("confirmSend")) ? sendDraft(draftId, prev, fd) : prev), null);
+  const [state, action] = useActionState(sendDraft.bind(null, draftId), null);
   const [pending, start] = useTransition();
   const edited = value.trim() !== text.trim();
   return (

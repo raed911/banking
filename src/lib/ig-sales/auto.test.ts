@@ -179,3 +179,13 @@ describe("autoSendDrafts", () => {
     expect(f).not.toHaveBeenCalled();
   });
 });
+
+describe("Instagram refusals", () => {
+  it("keep the raw code and subcode on the draft", async () => {
+    const f = vi.fn(async () => Response.json({ error: { message: "(#10) This message is sent outside of allowed window.", code: 10, error_subcode: 2018278 } }, { status: 400 }));
+    vi.stubGlobal("fetch", f);
+    const { autoSendDrafts } = await import("./server");
+    await autoSendDrafts(settings(), creds);
+    expect(drafts[0]!.error).toBe("(#10) This message is sent outside of allowed window. [code 10, subcode 2018278, http 400]");
+  });
+});

@@ -1181,7 +1181,6 @@
       "editSend": "Edit and send",
       "dismiss": "Dismiss",
       "sent": "Message sent on Instagram.",
-      "confirmSend": "Send this message to the customer on Instagram?",
       "statusTitle": "Who replies?",
       "history": "Previous drafts",
       "tokensUsed": "{model} · {input} + {output} tokens",

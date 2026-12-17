@@ -48,7 +48,7 @@ export async function sendDraft(draftId: string, _: ActionState, form: FormData)
     await db.from("ig_sales_threads").update({ messages: [...messages, { id: mid ?? `local-${id}`, text: body, fromId: creds.igUserId, fromUs: true, at: now }], last_message_id: mid, last_message_at: now }).eq("id", thread.id);
     await db.from("audit_logs").insert({ merchant_id: null, actor_id: user.id, actor_type: "admin", action: "ig_sales.sent", entity_type: "ig_sales_draft", entity_id: id, details: { edited: isEdited } });
   } catch (e) {
-    await db.from("ig_sales_drafts").update({ status: "pending", sent_text: null, sent_by: null, sent_at: null, error: (e instanceof IgGraphError ? e.message : "send_failed").slice(0, 500) }).eq("id", id);
+    await db.from("ig_sales_drafts").update({ status: "pending", sent_text: null, sent_by: null, sent_at: null, error: e instanceof IgGraphError ? e.detail : "send_failed" }).eq("id", id);
     refresh(thread.id);
     return { error: "send_failed" };
   }

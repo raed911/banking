@@ -1181,7 +1181,6 @@
       "editSend": "Modifier et envoyer",
       "dismiss": "Ignorer",
       "sent": "Message envoyé sur Instagram.",
-      "confirmSend": "Envoyer ce message au client sur Instagram ?",
       "statusTitle": "Qui répond ?",
       "history": "Brouillons précédents",
       "tokensUsed": "{model} · {input} + {output} jetons",
