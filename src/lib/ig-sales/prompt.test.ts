@@ -49,6 +49,7 @@ describe("system prompt", () => {
   it("asks for the JSON output with handoff", () => {
     expect(prompt).toContain('"handoff"');
     expect(prompt).toMatch(/Never ask for passwords/);
+    expect(prompt).toMatch(/Never claim to be Raed/);
   });
 });
 
