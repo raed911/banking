@@ -44,3 +44,6 @@ next-env.d.ts
 /playwright-report
 /test-results
 /supabase/.temp
+
+# local agent worktrees (Claude Code)
+.claude/worktrees/
