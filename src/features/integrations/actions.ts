@@ -43,7 +43,16 @@ export async function saveIntegration(scope: Scope, provider: Provider, _: Actio
     if (!p.success) return { error: "validation" };
     const accessToken = s("accessToken") || prevSecrets.accessToken || "";
     if (!/^[A-Za-z0-9_|.-]{40,1000}$/.test(accessToken)) return { error: "invalid_api_key" };
-    config = p.data; secrets = { accessToken }; hints = { accessToken: hint(accessToken) };
+    // the app secret signs the webhook of this account (/api/ig-sales/webhook); optional until the webhook is set up
+    const appId = s("appId") || (existing?.config as Record<string, string> | undefined)?.appId || "1143984845149867";
+    if (!/^\d{6,25}$/.test(appId)) return { error: "validation" };
+    const appSecret = s("appSecret") || prevSecrets.appSecret || "";
+    if (appSecret && !/^[a-f0-9]{32}$/i.test(appSecret)) return { error: "invalid_app_secret" };
+    // the webhook verify token is ours (random), kept across saves; it is pasted in Meta's webhook settings
+    const verifyToken = (existing?.config as Record<string, string> | undefined)?.verifyToken || randomBytes(24).toString("base64url");
+    config = { ...p.data, appId, verifyToken };
+    secrets = { accessToken, ...(appSecret ? { appSecret } : {}) };
+    hints = { accessToken: hint(accessToken), ...(appSecret ? { appSecret: hint(appSecret) } : {}) };
   } else if (provider === "anthropic") {
     const p = z.object({ model: z.enum(["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]) }).safeParse({ model: s("model") || "claude-opus-5-5" });
     if (!p.success) return { error: "validation" };

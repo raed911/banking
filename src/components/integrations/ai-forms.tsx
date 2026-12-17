@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AtSign, Bot, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -89,7 +90,8 @@ export function InstagramVayroForm({ state }: { state: IntegrationState }) {
   const t = useTranslations("integ");
   const scope = { kind: "platform" } as const;
   const [token, setToken] = useState("");
-  const [res, action] = useActionState(async (p: Awaited<ReturnType<typeof saveIntegration>>, fd: FormData) => { const r = await saveIntegration(scope, "instagram_vayro", p, fd); if (r?.ok) setToken(""); return r; }, null);
+  const [appSecret, setAppSecret] = useState("");
+  const [res, action] = useActionState(async (p: Awaited<ReturnType<typeof saveIntegration>>, fd: FormData) => { const r = await saveIntegration(scope, "instagram_vayro", p, fd); if (r?.ok) { setToken(""); setAppSecret(""); } return r; }, null);
   return (
     <Shell icon={<AtSign className="size-6" />} title={t("igVayro.title")} desc={t("igVayro.desc")} state={state} scope={scope} provider="instagram_vayro">
       <ActionForm action={action} className="space-y-4" autoComplete="off" data-testid="ig-vayro-form">
@@ -99,7 +101,13 @@ export function InstagramVayroForm({ state }: { state: IntegrationState }) {
         <Field label={t("igVayro.accessToken")} htmlFor="igv-token" hint={state?.hints.accessToken ? `${t("secretSaved", { hint: state.hints.accessToken })} · ${t("keepSecret")}` : t("igVayro.accessTokenHint")}>
           <PasswordInput id="igv-token" name="accessToken" value={token} onChange={(e) => setToken(e.target.value)} required={!state?.hints.accessToken} dir="ltr" autoComplete="off" />
         </Field>
-        <div className="flex justify-end"><SubmitButton>{t("save")}</SubmitButton></div>
+        <Field label={t("igVayro.appSecret")} htmlFor="igv-secret" hint={state?.hints.appSecret ? `${t("secretSaved", { hint: state.hints.appSecret })} · ${t("keepSecret")}` : t("igVayro.appSecretHint")}>
+          <PasswordInput id="igv-secret" name="appSecret" value={appSecret} onChange={(e) => setAppSecret(e.target.value)} dir="ltr" autoComplete="off" data-testid="igv-app-secret" />
+        </Field>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/admin/ig-sales/connect" className="text-sm font-medium underline" data-testid="igv-connect-link">{t("igVayro.connect")}</Link>
+          <SubmitButton>{t("save")}</SubmitButton>
+        </div>
       </ActionForm>
     </Shell>
   );

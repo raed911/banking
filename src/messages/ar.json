@@ -1221,7 +1221,41 @@
       },
       "autoOn": "الوضع التلقائي",
       "autoNote": "الوضع التلقائي خدّام: الذكاء الاصطناعي يبعث الردود وحدو بعد دقيقة لثلاثة من رسالة الclient، في حدود الساعة واليوم ونافذة 24 ساعة. كي يقترح إنك تتكفّل إنت، يبعث جملة «رائد باش يردّ عليك» مرّة برك ويستنّاك. إذا إنستغرام رفض رسالة، الوضع يرجع مسودات وحدو.",
-      "autoSent": "تبعثت تلقائياً"
+      "autoSent": "تبعثت تلقائياً",
+      "connect": {
+        "title": "ربط الاستقبال",
+        "subtitle": "باش Meta تبعثلنا رسائل إنستغرام VAYRO في الحين، وتفتح نافذة الردّ للتطبيق.",
+        "back": "مساعد المبيعات",
+        "openIntegrations": "افتح التكاملات",
+        "lastWebhook": "آخر رسالة وصلت من Meta {time}",
+        "noWebhookYet": "مازال ما وصل شيء من Meta",
+        "stepsTitle": "الخطوات في لوحة Meta",
+        "stepsHint": "مرّة برك. developers.facebook.com ← My Apps ← Vayro studio.",
+        "step1": "في تطبيق Vayro studio: App settings ← Basic ← App secret ← Show. انسخو وحطّو في التكاملات، خانة «App Secret» متاع إنستغرام VAYRO، واحفظ.",
+        "step2": "في نفس التطبيق افتح Webhooks، واختار «Instagram» من القائمة. حطّ الرابط (Callback URL) ورمز التحقق (Verify token) اللي لوطة، واضغط Verify and save.",
+        "step3": "في قائمة الحقول، اضغط Subscribe قدّام «messages». ثبّت اللي التطبيق في وضع Live (الفوق في الصفحة).",
+        "step4": "ارجع هنا واضغط «ربط الاستقبال»، ومبعد ابعث رسالة تجربة لحساب VAYRO من حساب آخر واضغط «تشخيص».",
+        "secretSaved": "App Secret محفوظ",
+        "secretMissing": "App Secret ناقص",
+        "callbackUrl": "الرابط (Callback URL)",
+        "verifyToken": "رمز التحقق (Verify token)",
+        "verifyTokenMissing": "رمز التحقق يتعمل وحدو كي تحفظ إنستغرام VAYRO في التكاملات (الخطوة 1).",
+        "liveNote": "التثبيت كل دقيقتين يبقى يخدم كاحتياط.",
+        "actionsTitle": "الربط والتشخيص",
+        "actionsHint": "«ربط الاستقبال» يطلب من Meta تبعث الرسائل للتطبيق. «تشخيص» يقرا برك وما يبدّل شيء. النص ما فيهش الرمز ولا الـApp Secret.",
+        "subscribe": "ربط الاستقبال",
+        "diagnose": "تشخيص",
+        "working": "نحكيو مع Meta…",
+        "subscribed": "الربط تعمل. شوف جواب Meta لوطة.",
+        "subscribeFailed": "Meta ما قبلتش الربط. شوف الجواب لوطة.",
+        "subscribeReport": "جواب Meta",
+        "diagnoseReport": "التشخيص",
+        "copyReport": "انسخ النص",
+        "errors": {
+          "not_configured": "رمز إنستغرام VAYRO ناقص في التكاملات.",
+          "generic": "صار خطأ."
+        }
+      }
     }
   },
   "billing": {
@@ -2150,7 +2184,8 @@
       "meta_rejected": "رفضت Meta هذا الـ App ID / App Secret.",
       "anthropic_unavailable": "Anthropic لا تستجيب، حاول مرة أخرى.",
       "meta_webhook_failed": "تطبيق Meta صحيح، لكن فشل الاشتراك في الـ Webhook. تأكد أن الموقع يعمل ثم أعد المحاولة.",
-      "instagram_rejected": "إنستغرام رفض الرمز (منتهي الصلاحية أو صلاحيات ناقصة)."
+      "instagram_rejected": "إنستغرام رفض الرمز (منتهي الصلاحية أو صلاحيات ناقصة).",
+      "invalid_app_secret": "App Secret موش صالح: 32 حرف (أرقام وحروف a–f)."
     },
     "resend": {
       "title": "البريد الإلكتروني (Resend)",
@@ -2193,7 +2228,10 @@
       "desc": "حساب إنستغرام متاع VAYRO ‏(vayrocard.company) عبر تطبيق Meta «Vayro studio». يُستعمل لقراءة الرسائل الخاصة وإرسال المسودات بعد موافقتك.",
       "igUserId": "معرّف حساب إنستغرام",
       "accessToken": "رمز الوصول (طويل المدة)",
-      "accessTokenHint": "رمز تطبيق «Vayro studio» بصلاحيات instagram_basic و instagram_manage_messages ‏(Graph API Explorer ثم تحويله إلى رمز طويل المدة)."
+      "accessTokenHint": "رمز تطبيق «Vayro studio» بصلاحيات instagram_basic و instagram_manage_messages ‏(Graph API Explorer ثم تحويله إلى رمز طويل المدة).",
+      "appSecret": "App Secret متاع تطبيق «Vayro studio»",
+      "appSecretHint": "من Meta: App settings ← Basic ← App secret. يلزم باش الرسائل توصل في الحين (Webhook).",
+      "connect": "ربط الاستقبال والتشخيص"
     }
   },
   "auto": {

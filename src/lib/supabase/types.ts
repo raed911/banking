@@ -1993,10 +1993,15 @@ export type Database = {
           id: boolean
           last_poll_error: string | null
           last_polled_at: string | null
+          last_webhook_at: string | null
           mode: string
           model: string
           updated_at: string
           updated_by: string | null
+          webhook_poll_at: string | null
+          diagnose_requested_at: string | null
+          last_diagnosis: string | null
+          last_diagnosis_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2008,10 +2013,15 @@ export type Database = {
           id?: boolean
           last_poll_error?: string | null
           last_polled_at?: string | null
+          last_webhook_at?: string | null
           mode?: string
           model?: string
           updated_at?: string
           updated_by?: string | null
+          webhook_poll_at?: string | null
+          diagnose_requested_at?: string | null
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
         }
         Update: {
           auto_since?: string | null
@@ -2022,10 +2032,15 @@ export type Database = {
           id?: boolean
           last_poll_error?: string | null
           last_polled_at?: string | null
+          last_webhook_at?: string | null
           mode?: string
           model?: string
           updated_at?: string
           updated_by?: string | null
+          webhook_poll_at?: string | null
+          diagnose_requested_at?: string | null
+          last_diagnosis?: string | null
+          last_diagnosis_at?: string | null
         }
         Relationships: []
       }

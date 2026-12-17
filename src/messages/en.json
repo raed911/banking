@@ -1221,7 +1221,41 @@
       },
       "autoOn": "Automatic mode",
       "autoNote": "Automatic mode is on: the AI sends the replies by itself, 1 to 3 minutes after the customer's message, within the hourly and daily caps and the 24 h window. When it suggests you take over, it sends the \"Raed will get back to you\" line once and then waits for you. If Instagram refuses a message, the mode goes back to drafts by itself.",
-      "autoSent": "Sent automatically"
+      "autoSent": "Sent automatically",
+      "connect": {
+        "title": "Reception hook-up",
+        "subtitle": "So Meta delivers VAYRO's Instagram messages to us instantly and opens the reply window for the app.",
+        "back": "Sales assistant",
+        "openIntegrations": "Open integrations",
+        "lastWebhook": "Last message received from Meta {time}",
+        "noWebhookYet": "Nothing received from Meta yet",
+        "stepsTitle": "Steps in the Meta dashboard",
+        "stepsHint": "Once only. developers.facebook.com → My Apps → Vayro studio.",
+        "step1": "In the Vayro studio app: App settings → Basic → App secret → Show. Copy it and paste it in Integrations, field “App Secret” of Instagram VAYRO, then save.",
+        "step2": "In the same app open Webhooks and choose “Instagram” in the list. Paste the Callback URL and the Verify token below, then Verify and save.",
+        "step3": "In the list of fields, click Subscribe next to “messages”. Check the app is in Live mode (top of the page).",
+        "step4": "Come back here and press “Connect reception”, then send a test message to the VAYRO account from another account and press “Diagnose”.",
+        "secretSaved": "App Secret saved",
+        "secretMissing": "App Secret missing",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "verifyTokenMissing": "The verify token is created when you save Instagram VAYRO in Integrations (step 1).",
+        "liveNote": "The check every 2 minutes stays on as a fallback.",
+        "actionsTitle": "Hook-up and diagnosis",
+        "actionsHint": "“Connect reception” asks Meta to send the messages to the app. “Diagnose” only reads and changes nothing. The text contains neither the token nor the App Secret.",
+        "subscribe": "Connect reception",
+        "diagnose": "Diagnose",
+        "working": "Talking to Meta…",
+        "subscribed": "Hooked up. See Meta's answer below.",
+        "subscribeFailed": "Meta refused the hook-up. See the answer below.",
+        "subscribeReport": "Meta's answer",
+        "diagnoseReport": "Diagnosis",
+        "copyReport": "Copy the text",
+        "errors": {
+          "not_configured": "The VAYRO Instagram token is missing in Integrations.",
+          "generic": "Something went wrong."
+        }
+      }
     }
   },
   "billing": {
@@ -2150,7 +2184,8 @@
       "meta_rejected": "Meta rejected this App ID / App Secret.",
       "anthropic_unavailable": "Anthropic is not responding, try again.",
       "meta_webhook_failed": "Meta app is valid, but the webhook subscription failed. Check the site is online and try again.",
-      "instagram_rejected": "Instagram rejected the token (expired, or missing permissions)."
+      "instagram_rejected": "Instagram rejected the token (expired, or missing permissions).",
+      "invalid_app_secret": "Invalid App Secret: 32 characters (digits and letters a–f)."
     },
     "resend": {
       "title": "Emails (Resend)",
@@ -2193,7 +2228,10 @@
       "desc": "VAYRO's own Instagram account (vayrocard.company) through the “Vayro studio” Meta app. Used to read DMs and send the drafts you approve.",
       "igUserId": "Instagram account ID",
       "accessToken": "Access token (long-lived)",
-      "accessTokenHint": "A “Vayro studio” app token with instagram_basic + instagram_manage_messages (Graph API Explorer, then exchanged for a long-lived token)."
+      "accessTokenHint": "A “Vayro studio” app token with instagram_basic + instagram_manage_messages (Graph API Explorer, then exchanged for a long-lived token).",
+      "appSecret": "App Secret of the “Vayro studio” app",
+      "appSecretHint": "At Meta: App settings → Basic → App secret. Needed to receive messages instantly (webhook).",
+      "connect": "Reception hook-up and diagnosis"
     }
   },
   "auto": {

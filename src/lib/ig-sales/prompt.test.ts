@@ -17,7 +17,8 @@ const COMPETITORS = ["stampme", "stamp me", "fidme", "loopy", "boomerang", "pass
 describe("facts", () => {
   it("never contain forbidden words", () => {
     expect(facts).not.toMatch(/حريف|حرفاء|كارطة/);
-    expect(facts).not.toMatch(/nfc/i);
+    // NFC only on the counter plaque line: la carte itself has none
+    for (const line of facts.split("\n").filter((l) => /nfc/i.test(l))) expect(line).toMatch(/plaque/i);
     for (const c of COMPETITORS) expect(facts.toLowerCase()).not.toContain(c);
   });
   it("quote only the real prices and trial", () => {
@@ -26,6 +27,10 @@ describe("facts", () => {
     expect(facts).toContain("14 days");
     expect(facts).toContain("https://vayrocard.company/register");
     expect(facts).toContain("89 DT for 1 month");
+  });
+  it("offer the plaque from 3 months only, and shops of any country", () => {
+    expect(facts).toMatch(/plaque offered free with the 3-month, 6-month and yearly subscriptions \(not with the monthly one\)/);
+    expect(facts).toMatch(/any country/);
   });
   it("say there is no price when none is loaded", () => {
     expect(salesFacts({ prices: [], trialDays: 14, assistantPrices: [], siteUrl: "https://x" })).toMatch(/do not quote any price/);
@@ -39,7 +44,7 @@ describe("system prompt", () => {
   });
   it("only mentions the forbidden words to forbid them", () => {
     for (const line of prompt.split("\n").filter((l) => /حريف|كارطة/.test(l))) expect(line).toMatch(/never/i);
-    for (const line of prompt.split("\n").filter((l) => /nfc/i.test(l))) expect(line).toMatch(/no NFC/);
+    for (const line of prompt.split("\n").filter((l) => /nfc/i.test(l))) expect(line).toMatch(/no NFC|plaque/i);
   });
   it("asks for the JSON output with handoff", () => {
     expect(prompt).toContain('"handoff"');

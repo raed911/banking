@@ -1221,7 +1221,41 @@
       },
       "autoOn": "Mode automatique",
       "autoNote": "Mode automatique actif : l'IA envoie les réponses toute seule, 1 à 3 minutes après le message du client, dans les limites horaires et journalières et la fenêtre de 24 h. Quand elle propose que vous preniez la main, elle envoie une seule fois la phrase « Raed va vous répondre » puis vous attend. Si Instagram refuse un message, le mode repasse tout seul en brouillons.",
-      "autoSent": "Envoyé automatiquement"
+      "autoSent": "Envoyé automatiquement",
+      "connect": {
+        "title": "Connexion de la réception",
+        "subtitle": "Pour que Meta nous transmette à l'instant les messages Instagram de VAYRO et ouvre la fenêtre de réponse à l'application.",
+        "back": "Assistant commercial",
+        "openIntegrations": "Ouvrir les intégrations",
+        "lastWebhook": "Dernier message reçu de Meta {time}",
+        "noWebhookYet": "Rien reçu de Meta pour l'instant",
+        "stepsTitle": "Étapes dans le tableau de bord Meta",
+        "stepsHint": "Une seule fois. developers.facebook.com → My Apps → Vayro studio.",
+        "step1": "Dans l'application Vayro studio : App settings → Basic → App secret → Show. Copiez-le et collez-le dans Intégrations, champ « App Secret » d'Instagram VAYRO, puis enregistrez.",
+        "step2": "Dans la même application, ouvrez Webhooks et choisissez « Instagram » dans la liste. Collez l'adresse (Callback URL) et le jeton (Verify token) ci-dessous, puis Verify and save.",
+        "step3": "Dans la liste des champs, cliquez Subscribe devant « messages ». Vérifiez que l'application est en mode Live (en haut de la page).",
+        "step4": "Revenez ici et cliquez « Connecter la réception », puis envoyez un message de test au compte VAYRO depuis un autre compte et cliquez « Diagnostic ».",
+        "secretSaved": "App Secret enregistré",
+        "secretMissing": "App Secret manquant",
+        "callbackUrl": "Adresse (Callback URL)",
+        "verifyToken": "Jeton de vérification (Verify token)",
+        "verifyTokenMissing": "Le jeton de vérification est créé quand vous enregistrez Instagram VAYRO dans Intégrations (étape 1).",
+        "liveNote": "La vérification toutes les 2 minutes reste active en secours.",
+        "actionsTitle": "Connexion et diagnostic",
+        "actionsHint": "« Connecter la réception » demande à Meta d'envoyer les messages à l'application. « Diagnostic » lit seulement, sans rien changer. Le texte ne contient ni le jeton ni l'App Secret.",
+        "subscribe": "Connecter la réception",
+        "diagnose": "Diagnostic",
+        "working": "Échange avec Meta…",
+        "subscribed": "Connexion faite. Voir la réponse de Meta ci-dessous.",
+        "subscribeFailed": "Meta a refusé la connexion. Voir la réponse ci-dessous.",
+        "subscribeReport": "Réponse de Meta",
+        "diagnoseReport": "Diagnostic",
+        "copyReport": "Copier le texte",
+        "errors": {
+          "not_configured": "Le jeton Instagram VAYRO manque dans Intégrations.",
+          "generic": "Une erreur est survenue."
+        }
+      }
     }
   },
   "billing": {
@@ -2150,7 +2184,8 @@
       "meta_rejected": "Meta a refusé cet App ID / App Secret.",
       "anthropic_unavailable": "Anthropic ne répond pas, réessayez.",
       "meta_webhook_failed": "App Meta valide, mais l'abonnement au webhook a échoué. Vérifiez que le site est en ligne puis réessayez.",
-      "instagram_rejected": "Instagram a refusé le jeton (expiré, ou permissions manquantes)."
+      "instagram_rejected": "Instagram a refusé le jeton (expiré, ou permissions manquantes).",
+      "invalid_app_secret": "App Secret invalide : 32 caractères (chiffres et lettres a–f)."
     },
     "resend": {
       "title": "E-mails (Resend)",
@@ -2193,7 +2228,10 @@
       "desc": "Le compte Instagram de VAYRO (vayrocard.company) via l'app Meta « Vayro studio ». Sert à lire les messages privés et à envoyer les brouillons validés.",
       "igUserId": "ID du compte Instagram",
       "accessToken": "Jeton d'accès (long)",
-      "accessTokenHint": "Jeton de l'app « Vayro studio » avec instagram_basic + instagram_manage_messages (Graph API Explorer, puis échange en jeton longue durée)."
+      "accessTokenHint": "Jeton de l'app « Vayro studio » avec instagram_basic + instagram_manage_messages (Graph API Explorer, puis échange en jeton longue durée).",
+      "appSecret": "App Secret de l'application « Vayro studio »",
+      "appSecretHint": "Chez Meta : App settings → Basic → App secret. Nécessaire pour recevoir les messages à l'instant (Webhook).",
+      "connect": "Connexion de la réception et diagnostic"
     }
   },
   "auto": {
