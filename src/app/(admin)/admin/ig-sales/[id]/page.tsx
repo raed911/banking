@@ -81,7 +81,7 @@ export default async function AdminIgSalesThread({ params }: { params: Promise<{
               <CardContent className="space-y-3">
                 {history.map((d) => (
                   <div key={d.id} className="space-y-1 border-b border-border pb-3 last:border-0 last:pb-0">
-                    <div className="flex items-center gap-2 text-xs text-fg-muted"><Badge>{t(`draftStatus.${d.status}` as "draftStatus.pending")}</Badge>{when(d.created_at)}</div>
+                    <div className="flex items-center gap-2 text-xs text-fg-muted"><Badge>{t(`draftStatus.${d.status}` as "draftStatus.pending")}</Badge>{d.auto_sent && <Badge tone="lime">{t("autoSent")}</Badge>}{when(d.created_at)}</div>
                     <p className="whitespace-pre-wrap text-sm" dir="auto">{d.sent_text ?? d.draft_text}</p>
                   </div>
                 ))}

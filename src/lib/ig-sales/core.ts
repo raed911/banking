@@ -140,3 +140,54 @@ export function parseDraftOutput(text: string | null | undefined): DraftOutput {
   }
   return FALLBACK_HANDOFF;
 }
+
+// ---- mode 'auto': the cron sends a draft by itself ----
+
+/** Drafts that were waiting more than this before the switch to 'auto' are left for a person. */
+export const AUTO_GRACE_MS = 15 * 60 * 1000;
+/** A draft older than this is never sent automatically (the poller was down, the moment has passed). */
+export const AUTO_MAX_AGE_MS = 30 * 60 * 1000;
+/** At most this many automatic messages per cron run. */
+export const AUTO_MAX_PER_RUN = 5;
+
+/** A human-like wait after the customer's message: 60–180 s, fixed per draft (so it does not change between runs). */
+export function autoDelayMs(draftId: string): number {
+  let h = 0;
+  for (let i = 0; i < draftId.length; i++) h = (h * 31 + draftId.charCodeAt(i)) >>> 0;
+  return 60_000 + (h % 121) * 1000;
+}
+
+/** The oldest creation time a draft may have to be sent automatically. */
+export function autoCutoff(autoSince: string | null | undefined, now = Date.now()): number | null {
+  const since = autoSince ? Date.parse(autoSince) : NaN;
+  if (Number.isNaN(since)) return null;
+  return Math.max(since - AUTO_GRACE_MS, now - AUTO_MAX_AGE_MS);
+}
+
+export type AutoDraft = { id: string; createdAt: string; handoff: boolean; answersMessageIds: string[] };
+export type AutoThread = { status: string; messages: IgMessage[]; lastCustomerMessageAt: string | null; lastAutoSentAt: string | null; handoffLineSentAt: string | null };
+export type AutoDecision = { send: true } | { send: false; reason: "too_old" | "status" | "not_latest" | "already_answered" | "window_closed" | "handoff_line_sent" | "wait" | "hourly_cap" | "daily_cap" };
+
+/**
+ * May this pending draft go out by itself now? Every rule of the automatic mode in one place:
+ *  - only drafts written after the switch (minus a short grace), never an old one;
+ *  - a normal reply only while the assistant handles the thread; the polite "Raed will answer" line once, then silence;
+ *  - the customer spoke last, and the draft answers that very message: never two automatic messages in a row;
+ *  - inside Instagram's 24 h window, after a human-like wait, within the hourly / daily caps.
+ */
+export function autoSendDecision(d: AutoDraft, t: AutoThread, s: { autoSince: string | null; hourlyCap: number; dailyCap: number; sentHour: number; sentDay: number }, now = Date.now()): AutoDecision {
+  const cutoff = autoCutoff(s.autoSince, now);
+  if (cutoff === null || Date.parse(d.createdAt) < cutoff) return { send: false, reason: "too_old" };
+  if (d.handoff ? t.status !== "needs_raed" : t.status !== "bot") return { send: false, reason: "status" };
+  const last = t.messages[t.messages.length - 1];
+  if (!last || last.fromUs || !d.answersMessageIds.includes(last.id)) return { send: false, reason: "not_latest" };
+  const lastCustomer = t.lastCustomerMessageAt ? Date.parse(t.lastCustomerMessageAt) : NaN;
+  if (Number.isNaN(lastCustomer)) return { send: false, reason: "window_closed" };
+  if (t.lastAutoSentAt && Date.parse(t.lastAutoSentAt) >= lastCustomer) return { send: false, reason: "already_answered" };
+  if (windowRemainingMs(t.lastCustomerMessageAt, now) <= 0) return { send: false, reason: "window_closed" };
+  if (d.handoff && t.handoffLineSentAt && now - Date.parse(t.handoffLineSentAt) < WINDOW_MS) return { send: false, reason: "handoff_line_sent" };
+  if (now - lastCustomer < autoDelayMs(d.id)) return { send: false, reason: "wait" };
+  if (s.sentHour >= s.hourlyCap) return { send: false, reason: "hourly_cap" };
+  if (s.sentDay >= s.dailyCap) return { send: false, reason: "daily_cap" };
+  return { send: true };
+}

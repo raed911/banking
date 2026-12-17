@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BotMessageSquare, FlaskConical, MessageSquareText } from "lucide-react";
+import { BotMessageSquare, FlaskConical, MessageSquareText, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -28,6 +28,7 @@ export default async function AdminIgSales() {
     integrationState("instagram_vayro", null),
     integrationState("anthropic", null),
   ]);
+  const auto = settings?.mode === "auto";
   const withDraft = new Set((pending ?? []).map((d) => d.thread_id));
   const usage = (calls ?? []).reduce((a, c) => ({ input: a.input + c.input_tokens, output: a.output + c.output_tokens }), { input: 0, output: 0 });
   const now = clock();
@@ -39,8 +40,8 @@ export default async function AdminIgSales() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} description={t("subtitle")} actions={<div className="flex items-center gap-2"><Badge tone="warning"><FlaskConical />{t("trial")}</Badge>{ig && <PollNowButton />}</div>} />
-      <Card className="border-warning-500/30 bg-warning-50/50 p-4 text-sm dark:bg-warning-500/5">{t("trialNote")}</Card>
+      <PageHeader title={t("title")} description={t("subtitle")} actions={<div className="flex items-center gap-2">{auto ? <Badge tone="lime"><Zap />{t("autoOn")}</Badge> : <Badge tone="warning"><FlaskConical />{t("trial")}</Badge>}{ig && <PollNowButton />}</div>} />
+      <Card className="border-warning-500/30 bg-warning-50/50 p-4 text-sm dark:bg-warning-500/5" data-testid="ig-mode-note">{auto ? t("autoNote") : t("trialNote")}</Card>
       {(!ig || !anthropic) && (
         <Card className="space-y-1 p-4 text-sm">
           {!ig && <p>{t("notConfigured")}</p>}

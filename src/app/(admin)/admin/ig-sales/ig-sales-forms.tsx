@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const errText = (t: ReturnType<typeof useTranslations>, e?: string) => (e && t.has(`errors.${e}`) ? t(`errors.${e}` as "errors.generic") : t("errors.generic"));
 const MODEL_LABEL: Record<string, string> = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-opus-5-5": "Claude Opus 5.5" };
 
-export function IgSalesSettingsForm({ settings }: { settings: { enabled: boolean; hourly_cap: number; daily_cap: number; model: string } }) {
+export function IgSalesSettingsForm({ settings }: { settings: { enabled: boolean; hourly_cap: number; daily_cap: number; model: string; mode: string } }) {
   const t = useTranslations("admin.igSales");
   const [state, action] = useActionState(saveIgSalesSettings, null);
   return (
@@ -40,8 +40,9 @@ export function IgSalesSettingsForm({ settings }: { settings: { enabled: boolean
       </Field>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t("settings.mode")}</legend>
-        <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode_display" checked readOnly /> {t("settings.modeDraft")}</label>
-        <label className="flex items-center gap-2 text-sm text-fg-subtle"><input type="radio" name="mode_display" disabled /> {t("settings.modeAuto")}</label>
+        <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="draft" defaultChecked={settings.mode !== "auto"} /> {t("settings.modeDraft")}</label>
+        <label className="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="auto" defaultChecked={settings.mode === "auto"} data-testid="ig-mode-auto" /> {t("settings.modeAuto")}</label>
+        <p className="text-xs text-fg-muted">{t("settings.modeAutoHint")}</p>
       </fieldset>
       <div className="flex justify-end"><SubmitButton>{t("settings.save")}</SubmitButton></div>
     </ActionForm>

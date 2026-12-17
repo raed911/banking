@@ -78,11 +78,15 @@ export async function saveIgSalesSettings(_: ActionState, form: FormData): Promi
     hourly_cap: z.coerce.number().int().min(0).max(1000),
     daily_cap: z.coerce.number().int().min(0).max(10000),
     model: z.enum(IG_SALES_MODELS),
-  }).safeParse({ enabled: form.get("enabled") === "on", hourly_cap: form.get("hourly_cap"), daily_cap: form.get("daily_cap"), model: form.get("model") });
+    mode: z.enum(["draft", "auto"]),
+  }).safeParse({ enabled: form.get("enabled") === "on", hourly_cap: form.get("hourly_cap"), daily_cap: form.get("daily_cap"), model: form.get("model"), mode: form.get("mode") ?? "draft" });
   if (!p.success) return { error: "validation" };
-  // trial mode only: 'auto' (sending without review) is not available yet
-  const { error } = await createAdminClient().from("ig_sales_settings").update({ ...p.data, mode: "draft", updated_by: user.id }).eq("id", true);
+  // 'auto' = the cron sends the drafts by itself (the database notes when it was switched on: older drafts stay for a person)
+  const db = createAdminClient();
+  const { data: before } = await db.from("ig_sales_settings").select("mode").eq("id", true).maybeSingle();
+  const { error } = await db.from("ig_sales_settings").update({ ...p.data, updated_by: user.id, ...(p.data.mode === "auto" && before?.mode !== "auto" ? { last_poll_error: null } : {}) }).eq("id", true);
   if (error) return { error: "generic" };
+  if (before?.mode !== p.data.mode) await db.from("audit_logs").insert({ merchant_id: null, actor_id: user.id, actor_type: "admin", action: "ig_sales.mode_changed", entity_type: "ig_sales_settings", entity_id: "settings", details: { from: before?.mode ?? null, to: p.data.mode } });
   refresh();
   return { ok: true };
 }

@@ -1206,9 +1206,10 @@
         "model": "Modèle",
         "mode": "Mode",
         "modeDraft": "Mode essai (brouillons)",
-        "modeAuto": "Automatique — plus tard",
+        "modeAuto": "Automatique : l'IA envoie les réponses toute seule",
         "save": "Enregistrer",
-        "saved": "Réglages enregistrés."
+        "saved": "Réglages enregistrés.",
+        "modeAutoHint": "Les brouillons qui attendaient déjà avant l'activation (plus d'un quart d'heure) ne partent pas tout seuls : ils restent pour vous. L'interrupteur général ci-dessus arrête tout."
       },
       "errors": {
         "window_closed": "Plus de 24 h depuis le dernier message du client : Instagram n'autorise plus la réponse.",
@@ -1218,7 +1219,10 @@
         "validation": "Le message doit faire entre 1 et 1000 caractères.",
         "not_found": "Brouillon introuvable.",
         "generic": "Une erreur est survenue."
-      }
+      },
+      "autoOn": "Mode automatique",
+      "autoNote": "Mode automatique actif : l'IA envoie les réponses toute seule, 1 à 3 minutes après le message du client, dans les limites horaires et journalières et la fenêtre de 24 h. Quand elle propose que vous preniez la main, elle envoie une seule fois la phrase « Raed va vous répondre » puis vous attend. Si Instagram refuse un message, le mode repasse tout seul en brouillons.",
+      "autoSent": "Envoyé automatiquement"
     }
   },
   "billing": {

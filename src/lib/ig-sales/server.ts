@@ -3,8 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadCredentials } from "@/lib/integrations";
 import {
-  HISTORY_LIMIT, IG_GRAPH_VERSION, IG_SALES_MODELS, VAYRO_IG_USER_ID, conversationChanged, lastCustomerMessageAt, needsDraft,
-  parseConversations, parseDraftOutput, parseMessages, unansweredCustomerMessages, windowRemainingMs, type IgMessage, type IgSalesModel,
+  AUTO_MAX_PER_RUN, HISTORY_LIMIT, IG_GRAPH_VERSION, IG_SALES_MODELS, VAYRO_IG_USER_ID, autoCutoff, autoSendDecision, conversationChanged, lastCustomerMessageAt, needsDraft,
+  parseConversations, parseDraftOutput, parseMessages, tunisDayStart, unansweredCustomerMessages, windowRemainingMs, type IgMessage, type IgSalesModel,
 } from "./core";
 import { DRAFT_SCHEMA, salesFacts, salesSystemPrompt, transcript } from "./prompt";
 
@@ -59,7 +59,7 @@ export async function readMessages(creds: IgCreds, conversationId: string) {
   return parseMessages(r, creds.igUserId).slice(-HISTORY_LIMIT);
 }
 
-type Settings = { enabled: boolean; mode: string; model: string; hourly_cap: number; daily_cap: number };
+type Settings = { enabled: boolean; mode: string; model: string; hourly_cap: number; daily_cap: number; auto_since: string | null };
 
 async function salesContext() {
   const db = createAdminClient();
@@ -95,16 +95,17 @@ async function writeDraft(apiKey: string, model: IgSalesModel, facts: string, me
   return { out: parseDraftOutput(text), inputTokens, outputTokens, refused: false };
 }
 
-export type PollResult = { ok: boolean; skipped?: string; conversations?: number; read?: number; drafts?: number; capped?: boolean; errors?: number };
+export type PollResult = { ok: boolean; skipped?: string; conversations?: number; read?: number; drafts?: number; capped?: boolean; errors?: number; autoSent?: number; autoStopped?: boolean };
 
 /**
  * One poller run: read recent conversations, refresh the changed ones, write at most a few drafts.
- * Trial mode: drafts only — this function never calls the Instagram send endpoint.
+ * Mode 'draft': drafts only, nothing is sent. Mode 'auto': the drafts that pass every rule of
+ * autoSendDecision are then sent by autoSendDrafts.
  */
 export async function pollIgSales(): Promise<PollResult> {
   const started = Date.now();
   const db = createAdminClient();
-  const { data: settings } = await db.from("ig_sales_settings").select("enabled, mode, model, hourly_cap, daily_cap").eq("id", true).maybeSingle<Settings>();
+  const { data: settings } = await db.from("ig_sales_settings").select("enabled, mode, model, hourly_cap, daily_cap, auto_since").eq("id", true).maybeSingle<Settings>();
   if (!settings?.enabled) return { ok: true, skipped: "disabled" };
   const [ig, ai] = await Promise.all([igCreds(), loadCredentials("anthropic", null)]);
   if (!ig) return { ok: true, skipped: "instagram_not_configured" };
@@ -178,7 +179,66 @@ export async function pollIgSales(): Promise<PollResult> {
     }
   }
   await db.from("ig_sales_settings").update({ last_polled_at: new Date().toISOString(), last_poll_error: null }).eq("id", true);
-  return { ok: true, conversations: conversations.length, read, drafts, capped, errors };
+  const auto = settings.mode === "auto" ? await autoSendDrafts(settings, ig) : { sent: 0, stopped: false };
+  return { ok: true, conversations: conversations.length, read, drafts, capped, errors, autoSent: auto.sent, autoStopped: auto.stopped };
+}
+
+/**
+ * Mode 'auto': sends the pending drafts that autoSendDecision allows. Each draft is claimed before the send (no double
+ * send) and tried once (never retried by the cron). If Instagram refuses a message (limit, block, permission, token),
+ * the automatic mode switches itself back to 'draft' and the reason is shown on the admin page.
+ */
+export async function autoSendDrafts(settings: Settings, ig: IgCreds, now = Date.now()): Promise<{ sent: number; stopped: boolean }> {
+  const db = createAdminClient();
+  const cutoff = autoCutoff(settings.auto_since, now);
+  if (cutoff === null) return { sent: 0, stopped: false };
+  const hourAgo = new Date(now - 3_600_000).toISOString();
+  const [{ data: drafts }, { count: sentHour }, { count: sentDay }] = await Promise.all([
+    db.from("ig_sales_drafts").select("id, thread_id, draft_text, handoff, answers_message_ids, created_at")
+      .eq("status", "pending").eq("kind", "reply").is("auto_attempted_at", null).gte("created_at", new Date(cutoff).toISOString()).order("created_at").limit(20),
+    db.from("ig_sales_drafts").select("id", { count: "exact", head: true }).eq("auto_sent", true).gte("sent_at", hourAgo),
+    db.from("ig_sales_drafts").select("id", { count: "exact", head: true }).eq("auto_sent", true).gte("sent_at", tunisDayStart(new Date(now))),
+  ]);
+  let sent = 0, usedHour = sentHour ?? 0, usedDay = sentDay ?? 0;
+  for (const d of drafts ?? []) {
+    if (sent >= AUTO_MAX_PER_RUN) break;
+    const { data: thread } = await db.from("ig_sales_threads").select("id, status, customer_igsid, last_customer_message_at, messages").eq("id", d.thread_id).maybeSingle();
+    if (!thread) continue;
+    const { data: lastAuto } = await db.from("ig_sales_drafts").select("sent_at, handoff").eq("thread_id", thread.id).eq("auto_sent", true).order("sent_at", { ascending: false }).limit(10);
+    const messages = (Array.isArray(thread.messages) ? thread.messages : []) as unknown as IgMessage[];
+    const decision = autoSendDecision(
+      { id: d.id, createdAt: d.created_at, handoff: d.handoff, answersMessageIds: d.answers_message_ids },
+      { status: thread.status, messages, lastCustomerMessageAt: thread.last_customer_message_at, lastAutoSentAt: lastAuto?.[0]?.sent_at ?? null, handoffLineSentAt: lastAuto?.find((x) => x.handoff)?.sent_at ?? null },
+      { autoSince: settings.auto_since, hourlyCap: settings.hourly_cap, dailyCap: settings.daily_cap, sentHour: usedHour, sentDay: usedDay }, now);
+    if (!decision.send) {
+      if (decision.reason === "hourly_cap" || decision.reason === "daily_cap") break;
+      continue;
+    }
+    const body = d.draft_text.trim().slice(0, 1000);
+    const at = new Date().toISOString();
+    // claim: whoever flips the draft out of 'pending' first sends it, nobody else can
+    const { data: claimed } = await db.from("ig_sales_drafts").update({ status: "sent", sent_text: body, sent_at: at, auto_sent: true, auto_attempted_at: at, error: null })
+      .eq("id", d.id).eq("status", "pending").is("auto_attempted_at", null).select("id").maybeSingle();
+    if (!claimed) continue;
+    try {
+      const mid = await sendIgText(ig, thread.customer_igsid, body);
+      await db.from("ig_sales_drafts").update({ sent_message_id: mid }).eq("id", d.id);
+      await db.from("ig_sales_threads").update({ messages: [...messages, { id: mid ?? `local-${d.id}`, text: body, fromId: ig.igUserId, fromUs: true, at }], last_message_id: mid, last_message_at: at }).eq("id", thread.id);
+      await db.from("audit_logs").insert({ merchant_id: null, actor_id: null, actor_type: "system", action: "ig_sales.auto_sent", entity_type: "ig_sales_draft", entity_id: d.id, details: { handoff: d.handoff } });
+      sent++; usedHour++; usedDay++;
+    } catch (e) {
+      const refused = e instanceof IgGraphError;
+      const reason = (refused ? e.message : "send_failed").slice(0, 300);
+      // back to pending for a person to look at; auto_attempted_at stays, so the cron never tries this draft again
+      await db.from("ig_sales_drafts").update({ status: "pending", sent_text: null, sent_at: null, auto_sent: false, error: reason }).eq("id", d.id);
+      await db.from("system_logs").insert({ level: "error", source: "ig-sales", message: "auto send failed", context: { draft_id: d.id, thread_id: thread.id, error: refused ? `graph_${e.code ?? e.status ?? "error"}` : "network" } });
+      if (refused) {
+        await db.from("ig_sales_settings").update({ mode: "draft", last_poll_error: `auto mode stopped: ${reason}`.slice(0, 500) }).eq("id", true);
+        return { sent, stopped: true };
+      }
+    }
+  }
+  return { sent, stopped: false };
 }
 
 /** Sends one text to a customer on VAYRO's Instagram. Only called by the admin's «إرسال» button. */

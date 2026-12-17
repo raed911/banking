@@ -14,6 +14,127 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_setup_assets: {
+        Row: {
+          created_at: string
+          image_b64: string
+          kind: string
+          run_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          image_b64: string
+          kind: string
+          run_id: string
+        }
+        Update: {
+          created_at?: string
+          image_b64?: string
+          kind?: string
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_setup_assets_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "account_setup_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      account_setup_runs: {
+        Row: {
+          applied: Json | null
+          applied_at: string | null
+          applied_by: string | null
+          auto: Json | null
+          created_at: string
+          created_by: string | null
+          design: Json | null
+          designed_at: string | null
+          error: string | null
+          id: string
+          inputs: NonNullable<Json>
+          instruction: string | null
+          location: NonNullable<Json>
+          logo: NonNullable<Json>
+          logo_b64: string | null
+          merchant_id: string
+          revision: number
+          source: string
+          status: string
+          test_push: Json | null
+          thread_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied?: Json | null
+          applied_at?: string | null
+          applied_by?: string | null
+          auto?: Json | null
+          created_at?: string
+          created_by?: string | null
+          design?: Json | null
+          designed_at?: string | null
+          error?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          instruction?: string | null
+          location?: NonNullable<Json>
+          logo?: NonNullable<Json>
+          logo_b64?: string | null
+          merchant_id: string
+          revision?: number
+          source?: string
+          status?: string
+          test_push?: Json | null
+          thread_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          applied?: Json | null
+          applied_at?: string | null
+          applied_by?: string | null
+          auto?: Json | null
+          created_at?: string
+          created_by?: string | null
+          design?: Json | null
+          designed_at?: string | null
+          error?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          instruction?: string | null
+          location?: NonNullable<Json>
+          logo?: NonNullable<Json>
+          logo_b64?: string | null
+          merchant_id?: string
+          revision?: number
+          source?: string
+          status?: string
+          test_push?: Json | null
+          thread_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_setup_runs_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_setup_runs_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ig_sales_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           created_at: string
@@ -1788,6 +1909,8 @@ export type Database = {
         Row: {
           answers_message_ids: string[]
           answers_text: string | null
+          auto_attempted_at: string | null
+          auto_sent: boolean
           created_at: string
           draft_text: string
           error: string | null
@@ -1795,6 +1918,7 @@ export type Database = {
           handoff_reason: string | null
           id: string
           input_tokens: number
+          kind: string
           model: string
           output_tokens: number
           sent_at: string | null
@@ -1808,6 +1932,8 @@ export type Database = {
         Insert: {
           answers_message_ids?: string[]
           answers_text?: string | null
+          auto_attempted_at?: string | null
+          auto_sent?: boolean
           created_at?: string
           draft_text: string
           error?: string | null
@@ -1815,6 +1941,7 @@ export type Database = {
           handoff_reason?: string | null
           id?: string
           input_tokens?: number
+          kind?: string
           model: string
           output_tokens?: number
           sent_at?: string | null
@@ -1827,6 +1954,8 @@ export type Database = {
         Update: {
           answers_message_ids?: string[]
           answers_text?: string | null
+          auto_attempted_at?: string | null
+          auto_sent?: boolean
           created_at?: string
           draft_text?: string
           error?: string | null
@@ -1834,6 +1963,7 @@ export type Database = {
           handoff_reason?: string | null
           id?: string
           input_tokens?: number
+          kind?: string
           model?: string
           output_tokens?: number
           sent_at?: string | null
@@ -1855,6 +1985,8 @@ export type Database = {
       }
       ig_sales_settings: {
         Row: {
+          auto_since: string | null
+          concierge_auto: boolean
           daily_cap: number
           enabled: boolean
           hourly_cap: number
@@ -1868,6 +2000,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_since?: string | null
+          concierge_auto?: boolean
           daily_cap?: number
           enabled?: boolean
           hourly_cap?: number
@@ -1880,6 +2014,8 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          auto_since?: string | null
+          concierge_auto?: boolean
           daily_cap?: number
           enabled?: boolean
           hourly_cap?: number
@@ -1906,7 +2042,11 @@ export type Database = {
           last_handled_message_id: string | null
           last_message_at: string | null
           last_message_id: string | null
+          media: NonNullable<Json>
+          merchant_id: string | null
+          merchant_linked_at: string | null
           messages: NonNullable<Json>
+          signup_code: string
           status: string
           updated_at: string
         }
@@ -1923,7 +2063,11 @@ export type Database = {
           last_handled_message_id?: string | null
           last_message_at?: string | null
           last_message_id?: string | null
+          media?: NonNullable<Json>
+          merchant_id?: string | null
+          merchant_linked_at?: string | null
           messages?: NonNullable<Json>
+          signup_code?: string
           status?: string
           updated_at?: string
         }
@@ -1939,11 +2083,23 @@ export type Database = {
           last_handled_message_id?: string | null
           last_message_at?: string | null
           last_message_id?: string | null
+          media?: NonNullable<Json>
+          merchant_id?: string | null
+          merchant_linked_at?: string | null
           messages?: NonNullable<Json>
+          signup_code?: string
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ig_sales_threads_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       installment_plans: {
         Row: {
