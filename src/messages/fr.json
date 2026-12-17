@@ -132,7 +132,8 @@
       "finance": "Comptabilité",
       "assistant": "Assistant IA",
       "reviews": "Avis clients",
-      "giftCards": "Cartes cadeaux"
+      "giftCards": "Cartes cadeaux",
+      "tableMenu": "Menu & commandes"
     },
     "user": {
       "account": "Mon compte",
@@ -3445,5 +3446,304 @@
       "generic": "Une erreur est survenue. Réessayez."
     },
     "save": "Enregistrer"
+  },
+  "tableMenu": {
+    "title": "Menu & commandes",
+    "subtitle": "Votre menu en 3D sur la table du client : il commande depuis son téléphone, vous suivez tout ici. Inclus gratuitement dans VAYRO.",
+    "openMenu": "Voir le menu",
+    "tabs": {
+      "label": "Sections du menu",
+      "orders": "Commandes",
+      "dishes": "Plats",
+      "tables": "Tables & QR",
+      "design": "Design",
+      "guide": "Guide photo 3D"
+    },
+    "setup": {
+      "title": "Activez votre menu",
+      "body": "Le client scanne le QR de sa table, voit les plats en 3D (et sur sa table en réalité augmentée), choisit tailles et suppléments, commande, appelle le serveur ou demande l'addition. Vous recevez tout ici, en direct, avec un son.",
+      "cta": "Activer le menu",
+      "noRights": "Demandez au propriétaire ou à un administrateur d'activer le menu."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue, réessayez.",
+      "validation": "Vérifiez les champs.",
+      "subscription_inactive": "Votre accès VAYRO n'est pas actif.",
+      "name_required": "Donnez un nom au plat (au moins une langue).",
+      "invalid_price": "Prix invalide.",
+      "invalid_options": "Vérifiez les tailles et suppléments : chaque groupe et chaque choix a besoin d'un nom, et le minimum ne dépasse pas le maximum.",
+      "invalid_file": "Fichier non accepté.",
+      "upload_failed": "Envoi du fichier impossible.",
+      "file_too_big": "Fichier trop lourd (15 Mo maximum).",
+      "file_type": "Type de fichier non accepté.",
+      "forbidden": "Action non autorisée.",
+      "backwards": "Cette commande est déjà plus loin.",
+      "already_served": "Une commande servie ne peut plus être annulée.",
+      "closed": "Cette commande est déjà clôturée."
+    },
+    "board": {
+      "live": "En direct : les commandes arrivent tout de suite",
+      "connecting": "Connexion…",
+      "soundOn": "Activer le son",
+      "soundIsOn": "Son activé",
+      "ordersTab": "Commandes",
+      "billsTab": "Additions",
+      "colNew": "Nouvelles",
+      "colKitchen": "En cuisine",
+      "colServed": "Servies",
+      "none": "Rien pour l'instant",
+      "table": "Table {n}",
+      "calls": "Appels des tables",
+      "waiterCall": "Table {n} appelle le serveur",
+      "billCall": "Table {n} demande l'addition",
+      "done": "C'est fait",
+      "kpiOrders": "Commandes (24 h)",
+      "kpiPaid": "Encaissé (24 h)",
+      "kpiTables": "Tables ouvertes",
+      "next": {
+        "confirmed": "Confirmée à table",
+        "preparing": "En cuisine",
+        "served": "Servie",
+        "paid": "Encaissée"
+      },
+      "cancel": "Annuler",
+      "cancelConfirm": "Annuler cette commande ?",
+      "statuses": {
+        "new": "Nouvelle",
+        "confirmed": "Confirmée",
+        "preparing": "En cuisine",
+        "served": "Servie",
+        "paid": "Payée",
+        "cancelled": "Annulée"
+      },
+      "billsEmpty": "Aucune table à encaisser",
+      "total": "Total",
+      "markPaid": "Encaisser la table",
+      "payConfirm": "Table {n} : encaisser {amount} ?",
+      "wantsBill": "Demande l'addition",
+      "paidDone": "Table {n} encaissée",
+      "justNow": "à l'instant",
+      "minutesAgo": "il y a {n} min",
+      "orderingOff": "La commande depuis la table est désactivée : le client voit le menu sans pouvoir commander (onglet Design).",
+      "menuOff": "Le menu est hors ligne (onglet Design)."
+    },
+    "dishes": {
+      "new": "Nouveau plat",
+      "examples": "Ajouter les plats d'exemple en 3D",
+      "examplesAdded": "Plats d'exemple ajoutés",
+      "emptyTitle": "Aucun plat",
+      "empty": "Ajoutez vos plats, ou commencez avec nos plats d'exemple en 3D pour voir le menu fonctionner.",
+      "available": "Disponible",
+      "hidden": "Masqué",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer ce plat ? Les anciennes commandes restent.",
+      "saved": "Plat enregistré",
+      "deleted": "Plat supprimé",
+      "has3d": "3D",
+      "optionsCount": "{count, plural, =0 {Sans option} one {# groupe d'options} other {# groupes d'options}}",
+      "categories": {
+        "starters": "Entrées",
+        "mains": "Plats",
+        "desserts": "Desserts",
+        "drinks": "Boissons"
+      },
+      "allergens": {
+        "gluten": "Gluten",
+        "egg": "Œuf",
+        "fish": "Poisson",
+        "sesame": "Sésame",
+        "nuts": "Fruits à coque",
+        "milk": "Lait",
+        "shellfish": "Crustacés",
+        "soy": "Soja",
+        "peanuts": "Arachides"
+      },
+      "form": {
+        "titleNew": "Nouveau plat",
+        "titleEdit": "Modifier le plat",
+        "names": "Nom",
+        "namesHint": "Au moins une langue. Le client voit sa langue, sinon le français.",
+        "descriptions": "Description",
+        "fr": "Français",
+        "ar": "Arabe",
+        "en": "Anglais",
+        "category": "Catégorie",
+        "price": "Prix",
+        "prep": "Préparation (min)",
+        "kcal": "Calories",
+        "spicy": "Piquant",
+        "spicyLevels": {
+          "0": "Pas piquant",
+          "1": "Légèrement",
+          "2": "Piquant"
+        },
+        "sort": "Ordre",
+        "sortHint": "Plus petit = plus haut dans le menu.",
+        "allergens": "Allergènes",
+        "popular": "Signature du chef",
+        "popularHint": "Mis en avant en 3D en haut du menu.",
+        "available": "Disponible",
+        "photo": "Photo",
+        "photoHint": "JPG, PNG ou WebP, carré de préférence.",
+        "upload": "Choisir un fichier",
+        "uploading": "Envoi…",
+        "remove": "Retirer",
+        "model": "Modèle 3D",
+        "modelHint": "Choisissez un plat de la bibliothèque VAYRO ou envoyez votre fichier .glb (et .usdz pour l'iPhone).",
+        "modelNone": "Sans 3D",
+        "modelLibrary": "Bibliothèque VAYRO",
+        "modelOwn": "Mon fichier",
+        "glb": "Fichier .glb (Android et web)",
+        "usdz": "Fichier .usdz (iPhone, facultatif)",
+        "usePhoto": "Utiliser aussi sa photo",
+        "optional": "facultatif",
+        "save": "Enregistrer"
+      },
+      "options": {
+        "title": "Tailles & suppléments",
+        "hint": "Comme les applis de livraison : un groupe « Taille » (un seul choix obligatoire) ou « Suppléments » (plusieurs au choix). Le prix d'un choix s'ajoute au prix du plat.",
+        "addGroup": "Ajouter un groupe",
+        "addSize": "Taille",
+        "addExtras": "Suppléments",
+        "groupName": "Nom du groupe",
+        "required": "Obligatoire",
+        "maxChoices": "Choix max.",
+        "choiceName": "Choix",
+        "choicePrice": "+ prix",
+        "default": "Par défaut",
+        "addChoice": "Ajouter un choix",
+        "removeGroup": "Supprimer le groupe",
+        "removeChoice": "Supprimer",
+        "sizePreset": "Taille",
+        "extrasPreset": "Suppléments"
+      }
+    },
+    "tables": {
+      "hint": "Imprimez le QR de chaque table : le client le scanne et commande pour cette table. Une table désactivée ne peut plus commander.",
+      "add": "Ajouter des tables",
+      "from": "De",
+      "to": "à",
+      "addBtn": "Ajouter",
+      "added": "Tables ajoutées",
+      "print": "Imprimer les QR",
+      "download": "Télécharger",
+      "label": "Nom (facultatif)",
+      "labelPlaceholder": "Terrasse",
+      "active": "Active",
+      "inactive": "Désactivée",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer la table {n} ?",
+      "scanToOrder": "Scannez pour commander",
+      "table": "Table {n}",
+      "emptyTitle": "Aucune table",
+      "empty": "Ajoutez vos tables pour obtenir leurs QR codes.",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "saved": "Enregistré"
+    },
+    "design": {
+      "online": "Menu en ligne",
+      "onlineHint": "Hors ligne, le lien du menu affiche « menu indisponible ».",
+      "ordering": "Commande depuis la table",
+      "orderingHint": "Désactivé : le client voit le menu (3D comprise) mais commande auprès du serveur.",
+      "theme": "Design du menu",
+      "themes": {
+        "noir": {
+          "name": "Noir & or",
+          "hint": "Restaurant raffiné"
+        },
+        "trattoria": {
+          "name": "Trattoria",
+          "hint": "Pizza et cuisine italienne"
+        },
+        "omakase": {
+          "name": "Omakase",
+          "hint": "Sushi et cuisine asiatique"
+        },
+        "blanc": {
+          "name": "Blanc",
+          "hint": "Clair, calme et élégant"
+        }
+      },
+      "preview": "Aperçu",
+      "name": "Nom affiché",
+      "nameHint": "Vide = le nom de votre commerce.",
+      "tagline": "Phrase d'accueil",
+      "taglinePlaceholder": "Cuisine maison · Sidi Bou Saïd",
+      "saved": "Design enregistré",
+      "link": "Lien du menu (sans table)",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié"
+    },
+    "guide": {
+      "title": "Photographiez un plat pour la 3D",
+      "intro": "Avec ces photos, le plat est transformé en 3D : le client le voit sur sa table avant de commander. Suivez ces étapes à la lettre : plus les photos sont bonnes, plus le plat est beau et fidèle.",
+      "pills": [
+        "15 min par plat",
+        "Un smartphone récent",
+        "100 à 150 photos"
+      ],
+      "s1": "Préparez l'endroit",
+      "yesTitle": "Comme ça",
+      "yes": [
+        "La lumière du jour près d'une fenêtre, ou une pièce très éclairée",
+        "Une table simple et mate (bois, nappe à motif léger)",
+        "Le plat dressé exactement comme pour le client, bien frais",
+        "Une assiette mate si possible (pas brillante)"
+      ],
+      "noTitle": "Pas comme ça",
+      "no": [
+        "Flash, ou soleil direct sur le plat",
+        "Table en verre ou brillante, miroir",
+        "Vapeur qui monte du plat (attendez une minute)",
+        "Verres et objets transparents à côté du plat"
+      ],
+      "s2": "Faites 3 tours autour du plat",
+      "s2Body": "Posez le plat au milieu de la table et ne le bougez plus. C'est vous qui tournez autour, une photo à chaque petit pas.",
+      "rounds": [
+        {
+          "t": "Tour du bas",
+          "d": "Téléphone presque à hauteur du plat, légèrement incliné",
+          "n": "40"
+        },
+        {
+          "t": "Tour du milieu",
+          "d": "Téléphone à hauteur de poitrine, à 45°",
+          "n": "40"
+        },
+        {
+          "t": "Tour du dessus",
+          "d": "Au-dessus du plat, tourné vers le bas",
+          "n": "30"
+        },
+        {
+          "t": "Détails",
+          "d": "Bords, sauce, garniture, de près",
+          "n": "10"
+        }
+      ],
+      "total": "Total : 100 à 150 photos",
+      "tip": "À chaque tour, un petit pas entre deux photos (comme les aiguilles d'une montre) : chaque photo doit beaucoup ressembler à la précédente.",
+      "s3": "Pour des photos réussies",
+      "rules": [
+        "Le plat entier sur chaque photo, et il remplit l'essentiel du cadre",
+        "Touchez le plat à l'écran pour la mise au point et restez immobile un instant : aucune photo floue",
+        "Pas de zoom : l'objectif normal (1x) tout le temps",
+        "La même lumière du début à la fin, et votre ombre jamais sur le plat",
+        "Pas de filtre, pas de mode Portrait"
+      ],
+      "s4": "Mesurez l'assiette",
+      "s4Body": "Avec un mètre ou une règle, mesurez le diamètre de l'assiette en centimètres. Si le plat est haut (un burger), mesurez aussi sa hauteur : le plat apparaîtra à sa taille réelle sur la table.",
+      "s5": "Envoyez les photos",
+      "send": [
+        "WhatsApp → trombone → Document → choisissez toutes les photos. Pas en photos normales : WhatsApp abîme leur qualité.",
+        "Ou mettez-les sur Google Drive et envoyez le lien.",
+        "Indiquez le nom du plat, le diamètre de l'assiette et le prix."
+      ],
+      "after": "Une fois le modèle 3D prêt, il s'ajoute au plat dans l'onglet Plats (Modèle 3D → Mon fichier).",
+      "print": "Imprimer le guide",
+      "figure": "Les numéros sont les tours. Le téléphone vise toujours le plat."
+    }
   }
 }

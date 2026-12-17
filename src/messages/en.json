@@ -132,7 +132,8 @@
       "finance": "Accounting",
       "assistant": "AI assistant",
       "reviews": "Reviews",
-      "giftCards": "Gift cards"
+      "giftCards": "Gift cards",
+      "tableMenu": "Menu & orders"
     },
     "user": {
       "account": "My account",
@@ -3445,5 +3446,304 @@
       "generic": "Something went wrong. Try again."
     },
     "save": "Save"
+  },
+  "tableMenu": {
+    "title": "Menu & orders",
+    "subtitle": "Your menu in 3D on the customer's table: they order from their phone, you follow everything here. Included free with VAYRO.",
+    "openMenu": "View the menu",
+    "tabs": {
+      "label": "Menu sections",
+      "orders": "Orders",
+      "dishes": "Dishes",
+      "tables": "Tables & QR",
+      "design": "Design",
+      "guide": "3D photo guide"
+    },
+    "setup": {
+      "title": "Turn on your menu",
+      "body": "The customer scans their table's QR code, sees the dishes in 3D (and on their table in augmented reality), picks sizes and extras, orders, calls the waiter or asks for the bill. You get everything here, live, with a sound.",
+      "cta": "Turn on the menu",
+      "noRights": "Ask the owner or an administrator to turn on the menu."
+    },
+    "errors": {
+      "generic": "Something went wrong, try again.",
+      "validation": "Check the fields.",
+      "subscription_inactive": "Your VAYRO access is not active.",
+      "name_required": "Give the dish a name (at least one language).",
+      "invalid_price": "Invalid price.",
+      "invalid_options": "Check sizes and extras: every group and every choice needs a name, and the minimum cannot exceed the maximum.",
+      "invalid_file": "File not accepted.",
+      "upload_failed": "The file could not be uploaded.",
+      "file_too_big": "File too large (15 MB max).",
+      "file_type": "File type not accepted.",
+      "forbidden": "Not allowed.",
+      "backwards": "This order is already further along.",
+      "already_served": "A served order can no longer be cancelled.",
+      "closed": "This order is already closed."
+    },
+    "board": {
+      "live": "Live: orders arrive instantly",
+      "connecting": "Connecting…",
+      "soundOn": "Turn sound on",
+      "soundIsOn": "Sound on",
+      "ordersTab": "Orders",
+      "billsTab": "Bills",
+      "colNew": "New",
+      "colKitchen": "In the kitchen",
+      "colServed": "Served",
+      "none": "Nothing yet",
+      "table": "Table {n}",
+      "calls": "Table calls",
+      "waiterCall": "Table {n} is calling the waiter",
+      "billCall": "Table {n} asks for the bill",
+      "done": "Done",
+      "kpiOrders": "Orders (24 h)",
+      "kpiPaid": "Collected (24 h)",
+      "kpiTables": "Open tables",
+      "next": {
+        "confirmed": "Confirmed at table",
+        "preparing": "To the kitchen",
+        "served": "Served",
+        "paid": "Paid"
+      },
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel this order?",
+      "statuses": {
+        "new": "New",
+        "confirmed": "Confirmed",
+        "preparing": "In the kitchen",
+        "served": "Served",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "billsEmpty": "No table to collect",
+      "total": "Total",
+      "markPaid": "Mark table paid",
+      "payConfirm": "Table {n}: collect {amount}?",
+      "wantsBill": "Asks for the bill",
+      "paidDone": "Table {n} paid",
+      "justNow": "just now",
+      "minutesAgo": "{n} min ago",
+      "orderingOff": "Ordering from the table is off: customers see the menu but cannot order (Design tab).",
+      "menuOff": "The menu is offline (Design tab)."
+    },
+    "dishes": {
+      "new": "New dish",
+      "examples": "Add the 3D example dishes",
+      "examplesAdded": "Example dishes added",
+      "emptyTitle": "No dishes",
+      "empty": "Add your dishes, or start with our 3D example dishes to see the menu working.",
+      "available": "Available",
+      "hidden": "Hidden",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this dish? Past orders are kept.",
+      "saved": "Dish saved",
+      "deleted": "Dish deleted",
+      "has3d": "3D",
+      "optionsCount": "{count, plural, =0 {No options} one {# option group} other {# option groups}}",
+      "categories": {
+        "starters": "Starters",
+        "mains": "Mains",
+        "desserts": "Desserts",
+        "drinks": "Drinks"
+      },
+      "allergens": {
+        "gluten": "Gluten",
+        "egg": "Egg",
+        "fish": "Fish",
+        "sesame": "Sesame",
+        "nuts": "Nuts",
+        "milk": "Milk",
+        "shellfish": "Shellfish",
+        "soy": "Soy",
+        "peanuts": "Peanuts"
+      },
+      "form": {
+        "titleNew": "New dish",
+        "titleEdit": "Edit dish",
+        "names": "Name",
+        "namesHint": "At least one language. Customers see their language, otherwise French.",
+        "descriptions": "Description",
+        "fr": "French",
+        "ar": "Arabic",
+        "en": "English",
+        "category": "Category",
+        "price": "Price",
+        "prep": "Preparation (min)",
+        "kcal": "Calories",
+        "spicy": "Spicy",
+        "spicyLevels": {
+          "0": "Not spicy",
+          "1": "Mild",
+          "2": "Spicy"
+        },
+        "sort": "Order",
+        "sortHint": "Smaller = higher in the menu.",
+        "allergens": "Allergens",
+        "popular": "Chef's signature",
+        "popularHint": "Shown in 3D at the top of the menu.",
+        "available": "Available",
+        "photo": "Photo",
+        "photoHint": "JPG, PNG or WebP, preferably square.",
+        "upload": "Choose a file",
+        "uploading": "Uploading…",
+        "remove": "Remove",
+        "model": "3D model",
+        "modelHint": "Pick a dish from the VAYRO library or upload your .glb file (and .usdz for iPhone).",
+        "modelNone": "No 3D",
+        "modelLibrary": "VAYRO library",
+        "modelOwn": "My file",
+        "glb": ".glb file (Android and web)",
+        "usdz": ".usdz file (iPhone, optional)",
+        "usePhoto": "Also use its photo",
+        "optional": "optional",
+        "save": "Save"
+      },
+      "options": {
+        "title": "Sizes & extras",
+        "hint": "Like delivery apps: a \"Size\" group (one required choice) or \"Extras\" (several to choose from). A choice's price is added to the dish price.",
+        "addGroup": "Add a group",
+        "addSize": "Size",
+        "addExtras": "Extras",
+        "groupName": "Group name",
+        "required": "Required",
+        "maxChoices": "Max choices",
+        "choiceName": "Choice",
+        "choicePrice": "+ price",
+        "default": "Default",
+        "addChoice": "Add a choice",
+        "removeGroup": "Remove group",
+        "removeChoice": "Remove",
+        "sizePreset": "Size",
+        "extrasPreset": "Extras"
+      }
+    },
+    "tables": {
+      "hint": "Print each table's QR code: the customer scans it and orders for that table. A disabled table can no longer order.",
+      "add": "Add tables",
+      "from": "From",
+      "to": "to",
+      "addBtn": "Add",
+      "added": "Tables added",
+      "print": "Print QR codes",
+      "download": "Download",
+      "label": "Name (optional)",
+      "labelPlaceholder": "Terrace",
+      "active": "Active",
+      "inactive": "Disabled",
+      "delete": "Delete",
+      "deleteConfirm": "Delete table {n}?",
+      "scanToOrder": "Scan to order",
+      "table": "Table {n}",
+      "emptyTitle": "No tables",
+      "empty": "Add your tables to get their QR codes.",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "saved": "Saved"
+    },
+    "design": {
+      "online": "Menu online",
+      "onlineHint": "Offline, the menu link shows \"menu unavailable\".",
+      "ordering": "Ordering from the table",
+      "orderingHint": "Off: customers see the menu (3D included) but order through the waiter.",
+      "theme": "Menu design",
+      "themes": {
+        "noir": {
+          "name": "Black & gold",
+          "hint": "Fine dining"
+        },
+        "trattoria": {
+          "name": "Trattoria",
+          "hint": "Pizza and Italian"
+        },
+        "omakase": {
+          "name": "Omakase",
+          "hint": "Sushi and Asian"
+        },
+        "blanc": {
+          "name": "White",
+          "hint": "Light, calm and elegant"
+        }
+      },
+      "preview": "Preview",
+      "name": "Displayed name",
+      "nameHint": "Empty = your business name.",
+      "tagline": "Welcome line",
+      "taglinePlaceholder": "Home cooking · Sidi Bou Said",
+      "saved": "Design saved",
+      "link": "Menu link (no table)",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
+    },
+    "guide": {
+      "title": "Photograph a dish for 3D",
+      "intro": "With these photos the dish is turned into 3D: customers see it on their table before ordering. Follow these steps exactly: the better the photos, the better and truer the dish.",
+      "pills": [
+        "15 min per dish",
+        "A recent smartphone",
+        "100 to 150 photos"
+      ],
+      "s1": "Prepare the spot",
+      "yesTitle": "Like this",
+      "yes": [
+        "Daylight by a window, or a very bright room",
+        "A plain matte table (wood, lightly patterned cloth)",
+        "The dish plated exactly as for a customer, fresh",
+        "A matte plate if possible (not shiny)"
+      ],
+      "noTitle": "Not like this",
+      "no": [
+        "Flash, or direct sun on the dish",
+        "Glass or shiny table, mirror",
+        "Steam rising from the dish (wait a minute)",
+        "Glasses and transparent objects next to the dish"
+      ],
+      "s2": "Walk 3 rounds around the dish",
+      "s2Body": "Put the dish in the middle of the table and never move it. You walk around it, taking a photo at every small step.",
+      "rounds": [
+        {
+          "t": "Low round",
+          "d": "Phone at about the dish's height, tilted slightly down",
+          "n": "40"
+        },
+        {
+          "t": "Middle round",
+          "d": "Phone at chest height, at 45°",
+          "n": "40"
+        },
+        {
+          "t": "Top round",
+          "d": "Above the dish, pointing down",
+          "n": "30"
+        },
+        {
+          "t": "Details",
+          "d": "Edges, sauce, garnish, close up",
+          "n": "10"
+        }
+      ],
+      "total": "Total: 100 to 150 photos",
+      "tip": "In each round, a small step between two photos (like clock hands): each photo should look a lot like the previous one.",
+      "s3": "For good photos",
+      "rules": [
+        "The whole dish in every photo, filling most of the frame",
+        "Tap the dish on screen to focus and hold still a moment: no blurry photo",
+        "No zoom: the normal lens (1x) all the time",
+        "The same light from start to finish, and your shadow never on the dish",
+        "No filter, no Portrait mode"
+      ],
+      "s4": "Measure the plate",
+      "s4Body": "With a tape or ruler, measure the plate's diameter in centimetres. If the dish is tall (a burger), measure its height too: the dish will appear at its real size on the table.",
+      "s5": "Send the photos",
+      "send": [
+        "WhatsApp → paperclip → Document → choose all the photos. Not as normal photos: WhatsApp lowers their quality.",
+        "Or put them on Google Drive and send the link.",
+        "Add the dish name, the plate diameter and the price."
+      ],
+      "after": "Once the 3D model is ready, add it to the dish in the Dishes tab (3D model → My file).",
+      "print": "Print the guide",
+      "figure": "The numbers are the rounds. The phone always points at the dish."
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { BarChart3, Bell, Bot, Building2, Calculator, CalendarDays, CreditCard, Gift, HandHeart, LayoutGrid, MapPin, Radar, Megaphone, Receipt, ScanLine, Settings, ShieldCheck, Star, Ticket, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Bot, Building2, Calculator, CalendarDays, CreditCard, Gift, HandHeart, LayoutGrid, MapPin, Radar, Megaphone, Receipt, ScanLine, Settings, ShieldCheck, Star, Ticket, Users, UsersRound, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
 
 export type NavItem = { key: string; href: string; icon: LucideIcon; perm?: Permission; ownerOnly?: boolean; adminOnly?: boolean };
@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
       { key: "programs", href: "/dashboard/programs", icon: CreditCard },
       { key: "customers", href: "/dashboard/customers", icon: Users, perm: "customers.view" },
       { key: "appointments", href: "/dashboard/appointments", icon: CalendarDays, perm: "cards.earn" },
+      { key: "tableMenu", href: "/dashboard/menu", icon: UtensilsCrossed, perm: "cards.earn" },
       { key: "rewards", href: "/dashboard/rewards", icon: Gift },
       { key: "coupons", href: "/dashboard/coupons", icon: Ticket },
       { key: "giftCards", href: "/dashboard/gift-cards", icon: HandHeart },

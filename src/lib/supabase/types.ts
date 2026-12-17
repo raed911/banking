@@ -3174,6 +3174,332 @@ export type Database = {
           },
         ]
       }
+      menu_calls: {
+        Row: {
+          created_at: string
+          done: boolean
+          done_at: string | null
+          done_by: string | null
+          id: string
+          kind: string
+          merchant_id: string
+          table_no: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          kind: string
+          merchant_id: string
+          table_no: number
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          kind?: string
+          merchant_id?: string
+          table_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_calls_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_dishes: {
+        Row: {
+          allergens: string[]
+          available: boolean
+          category: string
+          created_at: string
+          description: NonNullable<Json>
+          id: string
+          image_url: string | null
+          ios_model_url: string | null
+          kcal: number | null
+          key: string
+          merchant_id: string
+          model_url: string | null
+          name: NonNullable<Json>
+          options: NonNullable<Json>
+          popular: boolean
+          prep_minutes: number
+          price_millimes: number
+          sort: number
+          spicy: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allergens?: string[]
+          available?: boolean
+          category: string
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          image_url?: string | null
+          ios_model_url?: string | null
+          kcal?: number | null
+          key: string
+          merchant_id: string
+          model_url?: string | null
+          name: NonNullable<Json>
+          options?: NonNullable<Json>
+          popular?: boolean
+          prep_minutes?: number
+          price_millimes: number
+          sort?: number
+          spicy?: number
+          updated_at?: string
+        }
+        Update: {
+          allergens?: string[]
+          available?: boolean
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          image_url?: string | null
+          ios_model_url?: string | null
+          kcal?: number | null
+          key?: string
+          merchant_id?: string
+          model_url?: string | null
+          name?: NonNullable<Json>
+          options?: NonNullable<Json>
+          popular?: boolean
+          prep_minutes?: number
+          price_millimes?: number
+          sort?: number
+          spicy?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_dishes_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_order_items: {
+        Row: {
+          dish_id: string | null
+          dish_key: string
+          id: string
+          merchant_id: string
+          name: NonNullable<Json>
+          options: NonNullable<Json>
+          order_id: string
+          position: number
+          qty: number
+          unit_price_millimes: number
+        }
+        ComputedFields: never
+        Insert: {
+          dish_id?: string | null
+          dish_key: string
+          id?: string
+          merchant_id: string
+          name: NonNullable<Json>
+          options?: NonNullable<Json>
+          order_id: string
+          position?: number
+          qty: number
+          unit_price_millimes: number
+        }
+        Update: {
+          dish_id?: string | null
+          dish_key?: string
+          id?: string
+          merchant_id?: string
+          name?: NonNullable<Json>
+          options?: NonNullable<Json>
+          order_id?: string
+          position?: number
+          qty?: number
+          unit_price_millimes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_order_items_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "menu_dishes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_order_items_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "menu_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_orders: {
+        Row: {
+          cancelled_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          handled_by: string | null
+          id: string
+          lang: string | null
+          merchant_id: string
+          notes: string | null
+          number: number
+          paid_at: string | null
+          served_at: string | null
+          status: string
+          table_no: number
+          total_millimes: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          handled_by?: string | null
+          id?: string
+          lang?: string | null
+          merchant_id: string
+          notes?: string | null
+          number: number
+          paid_at?: string | null
+          served_at?: string | null
+          status?: string
+          table_no: number
+          total_millimes: number
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          handled_by?: string | null
+          id?: string
+          lang?: string | null
+          merchant_id?: string
+          notes?: string | null
+          number?: number
+          paid_at?: string | null
+          served_at?: string | null
+          status?: string
+          table_no?: number
+          total_millimes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_orders_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_settings: {
+        Row: {
+          created_at: string
+          currency: string
+          enabled: boolean
+          merchant_id: string
+          name: NonNullable<Json>
+          ordering_enabled: boolean
+          tagline: NonNullable<Json>
+          theme: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          enabled?: boolean
+          merchant_id: string
+          name?: NonNullable<Json>
+          ordering_enabled?: boolean
+          tagline?: NonNullable<Json>
+          theme?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          enabled?: boolean
+          merchant_id?: string
+          name?: NonNullable<Json>
+          ordering_enabled?: boolean
+          tagline?: NonNullable<Json>
+          theme?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_settings_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_tables: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          label: string | null
+          merchant_id: string
+          number: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string | null
+          merchant_id: string
+          number: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string | null
+          merchant_id?: string
+          number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_tables_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_members: {
         Row: {
           created_at: string
@@ -5382,6 +5708,31 @@ export type Database = {
       }
       location_campaign_stats: {
         Args: { p_campaign_id: string }
+        Returns: Json
+      }
+      menu_call_staff: {
+        Args: { p_kind: string; p_slug: string; p_table: number }
+        Returns: Json
+      }
+      menu_close_call: { Args: { p_call_id: string }; Returns: Json }
+      menu_order_status: { Args: { p_order_id: string }; Returns: Json }
+      menu_pay_table: {
+        Args: { p_merchant_id: string; p_table: number }
+        Returns: Json
+      }
+      menu_place_order: {
+        Args: {
+          p_items: Json
+          p_lang?: string
+          p_notes?: string
+          p_slug: string
+          p_table: number
+        }
+        Returns: Json
+      }
+      menu_public: { Args: { p_slug: string }; Returns: Json }
+      menu_set_order_status: {
+        Args: { p_order_id: string; p_status: string }
         Returns: Json
       }
       merchant_analytics: {
