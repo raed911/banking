@@ -6,6 +6,8 @@ import { requireMerchant } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { normalizePhone } from "@/lib/phone";
 import type { ActionState } from "@/lib/action";
+import { rateLimit } from "@/lib/request";
+import { sendCardLinkEmail } from "@/lib/email/transactional";
 
 const schema = z.object({
   first_name: z.string().trim().min(1).max(60),
@@ -84,4 +86,22 @@ export async function deleteCustomer(customerId: string) {
   await supabase.from("loyalty_cards").update({ status: "archived" }).eq("customer_id", id);
   revalidatePath("/dashboard/customers");
   redirect("/dashboard/customers");
+}
+
+/** Sends the card link to the customer's stored email (dashboard "Envoyer la carte par email"). */
+export async function emailCardLink(cardId: string): Promise<{ ok: boolean; error?: string }> {
+  await requireMerchant("customers.view");
+  const id = z.uuid().safeParse(cardId);
+  if (!id.success) return { ok: false, error: "generic" };
+  // RLS: only a card of the merchant's own business is visible here
+  const { data: card } = await (await createClient()).from("loyalty_cards").select("id, customer:customers(email)").eq("id", id.data).maybeSingle();
+  if (!card) return { ok: false, error: "generic" };
+  if (!card.customer?.email) return { ok: false, error: "no_email" };
+  if (!(await rateLimit(`card-email:${card.id}`, 5, 3600))) return { ok: false, error: "rate_limited" };
+  try {
+    const r = await sendCardLinkEmail(card.id);
+    return "skipped" in r && r.skipped && r.skipped !== "test_address" ? { ok: false, error: r.skipped } : { ok: true };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
 }

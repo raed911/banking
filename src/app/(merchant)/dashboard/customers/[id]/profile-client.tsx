@@ -2,10 +2,10 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Ban, Copy, ExternalLink, Gift, Megaphone, MessageSquare, MoreHorizontal, Pencil, Plus, SlidersHorizontal, Ticket, Trash2, Undo2, Wallet } from "lucide-react";
+import { Ban, Copy, ExternalLink, Mail, Gift, Megaphone, MessageSquare, MoreHorizontal, Pencil, Plus, SlidersHorizontal, Ticket, Trash2, Undo2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { adjust, applyCoupon, earn, redeem, reverseTransaction } from "@/features/loyalty/actions";
-import { deleteCustomer, issueCard, setCardStatus, updateCustomer } from "@/features/customers/actions";
+import { deleteCustomer, emailCardLink, issueCard, setCardStatus, updateCustomer } from "@/features/customers/actions";
 import { sendCustomerMessage } from "@/features/campaigns/actions";
 import { Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ function useOpError() {
   };
 }
 
-export function CardActions({ customerId, card, rewards, cardUrl, canEarn, canAdjust, canCoupon, canRedeem }: { customerId: string; card: { id: string; status: string; type: string; pointsPerUnit: number | null; full: boolean }; rewards: { id: string; name: string; cost: number }[]; cardUrl: string; canEarn: boolean; canAdjust: boolean; canCoupon: boolean; canRedeem: boolean }) {
+export function CardActions({ customerId, card, rewards, cardUrl, hasEmail, canEarn, canAdjust, canCoupon, canRedeem }: { customerId: string; card: { id: string; status: string; type: string; pointsPerUnit: number | null; full: boolean }; rewards: { id: string; name: string; cost: number }[]; cardUrl: string; hasEmail?: boolean; canEarn: boolean; canAdjust: boolean; canCoupon: boolean; canRedeem: boolean }) {
   const t = useTranslations("customers.profile");
   const ts = useTranslations("scan");
   const [pending, start] = useTransition();
@@ -54,6 +54,11 @@ export function CardActions({ customerId, card, rewards, cardUrl, canEarn, canAd
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => window.open(cardUrl, "_blank", "noopener")}><ExternalLink />{t("openCard")}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigator.clipboard.writeText(cardUrl).then(() => toast.success(t("copied")))}><Copy />{t("copyLink")}</DropdownMenuItem>
+          {hasEmail && <DropdownMenuItem onSelect={() => start(async () => {
+            const r = await emailCardLink(card.id).catch(() => ({ ok: false, error: "failed" }));
+            if (r.ok) toast.success(t("emailCardSent"));
+            else toast.error(r.error === "no_email" ? t("emailCardNoEmail") : t("emailCardFailed"));
+          })}><Mail />{t("emailCard")}</DropdownMenuItem>}
           {canAdjust && <DropdownMenuItem onSelect={() => setAdjustOpen(true)}><SlidersHorizontal />{t("adjust")}</DropdownMenuItem>}
           {canAdjust && <DropdownMenuItem danger={card.status === "active"} onSelect={() => start(() => setCardStatus(customerId, card.id, card.status === "active" ? "blocked" : "active"))}><Ban />{card.status === "active" ? t("block") : t("unblock")}</DropdownMenuItem>}
         </DropdownMenuContent>

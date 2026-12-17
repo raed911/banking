@@ -83,7 +83,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   <CardActions customerId={c.id} card={{ id: k.id, status: k.status, type: k.program?.type ?? "stamps", pointsPerUnit: k.program?.points_per_unit ?? null, full: k.program?.type !== "points" && k.program?.stamps_required != null && k.balance >= k.program.stamps_required }}
                     rewards={(rewards ?? []).filter((r) => r.program_id === k.program?.id && r.cost <= k.balance && (r.stock == null || r.stock > 0)).map((r) => ({ id: r.id, name: r.name, cost: r.cost }))}
                     canRedeem={can(permissions, "rewards.redeem")}
-                    cardUrl={`${publicBase}/c/${k.public_token}`} canEarn={can(permissions, "cards.earn")} canAdjust={adjustPerm} canCoupon={can(permissions, "coupons.redeem")} />
+                    cardUrl={`${publicBase}/c/${k.public_token}`} hasEmail={!!c.email} canEarn={can(permissions, "cards.earn")} canAdjust={adjustPerm} canCoupon={can(permissions, "coupons.redeem")} />
                 </div>
               ))}
             </CardContent>

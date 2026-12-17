@@ -1,11 +1,14 @@
 import { getBrand } from "@/lib/brand";
 import { getTranslations } from "next-intl/server";
-import { Gift, Link2Off } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Gift, Link2Off } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { WalletCard } from "@/components/loyalty/wallet-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicAssetUrl } from "@/lib/storage";
 import { OWNER_TOKEN } from "@/lib/account-setup/core";
+import { rememberedCardForProgram } from "@/lib/loyalty/card-recovery";
+import { Button } from "@/components/ui/button";
 import { JoinForm } from "./join-form";
 
 async function load(code: string) {
@@ -50,7 +53,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
   const program = link.program!;
   const merchant = link.merchant!;
   const bg = design?.background_color ?? "#101828";
-  const friend = program.referral_enabled ? await referrer(program.id, ref) : null;
+  const [friend, myCard] = await Promise.all([program.referral_enabled ? referrer(program.id, ref) : null, rememberedCardForProgram(program.id)]);
   return (
     <main className="relative mx-auto max-w-md px-4 pb-10">
       <div className="absolute inset-x-0 top-0 -z-0 h-72 rounded-b-[40px]" style={{ background: bg }} />
@@ -64,6 +67,15 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
           backgroundColor={design?.background_color} foregroundColor={design?.foreground_color} labelColor={design?.label_color} accentColor={design?.accent_color}
           stampIcon={design?.stamp_icon} stampImageUrl={publicAssetUrl(design?.stamp_image_path)} glow={design?.background_glow} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)} />
       </div>
+      {myCard && (
+        // this phone already enrolled here (httpOnly cookie, card checked server-side): give the card back instead of a dead end
+        <div className="relative mt-6 rounded-3xl border border-lime-300 bg-lime-100 p-5 text-lime-900 shadow-sm" data-testid="join-card-ready">
+          <p className="flex items-center gap-2 text-base font-semibold"><CheckCircle2 className="size-5 shrink-0" />{t("readyTitle")}</p>
+          <p className="mt-1.5 text-sm">{t("readyBody")}</p>
+          <Button asChild size="xl" className="mt-4 w-full"><Link href={`/c/${myCard}`}>{t("readyOpen")}<ArrowRight className="rtl:rotate-180" /></Link></Button>
+          <p className="mt-3 text-center text-xs opacity-80">{t("readyOther")}</p>
+        </div>
+      )}
       <div className="relative mt-6 rounded-3xl border border-border bg-surface p-5 shadow-sm">
         {friend && (
           <div className="mb-4 flex items-start gap-3 rounded-2xl bg-lime-100 p-3.5 text-sm text-lime-900">

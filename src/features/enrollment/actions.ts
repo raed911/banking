@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { getLocale } from "next-intl/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,6 +9,8 @@ import { normalizePhone } from "@/lib/phone";
 import type { ActionState } from "@/lib/action";
 import { OWNER_TOKEN } from "@/lib/account-setup/core";
 import { markOwnerCard } from "@/lib/account-setup/owner";
+import { linkProgram, recoveryCards, rememberCard, rememberedCardForProgram } from "@/lib/loyalty/card-recovery";
+import { sendCardLinkEmail } from "@/lib/email/transactional";
 
 const schema = z.object({
   first_name: z.string().trim().min(1).max(60),
@@ -21,6 +24,7 @@ const schema = z.object({
 });
 
 export async function enroll(code: string, _: ActionState, form: FormData): Promise<ActionState> {
+  if (form.get("intent") === "recover") return recoverByEmail(code, form);
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "required" };
   if (form.get("consent") !== "on") return { error: "consent_required" }; // accepting the merchant's offers is part of joining the program
@@ -41,8 +45,43 @@ export async function enroll(code: string, _: ActionState, form: FormData): Prom
   });
   if (error) return { error: "generic" };
   const r = data as { ok: boolean; error?: string; card_token?: string; card_id?: string };
-  if (!r.ok) return { error: r.error ?? "generic" };
+  if (!r.ok) {
+    if (r.error !== "already_enrolled") return { error: r.error ?? "generic" };
+    // Same phone that enrolled (it holds the card in its cookie) and the typed phone/email designate that card's customer: give the card back.
+    const prog = await linkProgram(code);
+    const mine = prog ? await rememberedCardForProgram(prog.programId, { phone, email }) : null;
+    if (mine) redirect(`/c/${mine}`);
+    return { error: "already_enrolled", data: { recover: true } };
+  }
+  if (r.card_token) await rememberCard(r.card_token);
   // enrolled through the merchant's own link: this card receives the set-up's test notification
   if (v.owner && r.card_id) await markOwnerCard(v.owner, r.card_id).catch(() => false);
   redirect(`/c/${r.card_token}?welcome=1`);
+}
+
+/** Uniform answer of the email recovery: identical whether or not a customer / email matches, so it reveals nothing. */
+const RECOVER_SENT: ActionState = { ok: true, message: "recover_sent", data: { recover: true } };
+
+/**
+ * "Recevoir ma carte par email" (shown after already_enrolled): the card link goes ONLY to the email stored on the customer
+ * record, never to a typed address that differs. Rate-limited per IP and per customer; sent after the response.
+ */
+async function recoverByEmail(code: string, form: FormData): Promise<ActionState> {
+  const ip = await clientIp();
+  if (!(await rateLimit(`card-recover:${ip}`, 5, 3600))) return { error: "rate_limited", data: { recover: true } };
+  const rawPhone = String(form.get("phone") ?? "").trim().slice(0, 30);
+  const rawEmail = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 254);
+  if (!rawPhone && !rawEmail) return { error: "required", data: { recover: true } };
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  const email = rawEmail && z.email().safeParse(rawEmail).success ? rawEmail : null;
+  const prog = await linkProgram(code);
+  if (!prog || (!phone && !email)) return RECOVER_SENT;
+  const targets = await recoveryCards(prog.merchantId, prog.programId, phone, email);
+  after(async () => {
+    for (const t of targets) {
+      if (!(await rateLimit(`card-recover-customer:${t.customerId}`, 3, 86400))) continue;
+      await sendCardLinkEmail(t.cardId).catch(() => null);
+    }
+  });
+  return RECOVER_SENT;
 }

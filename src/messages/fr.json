@@ -397,7 +397,7 @@
         "email_required": "L'email est obligatoire.",
         "invalid_phone": "Numéro invalide.",
         "invalid_email": "Email invalide.",
-        "already_enrolled": "Vous êtes déjà inscrit à ce programme. Demandez au commerçant de vous renvoyer votre carte.",
+        "already_enrolled": "Vous êtes déjà inscrit à ce programme. Sur le téléphone utilisé pour l'inscription, rouvrez ce lien : votre carte s'affiche directement. Sinon, recevez-la par email ci-dessous ou demandez au commerçant de vous la renvoyer.",
         "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
         "generic": "Une erreur est survenue. Réessayez.",
         "required": "Merci de remplir les champs obligatoires.",
@@ -405,7 +405,16 @@
       },
       "unavailableTitle": "Lien indisponible",
       "invitedBy": "{name} vous invite !",
-      "invitedBonus": "Lors de votre première visite, vous recevez chacun {count, plural, one {# bonus} other {# bonus}}."
+      "invitedBonus": "Lors de votre première visite, vous recevez chacun {count, plural, one {# bonus} other {# bonus}}.",
+      "readyTitle": "Votre carte est déjà prête",
+      "readyBody": "Vous vous êtes déjà inscrit depuis ce téléphone. Ouvrez votre carte pour l'ajouter à Apple Wallet ou Google Wallet.",
+      "readyOpen": "Ouvrir ma carte",
+      "readyOther": "Ce n'est pas vous ? Inscrivez-vous ci-dessous.",
+      "recoverTitle": "Retrouver ma carte",
+      "recoverHint": "Nous envoyons le lien de votre carte à l'adresse email enregistrée sur votre compte (celle donnée à l'inscription).",
+      "recoverEmail": "Recevoir ma carte par email",
+      "recoverSent": "Si un compte existe avec ces informations, vous allez recevoir un email avec le lien de votre carte dans quelques minutes. Pensez à vérifier vos spams.",
+      "recoverMerchant": "Pas d'email ? Demandez à {merchant} de vous renvoyer votre carte : ils la retrouvent avec votre numéro."
     },
     "card": {
       "hello": "Bonjour {name}",
@@ -776,7 +785,11 @@
       "avgBasket": "Panier moyen",
       "redeem": "Donner la récompense",
       "redeemTitle": "Donner la récompense",
-      "redeemHint": "Les points ou tampons de la récompense sont retirés : une carte complète repart à 0."
+      "redeemHint": "Les points ou tampons de la récompense sont retirés : une carte complète repart à 0.",
+      "emailCard": "Envoyer la carte par email",
+      "emailCardSent": "Email envoyé au client",
+      "emailCardNoEmail": "Ce client n'a pas d'email",
+      "emailCardFailed": "L'email n'a pas pu être envoyé"
     },
     "errors": {
       "duplicate": "Un client existe déjà avec ce téléphone ou cet email.",

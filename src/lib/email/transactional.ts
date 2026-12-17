@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fromHeader, isTestAddress, resendCreds, sendOne } from "./resend";
 import { escapeHtml, renderBrandedEmail } from "./template";
 import { renderGiftEmail } from "./gift-email";
+import { renderCardLinkEmail } from "./card-link-email";
 import { resolveGiftDesign } from "@/lib/wallet/gift-pass";
 import { unsubscribeToken } from "./unsubscribe";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
@@ -72,6 +73,26 @@ export async function sendWelcomeEmail(cardId: string) {
     cta: { label: T.openCard[l], url: `${base}/c/${card.public_token}` }, footer: fill(T.footerCustomer[l], { m: m.name }), unsubscribeUrl: unsub,
   });
   return deliver(cust.email, title, html, text, m.name, m.email, unsub);
+}
+
+/**
+ * Sends the card link to the email stored on the customer record (never to another address): asked by the customer from the
+ * sign-up page when already enrolled, or by the merchant from the dashboard. Transactional (requested), so it is sent even
+ * when the customer unsubscribed from marketing emails; callers rate-limit it.
+ */
+export async function sendCardLinkEmail(cardId: string) {
+  const { data: card } = await createAdminClient().from("loyalty_cards")
+    .select("id, merchant_id, public_token, status, customer:customers(first_name, email, locale, deleted_at), program:loyalty_programs(name), merchant:merchants(name, email, locale, logo_path, brand_color, status)")
+    .eq("id", cardId).maybeSingle();
+  const cust = card?.customer;
+  if (!card || card.status === "archived" || !cust?.email || cust.deleted_at || !card.merchant || card.merchant.status !== "active" || !card.program) return { ok: true as const, skipped: "no_email" };
+  const m = card.merchant;
+  const base = await baseUrlForMerchant(card.merchant_id);
+  const { subject, html, text } = renderCardLinkEmail({
+    locale: cust.locale ?? m.locale, merchantName: m.name, programName: card.program.name, firstName: cust.first_name,
+    logoUrl: logo(m.logo_path), color: m.brand_color, url: `${base}/c/${card.public_token}`,
+  });
+  return deliver(cust.email, subject, html, text, m.name, m.email, null);
 }
 
 /** Tells the referrer that their friend came and how many stamps they earned. */

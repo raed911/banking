@@ -397,7 +397,7 @@
         "email_required": "Email is required.",
         "invalid_phone": "Invalid number.",
         "invalid_email": "Invalid email.",
-        "already_enrolled": "You're already a member of this program. Ask the shop to resend your card.",
+        "already_enrolled": "You're already a member of this program. On the phone you signed up with, open this link again: your card shows up right away. Otherwise, get it by email below or ask the shop to resend it.",
         "rate_limited": "Too many attempts. Try again in a few minutes.",
         "generic": "Something went wrong. Please try again.",
         "required": "Please fill in the required fields.",
@@ -405,7 +405,16 @@
       },
       "unavailableTitle": "Link unavailable",
       "invitedBy": "{name} invited you!",
-      "invitedBonus": "On your first visit, you both get {count, plural, one {# bonus} other {# bonus}}."
+      "invitedBonus": "On your first visit, you both get {count, plural, one {# bonus} other {# bonus}}.",
+      "readyTitle": "Your card is ready",
+      "readyBody": "You already signed up from this phone. Open your card to add it to Apple Wallet or Google Wallet.",
+      "readyOpen": "Open my card",
+      "readyOther": "Not you? Sign up below.",
+      "recoverTitle": "Get my card back",
+      "recoverHint": "We send your card link to the email address saved on your account (the one given when you signed up).",
+      "recoverEmail": "Get my card by email",
+      "recoverSent": "If an account exists with this information, you'll receive an email with your card link in a few minutes. Check your spam folder too.",
+      "recoverMerchant": "No email? Ask {merchant} to resend your card: they can find it with your number."
     },
     "card": {
       "hello": "Hello {name}",
@@ -776,7 +785,11 @@
       "avgBasket": "Average basket",
       "redeem": "Give the reward",
       "redeemTitle": "Give the reward",
-      "redeemHint": "The reward's points or stamps are deducted: a full card goes back to 0."
+      "redeemHint": "The reward's points or stamps are deducted: a full card goes back to 0.",
+      "emailCard": "Send the card by email",
+      "emailCardSent": "Email sent to the customer",
+      "emailCardNoEmail": "This customer has no email",
+      "emailCardFailed": "The email couldn't be sent"
     },
     "errors": {
       "duplicate": "A customer already exists with this phone or email.",
