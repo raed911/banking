@@ -15,7 +15,7 @@ export type PublicMenu = {
 /** Online ordering (pickup / delivery) as the phone needs it; the server recomputes every fee. */
 export type PublicOnline = {
   enabled: boolean; pickup: boolean; delivery: boolean; store: { lat: number; lng: number } | null;
-  base_fee: number; base_km: number; per_km: number; max_km: number; min_order: number | null; phone: string | null;
+  base_fee: number | null; base_km: number | null; per_km: number | null; max_km: number; min_order: number | null; phone: string | null;
 };
 
 /** Leaflet (OpenStreetMap tiles, no API key), vendored at an exact version and loaded only when a map is shown. */

@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_FEES, canOnlineMoveTo, deliveryFee, feeShares, haversineKm, monthStart, navLinks, nextOnlineStatus, onlineUrl, quote, roadKm, settle, shiftMonth,
+  canOnlineMoveTo, deliveryFee, feesComplete, halfFee, haversineKm, monthStart, navLinks, nextOnlineStatus, onlineUrl, quote, roadKm, settle, shiftMonth,
   statementNet, trackingSteps, trackingUrl, isTrackingToken,
 } from "./delivery";
 
 const tunis = { lat: 36.8065, lng: 10.1815 };
+// an example restaurant's own prices (there are no defaults)
+const FEES = { baseFee: 3000, baseKm: 3, perKm: 500, maxKm: 10 };
 
 describe("delivery fee", () => {
   it("charges the base fee for the first 3 km, then 0.500 DT per km", () => {
-    expect(deliveryFee(0, DEFAULT_FEES)).toBe(3000);
-    expect(deliveryFee(3, DEFAULT_FEES)).toBe(3000);
-    expect(deliveryFee(4, DEFAULT_FEES)).toBe(3500);
-    expect(deliveryFee(10, DEFAULT_FEES)).toBe(6500);
-    expect(deliveryFee(10.4, DEFAULT_FEES)).toBe(6700);
+    expect(deliveryFee(0, FEES)).toBe(3000);
+    expect(deliveryFee(3, FEES)).toBe(3000);
+    expect(deliveryFee(4, FEES)).toBe(3500);
+    expect(deliveryFee(10, FEES)).toBe(6500);
+    expect(deliveryFee(10.4, FEES)).toBe(6700);
     expect(deliveryFee(5.33, { baseFee: 2000, baseKm: 2, perKm: 700 })).toBe(4300); // 2 + 0.7 × 3.33 = 4.331 → 4.3
   });
 
@@ -24,9 +26,9 @@ describe("delivery fee", () => {
   });
 
   it("quotes like the database: radius on the straight line, fee on the road estimate", () => {
-    expect(quote(tunis, { lat: 36.8784, lng: 10.1815 }, DEFAULT_FEES)).toEqual({ ok: true, km: 10.4, fee: 6700 });
-    expect(quote(tunis, { lat: 36.81, lng: 10.1815 }, DEFAULT_FEES)).toMatchObject({ ok: true, fee: 3000 });
-    expect(quote(tunis, { lat: 37.0, lng: 10.1815 }, DEFAULT_FEES)).toMatchObject({ ok: false, error: "out_of_zone" });
+    expect(quote(tunis, { lat: 36.8784, lng: 10.1815 }, FEES)).toEqual({ ok: true, km: 10.4, fee: 6700 });
+    expect(quote(tunis, { lat: 36.81, lng: 10.1815 }, FEES)).toMatchObject({ ok: true, fee: 3000 });
+    expect(quote(tunis, { lat: 37.0, lng: 10.1815 }, FEES)).toMatchObject({ ok: false, error: "out_of_zone" });
   });
 });
 
@@ -59,13 +61,14 @@ describe("online statuses", () => {
 
 describe("money", () => {
   it("takes 10 % of the food only, never of the delivery fee", () => {
-    expect(settle("delivered", 43000, 6700)).toMatchObject({ commission: 4300, collected: 49700, vayroLoss: 0, driverFee: 3350, restaurantFee: 3350 });
-    expect(settle("picked_up", 20000, 0)).toMatchObject({ driverFee: 0, restaurantFee: 0 });
+    expect(settle("delivered", 43000, 6700)).toMatchObject({ commission: 4300, collected: 49700, vayroLoss: 0, driverFee: 6700, driverCompensation: 0 });
+    expect(settle("picked_up", 20000, 0)).toMatchObject({ driverFee: 0, driverCompensation: 0 });
     expect(settle("picked_up", 20000, 0)).toMatchObject({ commission: 2000, collected: 20000 });
   });
 
   it("shares a failed delivery's food 50/50 and gives the driver his money back", () => {
-    expect(settle("failed", 20000, 3000)).toEqual({ commission: 0, collected: 0, failedLoss: 20000, vayroLoss: 10000, merchantLoss: 10000, driverRefund: 20000, driverFee: 0, restaurantFee: 0 });
+    expect(settle("failed", 20000, 3000)).toEqual({ commission: 0, collected: 0, failedLoss: 20000, vayroLoss: 10000, merchantLoss: 10000, driverRefund: 20000, driverFee: 1500, driverCompensation: 1500 });
+    expect(settle("failed", 30000, 3700)).toMatchObject({ driverRefund: 30000, driverCompensation: 1850, vayroLoss: 15000 });
     expect(settle("failed", 12345, 3000)).toMatchObject({ vayroLoss: 6172, merchantLoss: 6173 });
     expect(settle("rejected", 20000, 3000).commission).toBe(0);
   });
@@ -97,10 +100,12 @@ describe("links", () => {
     expect(shiftMonth("2026-01-01", -1)).toBe("2025-12");
   });
 
-  it("splits the delivery fee 50/50, the rounding remainder to the restaurant", () => {
-    expect(feeShares(6700)).toEqual({ driver: 3350, restaurant: 3350 });
-    expect(feeShares(3700)).toEqual({ driver: 1850, restaurant: 1850 });
-    expect(feeShares(3010)).toEqual({ driver: 1500, restaurant: 1510 });
-    expect(feeShares(0)).toEqual({ driver: 0, restaurant: 0 });
+  it("half the fee for a failed delivery, rounded down to 0.010 DT; prices must be filled in", () => {
+    expect(halfFee(3700)).toBe(1850);
+    expect(halfFee(3010)).toBe(1500);
+    expect(halfFee(0)).toBe(0);
+    expect(feesComplete({ baseFee: 3000, baseKm: 3, perKm: 0 })).toBe(true);
+    expect(feesComplete({ baseFee: null, baseKm: 3, perKm: 500 })).toBe(false);
+    expect(feesComplete({ baseFee: 3000, baseKm: undefined, perKm: 500 })).toBe(false);
   });
 });

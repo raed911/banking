@@ -3512,7 +3512,8 @@
       "no_driver": "Choose a driver first.",
       "not_a_driver": "This person does not have the Driver role.",
       "reason_required": "Give the reason of the failure.",
-      "not_failed": "This delivery did not fail."
+      "not_failed": "This delivery did not fail.",
+      "delivery_fees_required": "Fill in your delivery prices before switching delivery on."
     },
     "board": {
       "live": "Live: orders arrive instantly",
@@ -3604,7 +3605,7 @@
           "wrong_address": "Address not found",
           "other": "Other"
         },
-        "feeSplit": "Delivery: driver {driver} · restaurant {resto}"
+        "feeDriver": "Delivery {fee}: for the driver"
       }
     },
     "dishes": {
@@ -3871,9 +3872,10 @@
       "inviteHint": "They open the link, create their account, then go to “My deliveries”.",
       "moneyTitle": "How the money works",
       "money1": "Cash payment: the driver pays the restaurant for the food when picking up, then collects food + delivery from the customer.",
-      "money2": "The delivery fee is split 50/50: the driver keeps half and hands the other half to the restaurant. If the delivery fails, no fee is collected.",
-      "money3": "If the customer does not take or pay: the restaurant refunds the food to the driver, and the food loss is shared 50/50 between the restaurant and VAYRO.",
-      "money4": "VAYRO commission: 10% of the food of completed online orders. Table orders stay commission-free."
+      "money2": "Successful delivery: the whole delivery fee goes to the driver.",
+      "money3": "If the customer does not take or pay: no fee is collected; the restaurant refunds the food to the driver and gives him half the delivery fee. The food loss is shared 50/50 between the restaurant and VAYRO.",
+      "money4": "VAYRO commission: 10% of the food of completed online orders. Table orders stay commission-free.",
+      "feesEmpty": "Set your own delivery prices (base price, included km, price per extra km) to switch delivery on."
     },
     "commission": {
       "prev": "Previous month",
@@ -3905,9 +3907,11 @@
         "wrong_address": "Address not found",
         "other": "Other"
       },
-      "restaurantFeeLine": "Restaurant delivery share",
-      "restaurantFeeHint": "Half the fee of completed deliveries, handed over by the driver. For information: not part of the VAYRO total.",
-      "restaurantFeeShort": "Delivery share"
+      "driverRefundLine": "Food refunded to drivers (failed orders)",
+      "compensationLine": "Driver compensation (½ delivery of failed orders)",
+      "owedDriversLine": "Total the restaurant owes its drivers",
+      "driversHint": "Paid by the restaurant to its drivers. For information: not part of the VAYRO total.",
+      "compensationShort": "Compensation"
     }
   },
   "driver": {
@@ -3934,15 +3938,15 @@
     "pickupConfirm": "Did you pay {food} to the restaurant and pick up the order?",
     "onTheWay": "On your way! Your location is shared with the customer.",
     "delivered": "Delivered · {total} collected",
-    "deliveredConfirm": "Order handed over and {total} collected? Keep {mine}, hand {resto} to the restaurant.",
+    "deliveredConfirm": "Order handed over and {total} collected? The delivery fee ({mine}) is yours.",
     "deliveredDone": "Well done, delivery completed",
     "failed": "Failed",
     "failTitle": "Why could the delivery not be made?",
     "failNote": "Details (optional)",
-    "failMoney": "The restaurant refunds you {food}. The loss is shared between the restaurant and VAYRO.",
+    "failMoney": "The restaurant gives you back the food {food} + {half} (half the delivery fee). The food loss is shared between the restaurant and VAYRO.",
     "confirmFailed": "Confirm failure",
     "failedDone": "Failure recorded",
-    "refundDue": "The restaurant owes you {food}.",
+    "refundDue": "The restaurant owes you {total}: food {food} + {half} (½ delivery).",
     "refunded": "Refunded: {food}.",
     "sharing": "Your location is shared with the customer during the delivery.",
     "shareStarting": "Starting location…",
@@ -3975,6 +3979,6 @@
       "reason_required": "Choose a reason.",
       "validation": "Check the fields."
     },
-    "handRestaurant": "Hand to the restaurant: food {food} (already paid at pickup) + {fee} (half the delivery) after delivering."
+    "handRestaurant": "At the restaurant: only the food {food}, paid at pickup. The delivery fee ({fee}) is all yours."
   }
 }

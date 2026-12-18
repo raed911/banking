@@ -3419,6 +3419,7 @@ export type Database = {
           customer_phone: string | null
           delivery_fee_millimes: number
           distance_km: number | null
+          driver_compensation_millimes: number
           driver_fee_share_millimes: number
           driver_id: string | null
           driver_paid_at: string | null
@@ -3443,7 +3444,6 @@ export type Database = {
           paid_at: string | null
           ready_at: string | null
           reject_reason: string | null
-          restaurant_fee_share_millimes: number
           served_at: string | null
           status: string
           table_no: number | null
@@ -3469,6 +3469,7 @@ export type Database = {
           customer_phone?: string | null
           delivery_fee_millimes?: number
           distance_km?: number | null
+          driver_compensation_millimes?: number
           driver_fee_share_millimes?: number
           driver_id?: string | null
           driver_paid_at?: string | null
@@ -3493,7 +3494,6 @@ export type Database = {
           paid_at?: string | null
           ready_at?: string | null
           reject_reason?: string | null
-          restaurant_fee_share_millimes?: number
           served_at?: string | null
           status?: string
           table_no?: number | null
@@ -3518,6 +3518,7 @@ export type Database = {
           customer_phone?: string | null
           delivery_fee_millimes?: number
           distance_km?: number | null
+          driver_compensation_millimes?: number
           driver_fee_share_millimes?: number
           driver_id?: string | null
           driver_paid_at?: string | null
@@ -3542,7 +3543,6 @@ export type Database = {
           paid_at?: string | null
           ready_at?: string | null
           reject_reason?: string | null
-          restaurant_fee_share_millimes?: number
           served_at?: string | null
           status?: string
           table_no?: number | null
@@ -3566,11 +3566,11 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           currency: string
-          delivery_base_fee_millimes: number
-          delivery_base_km: number
+          delivery_base_fee_millimes: number | null
+          delivery_base_km: number | null
           delivery_enabled: boolean
           delivery_max_km: number
-          delivery_per_km_millimes: number
+          delivery_per_km_millimes: number | null
           enabled: boolean
           merchant_id: string
           min_order_millimes: number | null
@@ -3589,11 +3589,11 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           currency?: string
-          delivery_base_fee_millimes?: number
-          delivery_base_km?: number
+          delivery_base_fee_millimes?: number | null
+          delivery_base_km?: number | null
           delivery_enabled?: boolean
           delivery_max_km?: number
-          delivery_per_km_millimes?: number
+          delivery_per_km_millimes?: number | null
           enabled?: boolean
           merchant_id: string
           min_order_millimes?: number | null
@@ -3611,11 +3611,11 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           currency?: string
-          delivery_base_fee_millimes?: number
-          delivery_base_km?: number
+          delivery_base_fee_millimes?: number | null
+          delivery_base_km?: number | null
           delivery_enabled?: boolean
           delivery_max_km?: number
-          delivery_per_km_millimes?: number
+          delivery_per_km_millimes?: number | null
           enabled?: boolean
           merchant_id?: string
           min_order_millimes?: number | null

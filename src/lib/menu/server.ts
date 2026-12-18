@@ -9,7 +9,7 @@ import type { I18nText, MenuTheme } from "./core";
 export type MenuSettingsRow = {
   enabled: boolean; ordering_enabled: boolean; name: I18nText; tagline: I18nText; theme: MenuTheme; currency: string;
   online_enabled: boolean; pickup_enabled: boolean; delivery_enabled: boolean; store_lat: number | null; store_lng: number | null; contact_phone: string | null;
-  delivery_base_fee_millimes: number; delivery_base_km: number; delivery_per_km_millimes: number; delivery_max_km: number; min_order_millimes: number | null;
+  delivery_base_fee_millimes: number | null; delivery_base_km: number | null; delivery_per_km_millimes: number | null; delivery_max_km: number; min_order_millimes: number | null;
 };
 
 /** The current business, its menu settings (null until the menu is turned on) and the public link base. */

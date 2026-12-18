@@ -38,7 +38,10 @@ export function OnlineSettings({ settings, base, slug, merchantName, canTeam, lo
   const link = onlineUrl(base, slug);
   const [pin, setPin] = useState(settings.store_lat != null && settings.store_lng != null ? { lat: settings.store_lat, lng: settings.store_lng } : null);
   const [fees, setFees] = useState({
-    base_fee: formatTnd(settings.delivery_base_fee_millimes), base_km: String(settings.delivery_base_km), per_km: formatTnd(settings.delivery_per_km_millimes), max_km: String(settings.delivery_max_km),
+    base_fee: settings.delivery_base_fee_millimes != null ? formatTnd(settings.delivery_base_fee_millimes) : "",
+    base_km: settings.delivery_base_km != null ? String(settings.delivery_base_km) : "",
+    per_km: settings.delivery_per_km_millimes != null ? formatTnd(settings.delivery_per_km_millimes) : "",
+    max_km: String(settings.delivery_max_km),
   });
   const [fitKey, setFitKey] = useState(0);
   useEffect(() => { if (state?.ok) toast.success(t("saved")); }, [state, t]);
@@ -46,6 +49,7 @@ export function OnlineSettings({ settings, base, slug, merchantName, canTeam, lo
   const move = useCallback((lat: number, lng: number) => setPin({ lat: +lat.toFixed(6), lng: +lng.toFixed(6) }), []);
   const pins = useMemo<Pin[]>(() => (pin ? [{ id: "store", kind: "store", lat: pin.lat, lng: pin.lng, label: merchantName, draggable: true, onMove: move }] : []), [pin, merchantName, move]);
   const num = (s: string) => Number(s.replace(",", "."));
+  const filled = [fees.base_fee, fees.base_km, fees.per_km].every((s) => s.trim() !== "" && Number.isFinite(num(s)) && num(s) >= 0);
   const example = (km: number) => formatTnd(deliveryFee(km, { baseFee: num(fees.base_fee) * 1000, baseKm: num(fees.base_km), perKm: num(fees.per_km) * 1000 }));
   const locateMe = () => navigator.geolocation?.getCurrentPosition((p) => { move(p.coords.latitude, p.coords.longitude); setFitKey((k) => k + 1); }, () => toast.error(t("locateFailed")), { enableHighAccuracy: true, timeout: 12000 });
 
@@ -111,7 +115,9 @@ export function OnlineSettings({ settings, base, slug, merchantName, canTeam, lo
               <Field label={t("perKm")} htmlFor="per_km"><Input id="per_km" name="per_km" inputMode="decimal" value={fees.per_km} onChange={(e) => setFees({ ...fees, per_km: e.target.value })} /></Field>
               <Field label={t("maxKm")} htmlFor="max_km" hint={t("maxKmHint")}><Input id="max_km" name="max_km" inputMode="decimal" value={fees.max_km} onChange={(e) => setFees({ ...fees, max_km: e.target.value })} /></Field>
             </div>
-            <p className="rounded-xl bg-surface-muted p-3 text-sm" data-testid="fee-example">{t("example", { a: example(3), b: example(6), c: example(10) })}</p>
+            {filled
+              ? <p className="rounded-xl bg-surface-muted p-3 text-sm" data-testid="fee-example">{t("example", { a: example(3), b: example(6), c: example(10) })}</p>
+              : <p className="rounded-xl bg-warning-50 p-3 text-sm text-warning-700 dark:bg-warning-500/15 dark:text-warning-500" data-testid="fees-empty">{t("feesEmpty")}</p>}
             <p className="text-xs text-fg-muted">{t("roadHint")}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("minOrder")} htmlFor="min_order" optional={t("optional")}><Input id="min_order" name="min_order" inputMode="decimal" defaultValue={settings.min_order_millimes != null ? formatTnd(settings.min_order_millimes) : ""} /></Field>

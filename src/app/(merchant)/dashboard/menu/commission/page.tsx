@@ -13,8 +13,8 @@ import { RefundButton } from "./refund-button";
 
 export type Statement = {
   ok: boolean; month: string; completed: number; pickup: number; delivered: number; failed: number; food: number; delivery_fees: number;
-  commission: number; failed_loss: number; vayro_loss: number; merchant_loss: number; net: number; driver_fee_share: number; restaurant_fee_share: number;
-  orders: { id: string; number: number; kind: "pickup" | "delivery"; status: string; closed_at: string; customer_name: string; food: number; fee: number; driver_fee: number; restaurant_fee: number; commission: number; vayro_loss: number; fail_reason: string | null; driver_refund: number; refunded: boolean }[];
+  commission: number; failed_loss: number; vayro_loss: number; merchant_loss: number; net: number; driver_fee_share: number; driver_refunds: number; driver_compensation: number; owed_to_drivers: number; owed_to_drivers_open: number;
+  orders: { id: string; number: number; kind: "pickup" | "delivery"; status: string; closed_at: string; customer_name: string; food: number; fee: number; driver_fee: number; compensation: number; commission: number; vayro_loss: number; fail_reason: string | null; driver_refund: number; refunded: boolean }[];
 };
 
 /** VAYRO's commission on online orders (10 % of the food of completed orders) minus its half of failed deliveries. */
@@ -48,8 +48,12 @@ export default async function MenuCommissionPage({ searchParams }: { searchParam
           <div className="flex justify-between"><span>{t("commissionLine")}</span><span dir="ltr" className="font-medium">{formatTND(s.commission)}</span></div>
           <div className="flex justify-between"><span>{t("lossLine", { total: formatTND(s.failed_loss) })}</span><span dir="ltr" className="font-medium">− {formatTND(s.vayro_loss)}</span></div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-semibold"><span>{s.net >= 0 ? t("netDue") : t("netCredit")}</span><span dir="ltr" data-testid="statement-net">{formatTND(Math.abs(s.net))}</span></div>
-          <div className="flex justify-between border-t border-dashed border-border pt-2 text-fg-muted" data-testid="restaurant-fee-share"><span>{t("restaurantFeeLine")}</span><span dir="ltr" className="font-medium">{formatTND(s.restaurant_fee_share ?? 0)}</span></div>
-          <p className="text-xs text-fg-muted">{t("restaurantFeeHint")}</p>
+          <div className="space-y-1 border-t border-dashed border-border pt-2 text-fg-muted" data-testid="owed-to-drivers">
+            <div className="flex justify-between"><span>{t("driverRefundLine")}</span><span dir="ltr" className="font-medium">{formatTND(s.driver_refunds ?? 0)}</span></div>
+            <div className="flex justify-between" data-testid="driver-compensation"><span>{t("compensationLine")}</span><span dir="ltr" className="font-medium">{formatTND(s.driver_compensation ?? 0)}</span></div>
+            <div className="flex justify-between font-medium text-fg"><span>{t("owedDriversLine")}</span><span dir="ltr">{formatTND(s.owed_to_drivers ?? 0)}</span></div>
+          </div>
+          <p className="text-xs text-fg-muted">{t("driversHint")}</p>
           <p className="text-xs text-fg-muted">{t("tableNote")}</p>
         </CardContent>
       </Card>
@@ -68,8 +72,8 @@ export default async function MenuCommissionPage({ searchParams }: { searchParam
                   <span className="text-end">
                     <span dir="ltr" className="block font-medium">{formatTND(o.food)}</span>
                     <span dir="ltr" className="block text-xs text-fg-muted">{o.status === "failed" ? `${t("vayroShare")} ${formatTND(o.vayro_loss)}` : `${t("commissionShort")} ${formatTND(o.commission)}`}</span>
-                    {o.restaurant_fee > 0 && <span dir="ltr" className="block text-xs text-fg-muted">{t("restaurantFeeShort")} {formatTND(o.restaurant_fee)}</span>}
-                    {o.status === "failed" && o.driver_refund > 0 && <RefundButton id={o.id} refunded={o.refunded} amount={formatTND(o.driver_refund)} />}
+                    {o.compensation > 0 && <span dir="ltr" className="block text-xs text-fg-muted">{t("compensationShort")} {formatTND(o.compensation)}</span>}
+                    {o.status === "failed" && o.driver_refund > 0 && <RefundButton id={o.id} refunded={o.refunded} amount={formatTND(o.driver_refund + (o.compensation ?? 0))} />}
                   </span>
                 </li>
               ))}

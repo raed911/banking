@@ -24,7 +24,7 @@ begin
   assert (r ->> 'ok')::boolean, 'FAIL: settings ' || r::text;
   select id into v_role from public.roles where merchant_id = m1 and key = 'driver';
   assert v_role is not null and (select permissions from public.roles where id = v_role) = array['deliveries.drive'], 'FAIL: driver role';
-  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815,"max_km":99}');
+  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815,"base_fee":3000,"base_km":3,"per_km":500,"max_km":99}');
   assert r ->> 'error' = 'validation', 'FAIL: radius above 50 km accepted ' || r::text;
 
   perform set_config('role', 'postgres', true);

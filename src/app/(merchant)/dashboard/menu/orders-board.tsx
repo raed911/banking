@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { closeCall, payTable, setOrderStatus } from "@/features/menu/actions";
 import { assignDriver, setOnlineStatus } from "@/features/menu/online-actions";
 import { formatTnd, nextStatus, openTables, pickText, tableBill, type I18nText, type OrderStatus } from "@/lib/menu/core";
-import { FAIL_REASONS, ONLINE_OPEN, feeShares, nextOnlineStatus, type OnlineKind, type OnlineStatus, type OrderKind } from "@/lib/menu/delivery";
+import { FAIL_REASONS, ONLINE_OPEN, nextOnlineStatus, type OnlineKind, type OnlineStatus, type OrderKind } from "@/lib/menu/delivery";
 import { LiveMap, type MapPin } from "@/components/maps";
 
 type Item = { dish_key: string; name: I18nText; qty: number; unit_price_millimes: number; options: { name: I18nText }[]; position: number };
@@ -198,7 +198,7 @@ export function OrdersBoard({ merchantId, orderingEnabled, online, store }: { me
           <span>{t(`board.online.statuses.${st}`)}</span>
           <span className="font-medium text-fg" dir="ltr">{money(o.total_millimes)}{o.delivery_fee_millimes > 0 && <span className="ms-1 font-normal text-fg-muted">({t("board.online.feeIncl", { fee: formatTnd(o.delivery_fee_millimes) })})</span>}</span>
         </div>
-        {o.delivery_fee_millimes > 0 && st !== "failed" && (() => { const sh = feeShares(o.delivery_fee_millimes); return <p className="mt-1 text-end text-xs text-fg-muted" data-testid="fee-split">{t("board.online.feeSplit", { driver: formatTnd(sh.driver), resto: formatTnd(sh.restaurant) })}</p>; })()}
+        {o.delivery_fee_millimes > 0 && st !== "failed" && <p className="mt-1 text-end text-xs text-fg-muted" data-testid="fee-split">{t("board.online.feeDriver", { fee: formatTnd(o.delivery_fee_millimes) })}</p>}
         {canAssign && (
           <select aria-label={t("board.online.assign")} data-testid="assign-driver" className="mt-3 h-9 w-full rounded-lg border border-border-strong bg-surface px-2 text-sm" disabled={pending}
             value={o.driver_id ?? ""} onChange={(e) => run(assignDriver(o.id, e.target.value || null))}>

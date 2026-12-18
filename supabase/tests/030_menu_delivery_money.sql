@@ -1,5 +1,6 @@
--- Menu online, delivery fee split (0095): a delivered order's fee is half the driver's, half the restaurant's; a failed or
--- pickup order shares nothing; the statement shows the restaurant's part apart from VAYRO's net. (Replays 029's flow.)
+-- Menu online, delivery money (0096, owner's rules): a delivered order's fee is all the driver's; a failed one pays no fee and
+-- the restaurant gives the driver half of it on top of the food refund; delivery prices start empty and must be filled before
+-- delivery can be switched on. (Replays 029's flow.)
 do $$
 declare ua uuid := gen_random_uuid(); ub uuid := gen_random_uuid(); uc uuid := gen_random_uuid(); m1 uuid; slug1 text; r jsonb; v_role uuid;
   od uuid; op uuid; ofl uuid; tok text; n int; v_month date := (now() at time zone 'Africa/Tunis')::date;
@@ -16,6 +17,20 @@ begin
   insert into public.menu_dishes (merchant_id, key, category, name, price_millimes) values
     (m1, 'pizza', 'mains', '{"fr":"Pizza"}', 20000), (m1, 'tea', 'drinks', '{"fr":"Thé"}', 3000);
 
+  -- delivery prices start empty: no delivery until the restaurant fills them in
+  assert (select row(delivery_base_fee_millimes, delivery_base_km, delivery_per_km_millimes)::text from public.menu_settings where merchant_id = m1) = '(,,)',
+    'FAIL: fee fields not empty';
+  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815}');
+  assert r ->> 'error' = 'delivery_fees_required', 'FAIL: delivery without prices ' || r::text;
+  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815,"base_fee":3000,"base_km":3}');
+  assert r ->> 'error' = 'delivery_fees_required', 'FAIL: delivery without per km ' || r::text;
+  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":false,"store_lat":36.8065,"store_lng":10.1815}');
+  assert (r ->> 'ok')::boolean, 'FAIL: pickup only without prices ' || r::text;
+  perform set_config('role', 'service_role', true);
+  r := public.menu_public(slug1);
+  assert (r -> 'online' ->> 'delivery')::boolean = false and (r -> 'online' ->> 'pickup')::boolean, 'FAIL: public delivery without prices ' || r::text;
+  perform set_config('role', 'authenticated', true);
+
   -- delivery needs the restaurant's pin; then the "Livreur" role exists
   r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true}');
   assert r ->> 'error' = 'store_location_required', 'FAIL: delivery without pin ' || r::text;
@@ -24,7 +39,7 @@ begin
   assert (r ->> 'ok')::boolean, 'FAIL: settings ' || r::text;
   select id into v_role from public.roles where merchant_id = m1 and key = 'driver';
   assert v_role is not null and (select permissions from public.roles where id = v_role) = array['deliveries.drive'], 'FAIL: driver role';
-  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815,"max_km":99}');
+  r := public.menu_save_online_settings(m1, '{"online_enabled":true,"pickup_enabled":true,"delivery_enabled":true,"store_lat":36.8065,"store_lng":10.1815,"base_fee":3000,"base_km":3,"per_km":500,"max_km":99}');
   assert r ->> 'error' = 'validation', 'FAIL: radius above 50 km accepted ' || r::text;
 
   perform set_config('role', 'postgres', true);
@@ -107,8 +122,8 @@ begin
   assert n = 0, 'FAIL: driver reads the orders table';
   r := public.menu_driver_board(m1);
   assert (r ->> 'ok')::boolean and jsonb_array_length(r -> 'orders') = 2, 'FAIL: driver board ' || r::text;
-  assert (select count(*) from jsonb_array_elements(r -> 'orders') e where e ->> 'id' = od::text and (e ->> 'driver_fee')::bigint = 3350
-    and (e ->> 'restaurant_fee')::bigint = 3350) = 1, 'FAIL: driver board fee shares ' || r::text;
+  assert (select count(*) from jsonb_array_elements(r -> 'orders') e where e ->> 'id' = od::text and (e ->> 'driver_fee')::bigint = 6700
+    and (e ->> 'half_fee')::bigint = 3350) = 1, 'FAIL: driver board fee ' || r::text;
   r := public.menu_online_set_status(od, 'preparing');
   assert r ->> 'error' = 'forbidden', 'FAIL: driver moved like staff ' || r::text;
   r := public.menu_driver_claim(od);
@@ -130,9 +145,9 @@ begin
   assert (select commission_millimes from public.menu_orders where id = od) = 4300 and (select collected_millimes from public.menu_orders where id = od) = 49700,
     'FAIL: delivery commission on food only';
   assert not exists (select 1 from public.menu_driver_positions where order_id = od), 'FAIL: position kept after delivery';
-  assert (select row(driver_fee_share_millimes, restaurant_fee_share_millimes)::text from public.menu_orders where id = od) = '(3350,3350)',
-    'FAIL: delivered fee split';
-  assert (select row(driver_fee_share_millimes, restaurant_fee_share_millimes)::text from public.menu_orders where id = op) = '(0,0)', 'FAIL: pickup fee share';
+  assert (select row(driver_fee_share_millimes, driver_compensation_millimes)::text from public.menu_orders where id = od) = '(6700,0)',
+    'FAIL: delivered fee is the driver''s';
+  assert (select row(driver_fee_share_millimes, driver_compensation_millimes)::text from public.menu_orders where id = op) = '(0,0)', 'FAIL: pickup fee share';
 
   -- a failed delivery: no commission, the food is lost half / half, the driver gets his money back
   perform set_config('role', 'authenticated', true);
@@ -145,7 +160,8 @@ begin
   perform set_config('role', 'postgres', true);
   assert (select row(commission_millimes, failed_loss_millimes, vayro_loss_millimes, merchant_loss_millimes, driver_refund_millimes)::text from public.menu_orders where id = ofl)
     = '(0,20000,10000,10000,20000)', 'FAIL: failed money';
-  assert (select row(driver_fee_share_millimes, restaurant_fee_share_millimes)::text from public.menu_orders where id = ofl) = '(0,0)', 'FAIL: failed fee share';
+  assert (select row(delivery_fee_millimes, driver_fee_share_millimes, driver_compensation_millimes, collected_millimes)::text from public.menu_orders where id = ofl)
+    = '(3000,1500,1500,0)', 'FAIL: failed: restaurant pays the driver half the fee';
 
   -- statement: commission 2 000 + 4 300, VAYRO's share of the loss 10 000 → net -3 700
   perform set_config('role', 'authenticated', true);
@@ -153,8 +169,9 @@ begin
   r := public.menu_online_statement(m1, v_month);
   assert (r ->> 'completed')::int = 2 and (r ->> 'failed')::int = 1 and (r ->> 'commission')::bigint = 6300 and (r ->> 'vayro_loss')::bigint = 10000
      and (r ->> 'net')::bigint = -3700 and jsonb_array_length(r -> 'orders') = 3, 'FAIL: statement ' || r::text;
-  assert (r ->> 'restaurant_fee_share')::bigint = 3350 and (r ->> 'driver_fee_share')::bigint = 3350
-    and (select count(*) from jsonb_array_elements(r -> 'orders') e where (e ->> 'restaurant_fee')::bigint = 3350) = 1, 'FAIL: statement fee shares ' || r::text;
+  assert (r ->> 'driver_fee_share')::bigint = 8200 and (r ->> 'driver_compensation')::bigint = 1500 and (r ->> 'driver_refunds')::bigint = 20000
+    and (r ->> 'owed_to_drivers')::bigint = 21500 and (r ->> 'owed_to_drivers_open')::bigint = 21500 and not (r ? 'restaurant_fee_share')
+    and (select count(*) from jsonb_array_elements(r -> 'orders') e where (e ->> 'compensation')::bigint = 1500) = 1, 'FAIL: statement driver money ' || r::text;
   r := public.menu_mark_driver_refunded(ofl);
   assert (r ->> 'ok')::boolean, 'FAIL: refund ' || r::text;
 

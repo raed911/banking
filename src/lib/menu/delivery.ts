@@ -23,7 +23,6 @@ export const ROAD_FACTOR = 1.3;
 export const COMMISSION_RATE = 0.1;
 
 export type DeliveryFees = { baseFee: number; baseKm: number; perKm: number; maxKm: number };
-export const DEFAULT_FEES: DeliveryFees = { baseFee: 3000, baseKm: 3, perKm: 500, maxKm: 10 };
 
 export type LatLng = { lat: number; lng: number };
 
@@ -82,27 +81,29 @@ export function trackingSteps(kind: OnlineKind): OnlineStatus[] {
   return kind === "pickup" ? ["new", "accepted", "preparing", "ready", "picked_up"] : ["new", "accepted", "preparing", "out_for_delivery", "delivered"];
 }
 
-export type Settlement = { commission: number; collected: number; failedLoss: number; vayroLoss: number; merchantLoss: number; driverRefund: number; driverFee: number; restaurantFee: number };
+export type Settlement = { commission: number; collected: number; failedLoss: number; vayroLoss: number; merchantLoss: number; driverRefund: number; driverFee: number; driverCompensation: number };
 
-/** The delivery fee is shared 50/50: the driver keeps half (rounded down to 0.010 DT), the restaurant gets the rest. */
-export function feeShares(fee: number): { driver: number; restaurant: number } {
-  const driver = Math.floor(Math.max(0, fee) / 20) * 10;
-  return { driver, restaurant: Math.max(0, fee) - driver };
+/** Half a delivery fee, rounded down to 0.010 DT: what the restaurant gives the driver when a delivery fails. */
+export const halfFee = (fee: number) => Math.floor(Math.max(0, fee) / 20) * 10;
+
+/** True once the restaurant has filled in its own delivery prices (there are no defaults). */
+export function feesComplete(f: { baseFee: number | null | undefined; baseKm: number | null | undefined; perKm: number | null | undefined }) {
+  return [f.baseFee, f.baseKm, f.perKm].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0);
 }
 
 /**
  * The money of a closed online order (mirror of private.menu_online_apply). Completed: commission on the food only; a delivered
- * order's fee is split half driver / half restaurant. Failed delivery: no fee, the food is lost half VAYRO / half restaurant,
- * and the restaurant gives the driver back what he paid.
+ * order's whole fee is the driver's. Failed delivery: no fee was paid, the restaurant refunds the driver's food money and gives
+ * him half the fee; the food loss is half VAYRO, half restaurant.
  */
 export function settle(outcome: "picked_up" | "delivered" | "failed" | "rejected" | "cancelled", food: number, fee: number, rate = COMMISSION_RATE): Settlement {
-  const none = { commission: 0, collected: 0, failedLoss: 0, vayroLoss: 0, merchantLoss: 0, driverRefund: 0, driverFee: 0, restaurantFee: 0 };
+  const none = { commission: 0, collected: 0, failedLoss: 0, vayroLoss: 0, merchantLoss: 0, driverRefund: 0, driverFee: 0, driverCompensation: 0 };
   if (outcome === "picked_up") return { ...none, commission: Math.round(food * rate), collected: food };
-  if (outcome === "delivered") {
-    const shares = feeShares(fee);
-    return { ...none, commission: Math.round(food * rate), collected: food + fee, driverFee: shares.driver, restaurantFee: shares.restaurant };
+  if (outcome === "delivered") return { ...none, commission: Math.round(food * rate), collected: food + fee, driverFee: fee };
+  if (outcome === "failed") {
+    const vayro = Math.floor(food / 2), half = halfFee(fee);
+    return { ...none, failedLoss: food, vayroLoss: vayro, merchantLoss: food - vayro, driverRefund: food, driverFee: half, driverCompensation: half };
   }
-  if (outcome === "failed") { const vayro = Math.floor(food / 2); return { ...none, failedLoss: food, vayroLoss: vayro, merchantLoss: food - vayro, driverRefund: food }; }
   return none;
 }
 
