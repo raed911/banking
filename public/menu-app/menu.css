@@ -408,3 +408,4 @@ textarea::placeholder { color: var(--muted); }
 .trk .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 1.8s infinite; }
 .trk .langs button { height: 32px; min-width: 36px; padding: 0 8px; border-radius: 10px; font-size: 13px; color: var(--muted); }
 .trk .langs button.on { color: var(--ink); background: var(--chip); }
+.trk a.btn { text-decoration: none; }
