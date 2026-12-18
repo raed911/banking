@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 type Item = { name: I18nText; qty: number; options: { name: I18nText }[] };
 type Delivery = {
   id: string; number: number; status: string; mine: boolean; created_at: string; customer_name: string; customer_phone: string; address: string | null;
-  address_notes: string | null; notes: string | null; lat: number; lng: number; km: number | null; food: number; fee: number; total: number;
+  address_notes: string | null; notes: string | null; lat: number; lng: number; km: number | null; food: number; fee: number; total: number; driver_fee: number; restaurant_fee: number;
   fail_reason: string | null; closed_at: string | null; driver_refund: number; refunded: boolean; items: Item[];
 };
 type Board = { ok: boolean; error?: string; merchant: { name: string; phone: string | null }; store: { lat: number; lng: number } | null; orders: Delivery[] };
@@ -107,8 +107,9 @@ export function DriverApp({ merchantId, merchantName, driverOnly }: { merchantId
         <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-surface-muted p-3 text-center text-xs">
           <div><span className="block text-fg-muted">{t("payRestaurant")}</span><b className="text-sm" dir="ltr">{money(o.food)}</b></div>
           <div><span className="block text-fg-muted">{t("collect")}</span><b className="text-sm" dir="ltr">{money(o.total)}</b></div>
-          <div><span className="block text-fg-muted">{t("yourFee")}</span><b className="text-sm" dir="ltr">{money(o.fee)}</b></div>
+          <div><span className="block text-fg-muted">{t("yourFee")}</span><b className="text-sm" dir="ltr" data-testid="driver-share">{money(o.driver_fee)}</b></div>
         </div>
+        {o.status !== "failed" && <p className="mt-2 text-xs text-fg-muted" data-testid="hand-restaurant">{t("handRestaurant", { food: money(o.food), fee: money(o.restaurant_fee) })}</p>}
 
         {isActive && (
           <>
@@ -134,7 +135,7 @@ export function DriverApp({ merchantId, merchantName, driverOnly }: { merchantId
           )}
           {o.mine && o.status === "out_for_delivery" && failing !== o.id && (
             <div className="grid grid-cols-[1fr_auto] gap-2">
-              <Button disabled={pending} data-testid="delivered-btn" onClick={() => { if (confirm(t("deliveredConfirm", { total: money(o.total) }))) act(driverSetStatus(o.id, "delivered"), t("deliveredDone")); }}><Check />{t("delivered", { total: money(o.total) })}</Button>
+              <Button disabled={pending} data-testid="delivered-btn" onClick={() => { if (confirm(t("deliveredConfirm", { total: money(o.total), mine: money(o.driver_fee), resto: money(o.restaurant_fee) }))) act(driverSetStatus(o.id, "delivered"), t("deliveredDone")); }}><Check />{t("delivered", { total: money(o.total) })}</Button>
               <Button variant="secondary" disabled={pending} data-testid="failed-btn" onClick={() => setFailing(o.id)}><X />{t("failed")}</Button>
             </div>
           )}

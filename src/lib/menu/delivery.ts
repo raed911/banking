@@ -82,15 +82,26 @@ export function trackingSteps(kind: OnlineKind): OnlineStatus[] {
   return kind === "pickup" ? ["new", "accepted", "preparing", "ready", "picked_up"] : ["new", "accepted", "preparing", "out_for_delivery", "delivered"];
 }
 
-export type Settlement = { commission: number; collected: number; failedLoss: number; vayroLoss: number; merchantLoss: number; driverRefund: number };
+export type Settlement = { commission: number; collected: number; failedLoss: number; vayroLoss: number; merchantLoss: number; driverRefund: number; driverFee: number; restaurantFee: number };
+
+/** The delivery fee is shared 50/50: the driver keeps half (rounded down to 0.010 DT), the restaurant gets the rest. */
+export function feeShares(fee: number): { driver: number; restaurant: number } {
+  const driver = Math.floor(Math.max(0, fee) / 20) * 10;
+  return { driver, restaurant: Math.max(0, fee) - driver };
+}
 
 /**
- * The money of a closed online order (mirror of private.menu_online_apply). Completed: commission on the food only.
- * Failed delivery: the food is lost, half for VAYRO, half for the restaurant; the restaurant gives the driver back what he paid.
+ * The money of a closed online order (mirror of private.menu_online_apply). Completed: commission on the food only; a delivered
+ * order's fee is split half driver / half restaurant. Failed delivery: no fee, the food is lost half VAYRO / half restaurant,
+ * and the restaurant gives the driver back what he paid.
  */
 export function settle(outcome: "picked_up" | "delivered" | "failed" | "rejected" | "cancelled", food: number, fee: number, rate = COMMISSION_RATE): Settlement {
-  const none = { commission: 0, collected: 0, failedLoss: 0, vayroLoss: 0, merchantLoss: 0, driverRefund: 0 };
-  if (outcome === "picked_up" || outcome === "delivered") return { ...none, commission: Math.round(food * rate), collected: food + (outcome === "delivered" ? fee : 0) };
+  const none = { commission: 0, collected: 0, failedLoss: 0, vayroLoss: 0, merchantLoss: 0, driverRefund: 0, driverFee: 0, restaurantFee: 0 };
+  if (outcome === "picked_up") return { ...none, commission: Math.round(food * rate), collected: food };
+  if (outcome === "delivered") {
+    const shares = feeShares(fee);
+    return { ...none, commission: Math.round(food * rate), collected: food + fee, driverFee: shares.driver, restaurantFee: shares.restaurant };
+  }
   if (outcome === "failed") { const vayro = Math.floor(food / 2); return { ...none, failedLoss: food, vayroLoss: vayro, merchantLoss: food - vayro, driverRefund: food }; }
   return none;
 }

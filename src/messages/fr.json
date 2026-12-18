@@ -3603,7 +3603,8 @@
           "not_paid": "Client n'a pas payé",
           "wrong_address": "Adresse introuvable",
           "other": "Autre"
-        }
+        },
+        "feeSplit": "Livraison : livreur {driver} · restaurant {resto}"
       }
     },
     "dishes": {
@@ -3870,7 +3871,7 @@
       "inviteHint": "Il ouvre le lien, crée son compte, puis va sur « Mes livraisons ».",
       "moneyTitle": "Comment fonctionne l'argent",
       "money1": "Paiement en espèces : le livreur paie les plats au restaurant quand il récupère la commande, puis encaisse plats + livraison chez le client.",
-      "money2": "Les frais de livraison reviennent au livreur.",
+      "money2": "Les frais de livraison sont partagés 50/50 : le livreur garde la moitié et remet l’autre moitié au restaurant. Si la livraison échoue, aucun frais n’est encaissé.",
       "money3": "Si le client ne prend pas ou ne paie pas : le restaurant rembourse les plats au livreur, et la perte des plats est partagée 50/50 entre le restaurant et VAYRO.",
       "money4": "Commission VAYRO : 10 % des plats des commandes en ligne terminées. Les commandes à table restent sans commission."
     },
@@ -3903,7 +3904,10 @@
         "not_paid": "Client n'a pas payé",
         "wrong_address": "Adresse introuvable",
         "other": "Autre"
-      }
+      },
+      "restaurantFeeLine": "Part livraison du restaurant",
+      "restaurantFeeHint": "Moitié des frais des livraisons réussies, remise par le livreur. Informatif : hors calcul VAYRO.",
+      "restaurantFeeShort": "Part livraison"
     }
   },
   "driver": {
@@ -3920,7 +3924,7 @@
     "pinOnly": "Position sur la carte",
     "payRestaurant": "À payer au resto",
     "collect": "À encaisser",
-    "yourFee": "Votre livraison",
+    "yourFee": "Votre part",
     "call": "Appeler",
     "callRestaurant": "Appeler le restaurant",
     "claim": "Je prends cette livraison",
@@ -3930,7 +3934,7 @@
     "pickupConfirm": "Vous avez payé {food} au restaurant et récupéré la commande ?",
     "onTheWay": "En route ! Votre position est partagée avec le client.",
     "delivered": "Livrée · {total} encaissés",
-    "deliveredConfirm": "Commande remise et {total} encaissés ?",
+    "deliveredConfirm": "Commande remise et {total} encaissés ? Gardez {mine}, remettez {resto} au restaurant.",
     "deliveredDone": "Bravo, livraison terminée",
     "failed": "Échec",
     "failTitle": "Pourquoi la livraison n'a pas pu se faire ?",
@@ -3970,6 +3974,7 @@
       "not_allowed": "Pas possible maintenant.",
       "reason_required": "Choisissez une raison.",
       "validation": "Vérifiez les champs."
-    }
+    },
+    "handRestaurant": "À remettre au restaurant : repas {food} (déjà payé au retrait) + {fee} (moitié de la livraison) après la livraison."
   }
 }

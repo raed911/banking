@@ -3603,7 +3603,8 @@
           "not_paid": "Customer did not pay",
           "wrong_address": "Address not found",
           "other": "Other"
-        }
+        },
+        "feeSplit": "Delivery: driver {driver} · restaurant {resto}"
       }
     },
     "dishes": {
@@ -3870,7 +3871,7 @@
       "inviteHint": "They open the link, create their account, then go to “My deliveries”.",
       "moneyTitle": "How the money works",
       "money1": "Cash payment: the driver pays the restaurant for the food when picking up, then collects food + delivery from the customer.",
-      "money2": "The delivery fee goes to the driver.",
+      "money2": "The delivery fee is split 50/50: the driver keeps half and hands the other half to the restaurant. If the delivery fails, no fee is collected.",
       "money3": "If the customer does not take or pay: the restaurant refunds the food to the driver, and the food loss is shared 50/50 between the restaurant and VAYRO.",
       "money4": "VAYRO commission: 10% of the food of completed online orders. Table orders stay commission-free."
     },
@@ -3903,7 +3904,10 @@
         "not_paid": "Customer did not pay",
         "wrong_address": "Address not found",
         "other": "Other"
-      }
+      },
+      "restaurantFeeLine": "Restaurant delivery share",
+      "restaurantFeeHint": "Half the fee of completed deliveries, handed over by the driver. For information: not part of the VAYRO total.",
+      "restaurantFeeShort": "Delivery share"
     }
   },
   "driver": {
@@ -3920,7 +3924,7 @@
     "pinOnly": "Location on the map",
     "payRestaurant": "Pay restaurant",
     "collect": "Collect",
-    "yourFee": "Your delivery",
+    "yourFee": "Your share",
     "call": "Call",
     "callRestaurant": "Call the restaurant",
     "claim": "I'll take this delivery",
@@ -3930,7 +3934,7 @@
     "pickupConfirm": "Did you pay {food} to the restaurant and pick up the order?",
     "onTheWay": "On your way! Your location is shared with the customer.",
     "delivered": "Delivered · {total} collected",
-    "deliveredConfirm": "Order handed over and {total} collected?",
+    "deliveredConfirm": "Order handed over and {total} collected? Keep {mine}, hand {resto} to the restaurant.",
     "deliveredDone": "Well done, delivery completed",
     "failed": "Failed",
     "failTitle": "Why could the delivery not be made?",
@@ -3970,6 +3974,7 @@
       "not_allowed": "Not possible now.",
       "reason_required": "Choose a reason.",
       "validation": "Check the fields."
-    }
+    },
+    "handRestaurant": "Hand to the restaurant: food {food} (already paid at pickup) + {fee} (half the delivery) after delivering."
   }
 }

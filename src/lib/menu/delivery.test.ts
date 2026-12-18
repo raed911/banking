@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_FEES, canOnlineMoveTo, deliveryFee, haversineKm, monthStart, navLinks, nextOnlineStatus, onlineUrl, quote, roadKm, settle, shiftMonth,
+  DEFAULT_FEES, canOnlineMoveTo, deliveryFee, feeShares, haversineKm, monthStart, navLinks, nextOnlineStatus, onlineUrl, quote, roadKm, settle, shiftMonth,
   statementNet, trackingSteps, trackingUrl, isTrackingToken,
 } from "./delivery";
 
@@ -59,12 +59,13 @@ describe("online statuses", () => {
 
 describe("money", () => {
   it("takes 10 % of the food only, never of the delivery fee", () => {
-    expect(settle("delivered", 43000, 6700)).toMatchObject({ commission: 4300, collected: 49700, vayroLoss: 0 });
+    expect(settle("delivered", 43000, 6700)).toMatchObject({ commission: 4300, collected: 49700, vayroLoss: 0, driverFee: 3350, restaurantFee: 3350 });
+    expect(settle("picked_up", 20000, 0)).toMatchObject({ driverFee: 0, restaurantFee: 0 });
     expect(settle("picked_up", 20000, 0)).toMatchObject({ commission: 2000, collected: 20000 });
   });
 
   it("shares a failed delivery's food 50/50 and gives the driver his money back", () => {
-    expect(settle("failed", 20000, 3000)).toEqual({ commission: 0, collected: 0, failedLoss: 20000, vayroLoss: 10000, merchantLoss: 10000, driverRefund: 20000 });
+    expect(settle("failed", 20000, 3000)).toEqual({ commission: 0, collected: 0, failedLoss: 20000, vayroLoss: 10000, merchantLoss: 10000, driverRefund: 20000, driverFee: 0, restaurantFee: 0 });
     expect(settle("failed", 12345, 3000)).toMatchObject({ vayroLoss: 6172, merchantLoss: 6173 });
     expect(settle("rejected", 20000, 3000).commission).toBe(0);
   });
@@ -94,5 +95,12 @@ describe("links", () => {
     expect(monthStart("2026-13", new Date("2026-03-15T12:00:00Z"))).toBe("2026-03-01");
     expect(shiftMonth("2026-12-01", 1)).toBe("2027-01");
     expect(shiftMonth("2026-01-01", -1)).toBe("2025-12");
+  });
+
+  it("splits the delivery fee 50/50, the rounding remainder to the restaurant", () => {
+    expect(feeShares(6700)).toEqual({ driver: 3350, restaurant: 3350 });
+    expect(feeShares(3700)).toEqual({ driver: 1850, restaurant: 1850 });
+    expect(feeShares(3010)).toEqual({ driver: 1500, restaurant: 1510 });
+    expect(feeShares(0)).toEqual({ driver: 0, restaurant: 0 });
   });
 });
