@@ -133,7 +133,8 @@
       "assistant": "Assistant IA",
       "reviews": "Avis clients",
       "giftCards": "Cartes cadeaux",
-      "tableMenu": "Menu & commandes"
+      "tableMenu": "Menu & commandes",
+      "driver": "Mes livraisons"
     },
     "user": {
       "account": "Mon compte",
@@ -845,7 +846,8 @@
       "partners": "Partenaires",
       "sales": "Commerciaux",
       "studio": "Studio",
-      "igSales": "Assistant Instagram"
+      "igSales": "Assistant Instagram",
+      "menuCommissions": "Commissions menu"
     },
     "overview": {
       "title": "Plateforme VAYRO",
@@ -1551,6 +1553,24 @@
           "generic": "Une erreur est survenue."
         }
       }
+    },
+    "menuCommissions": {
+      "title": "Commissions des commandes en ligne",
+      "subtitle": "10 % du montant des plats des commandes en ligne terminées (retrait et livraison), moins la moitié VAYRO des livraisons échouées. Les commandes à table n'ont pas de commission.",
+      "commission": "Commission",
+      "vayroLoss": "Part VAYRO des pertes",
+      "net": "Net dû à VAYRO",
+      "merchants": "Commerces",
+      "empty": "Aucune commande en ligne terminée ce mois-ci.",
+      "cols": {
+        "merchant": "Commerce",
+        "completed": "Terminées",
+        "failed": "Échecs",
+        "food": "Plats",
+        "commission": "Commission",
+        "vayroLoss": "Part pertes",
+        "net": "Net"
+      }
     }
   },
   "billing": {
@@ -1897,7 +1917,8 @@
       "customers": "Clients",
       "insights": "Statistiques",
       "marketing": "Marketing",
-      "admin": "Administration"
+      "admin": "Administration",
+      "delivery": "Livraison"
     },
     "perms": {
       "dashboard_view": "Voir le tableau de bord",
@@ -1919,7 +1940,8 @@
       "locations_manage": "Gérer les points de vente",
       "integrations_manage": "Gérer les intégrations",
       "billing_manage": "Gérer la facturation",
-      "settings_manage": "Gérer les paramètres"
+      "settings_manage": "Gérer les paramètres",
+      "deliveries_drive": "Livrer les commandes en ligne (Livreur)"
     }
   },
   "analytics": {
@@ -3457,7 +3479,9 @@
       "dishes": "Plats",
       "tables": "Tables & QR",
       "design": "Design",
-      "guide": "Guide photo 3D"
+      "guide": "Guide photo 3D",
+      "online": "En ligne & livraison",
+      "commission": "Commission"
     },
     "setup": {
       "title": "Activez votre menu",
@@ -3479,7 +3503,16 @@
       "forbidden": "Action non autorisée.",
       "backwards": "Cette commande est déjà plus loin.",
       "already_served": "Une commande servie ne peut plus être annulée.",
-      "closed": "Cette commande est déjà clôturée."
+      "closed": "Cette commande est déjà clôturée.",
+      "store_location_required": "Placez votre restaurant sur la carte pour activer la livraison.",
+      "menu_not_set_up": "Activez d'abord le menu.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "wrong_kind": "Action impossible pour ce type de commande.",
+      "not_allowed": "Cette étape n'est pas possible maintenant.",
+      "no_driver": "Choisissez d'abord un livreur.",
+      "not_a_driver": "Cette personne n'a pas le rôle Livreur.",
+      "reason_required": "Indiquez la raison de l'échec.",
+      "not_failed": "Cette livraison n'a pas échoué."
     },
     "board": {
       "live": "En direct : les commandes arrivent tout de suite",
@@ -3525,7 +3558,53 @@
       "justNow": "à l'instant",
       "minutesAgo": "il y a {n} min",
       "orderingOff": "La commande depuis la table est désactivée : le client voit le menu sans pouvoir commander (onglet Design).",
-      "menuOff": "Le menu est hors ligne (onglet Design)."
+      "menuOff": "Le menu est hors ligne (onglet Design).",
+      "colReady": "Servies · prêtes · en route",
+      "online": {
+        "delivery": "Livraison",
+        "pickup": "À emporter",
+        "driver": "Livreur",
+        "pinOnly": "Position sur la carte",
+        "feeIncl": "dont livraison {fee}",
+        "assign": "Livreur",
+        "noDriver": "Choisir un livreur",
+        "noDrivers": "Aucun livreur (onglet En ligne)",
+        "sharing": "position en direct",
+        "accept": "Accepter",
+        "reject": "Refuser",
+        "rejectPrompt": "Raison du refus (le client la voit, facultatif) :",
+        "failed": "Échec",
+        "failPrompt": "Pourquoi la livraison a échoué ? Tapez le numéro :",
+        "needDriver": "Choisissez d'abord un livreur",
+        "mapTitle": "Livraisons en route",
+        "next": {
+          "accepted": "Accepter",
+          "preparing": "En cuisine",
+          "ready": "Prête",
+          "picked_up": "Récupérée par le client",
+          "out_for_delivery": "Partie en livraison",
+          "delivered": "Livrée"
+        },
+        "statuses": {
+          "new": "Nouvelle",
+          "accepted": "Acceptée",
+          "preparing": "En cuisine",
+          "ready": "Prête",
+          "out_for_delivery": "En livraison",
+          "picked_up": "Récupérée",
+          "delivered": "Livrée",
+          "rejected": "Refusée",
+          "cancelled": "Annulée",
+          "failed": "Échec de livraison"
+        },
+        "reasons": {
+          "no_answer": "Client injoignable",
+          "refused": "Client a refusé la commande",
+          "not_paid": "Client n'a pas payé",
+          "wrong_address": "Adresse introuvable",
+          "other": "Autre"
+        }
+      }
     },
     "dishes": {
       "new": "Nouveau plat",
@@ -3744,6 +3823,153 @@
       "after": "Une fois le modèle 3D prêt, il s'ajoute au plat dans l'onglet Plats (Modèle 3D → Mon fichier).",
       "print": "Imprimer le guide",
       "figure": "Les numéros sont les tours. Le téléphone vise toujours le plat."
+    },
+    "online": {
+      "linkTitle": "Votre lien de commande en ligne",
+      "linkHint": "Mettez-le dans la bio Instagram, sur Facebook ou WhatsApp : le client commande de chez lui, à emporter ou en livraison.",
+      "copy": "Copier",
+      "copied": "Lien copié",
+      "open": "Ouvrir",
+      "downloadQr": "QR à imprimer",
+      "offHint": "La commande en ligne est désactivée : le client voit le menu sans pouvoir commander.",
+      "enable": "Commande en ligne",
+      "enableHint": "Le lien accepte les commandes.",
+      "pickup": "À emporter",
+      "pickupHint": "Le client passe récupérer sa commande.",
+      "delivery": "Livraison",
+      "deliveryHint": "Vos livreurs livrent dans le rayon choisi.",
+      "storeTitle": "Position du restaurant",
+      "storeHint": "Touchez la carte ou glissez le repère sur votre porte : les frais de livraison partent d'ici.",
+      "useLocation": "Utiliser « {name} »",
+      "useMyPosition": "Ma position",
+      "locateFailed": "Position introuvable : placez-la sur la carte.",
+      "noPin": "Pas encore placé",
+      "feesTitle": "Frais de livraison",
+      "feesHint": "Payés par le client au livreur, en plus des plats. Aucune commission VAYRO sur ces frais.",
+      "baseFee": "Prix de base (DT)",
+      "baseKm": "Inclus jusqu'à (km)",
+      "perKm": "Par km en plus (DT)",
+      "maxKm": "Rayon max. (km)",
+      "maxKmHint": "À vol d'oiseau autour du restaurant.",
+      "example": "Exemple : 3 km = {a} DT · 6 km = {b} DT · 10 km = {c} DT",
+      "roadHint": "La distance est estimée : ligne droite × 1,3 (les routes ne sont pas droites).",
+      "minOrder": "Commande minimum (DT)",
+      "optional": "facultatif",
+      "phone": "Téléphone pour les clients",
+      "phoneHint": "Affiché sur la page de suivi. Par défaut, le numéro du commerce.",
+      "save": "Enregistrer",
+      "saved": "Réglages enregistrés",
+      "driversTitle": "Vos livreurs",
+      "driversHint": "Invitez vos livreurs dans l'équipe avec le rôle Livreur : ils ne voient que leurs livraisons, sur leur téléphone.",
+      "noDrivers": "Aucun livreur pour l'instant.",
+      "activeOrders": "{n, plural, =0 {disponible} one {# livraison en cours} other {# livraisons en cours}}",
+      "driverEmail": "E-mail du livreur",
+      "inviteDriver": "Inviter",
+      "invited": "Invitation créée : envoyez-lui le lien",
+      "inviteFailed": "Invitation impossible (déjà dans l'équipe ?)",
+      "inviteHint": "Il ouvre le lien, crée son compte, puis va sur « Mes livraisons ».",
+      "moneyTitle": "Comment fonctionne l'argent",
+      "money1": "Paiement en espèces : le livreur paie les plats au restaurant quand il récupère la commande, puis encaisse plats + livraison chez le client.",
+      "money2": "Les frais de livraison reviennent au livreur.",
+      "money3": "Si le client ne prend pas ou ne paie pas : le restaurant rembourse les plats au livreur, et la perte des plats est partagée 50/50 entre le restaurant et VAYRO.",
+      "money4": "Commission VAYRO : 10 % des plats des commandes en ligne terminées. Les commandes à table restent sans commission."
+    },
+    "commission": {
+      "prev": "Mois précédent",
+      "next": "Mois suivant",
+      "completed": "Commandes terminées",
+      "food": "Plats vendus en ligne",
+      "commission": "Commission VAYRO (10 %)",
+      "failed": "Livraisons échouées",
+      "summary": "Relevé du mois",
+      "summaryHint": "10 % des plats des commandes en ligne terminées, moins la moitié VAYRO des pertes de livraisons échouées.",
+      "commissionLine": "Commission (10 % des plats)",
+      "lossLine": "Part VAYRO des pertes ({total} de plats perdus)",
+      "netDue": "Net à payer à VAYRO",
+      "netCredit": "Crédit en votre faveur",
+      "tableNote": "Les commandes à table ne sont jamais commissionnées.",
+      "orders": "Commandes du mois",
+      "empty": "Aucune commande en ligne terminée ce mois-ci.",
+      "pickup": "À emporter",
+      "delivery": "Livraison",
+      "commissionShort": "commission",
+      "vayroShare": "part VAYRO",
+      "refunded": "Livreur remboursé",
+      "markRefunded": "Livreur remboursé ({amount})",
+      "error": "Une erreur est survenue.",
+      "reasons": {
+        "no_answer": "Client injoignable",
+        "refused": "Client a refusé la commande",
+        "not_paid": "Client n'a pas payé",
+        "wrong_address": "Adresse introuvable",
+        "other": "Autre"
+      }
+    }
+  },
+  "driver": {
+    "title": "Mes livraisons",
+    "back": "Retour",
+    "refresh": "Actualiser",
+    "signOut": "Se déconnecter",
+    "you": "Vous",
+    "mine": "En cours",
+    "available": "À prendre",
+    "today": "Terminées aujourd'hui",
+    "noneMine": "Aucune livraison en cours.",
+    "noneAvailable": "Rien à prendre pour l'instant.",
+    "pinOnly": "Position sur la carte",
+    "payRestaurant": "À payer au resto",
+    "collect": "À encaisser",
+    "yourFee": "Votre livraison",
+    "call": "Appeler",
+    "callRestaurant": "Appeler le restaurant",
+    "claim": "Je prends cette livraison",
+    "claimed": "Livraison prise",
+    "waitReady": "Attendez que la commande soit prête au comptoir.",
+    "pickup": "J'ai payé {food} et je pars",
+    "pickupConfirm": "Vous avez payé {food} au restaurant et récupéré la commande ?",
+    "onTheWay": "En route ! Votre position est partagée avec le client.",
+    "delivered": "Livrée · {total} encaissés",
+    "deliveredConfirm": "Commande remise et {total} encaissés ?",
+    "deliveredDone": "Bravo, livraison terminée",
+    "failed": "Échec",
+    "failTitle": "Pourquoi la livraison n'a pas pu se faire ?",
+    "failNote": "Détail (facultatif)",
+    "failMoney": "Le restaurant vous rembourse {food}. La perte est partagée entre le restaurant et VAYRO.",
+    "confirmFailed": "Confirmer l'échec",
+    "failedDone": "Échec enregistré",
+    "refundDue": "Le restaurant vous doit {food}.",
+    "refunded": "Remboursé : {food}.",
+    "sharing": "Votre position est partagée avec le client pendant la livraison.",
+    "shareStarting": "Activation de la localisation…",
+    "shareDenied": "Autorisez la localisation pour que le client vous suive.",
+    "statuses": {
+      "new": "Nouvelle",
+      "accepted": "Acceptée",
+      "preparing": "En cuisine",
+      "ready": "Prête",
+      "out_for_delivery": "En livraison",
+      "picked_up": "Récupérée",
+      "delivered": "Livrée",
+      "rejected": "Refusée",
+      "cancelled": "Annulée",
+      "failed": "Échec de livraison"
+    },
+    "reasons": {
+      "no_answer": "Client injoignable",
+      "refused": "Client a refusé la commande",
+      "not_paid": "Client n'a pas payé",
+      "wrong_address": "Adresse introuvable",
+      "other": "Autre"
+    },
+    "errors": {
+      "generic": "Une erreur est survenue.",
+      "forbidden": "Accès réservé aux livreurs de ce commerce.",
+      "taken": "Un autre livreur l'a déjà prise.",
+      "closed": "Cette commande est terminée.",
+      "not_allowed": "Pas possible maintenant.",
+      "reason_required": "Choisissez une raison.",
+      "validation": "Vérifiez les champs."
     }
   }
 }

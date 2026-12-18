@@ -7,9 +7,19 @@ import { pickText, type I18nText, type MenuTheme, MENU_THEMES } from "./core";
 export type PublicMenu = {
   merchant: { id: string; slug: string; name: string; logo_path: string | null; brand_color: string | null };
   settings: { name: I18nText; tagline: I18nText; theme: MenuTheme; currency: string; ordering: boolean };
+  online?: PublicOnline;
   tables: number[];
   dishes: Record<string, unknown>[];
 };
+
+/** Online ordering (pickup / delivery) as the phone needs it; the server recomputes every fee. */
+export type PublicOnline = {
+  enabled: boolean; pickup: boolean; delivery: boolean; store: { lat: number; lng: number } | null;
+  base_fee: number; base_km: number; per_km: number; max_km: number; min_order: number | null; phone: string | null;
+};
+
+/** Leaflet (OpenStreetMap tiles, no API key), vendored at an exact version and loaded only when a map is shown. */
+export const LEAFLET_DIR = "/menu-app/vendor/leaflet-1.9.4";
 
 const FONTS: Record<MenuTheme, string> = {
   noir: "Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Amiri:wght@400;700",
@@ -35,6 +45,10 @@ const ICONS = `<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 1
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l3 11M5.5 17 9 9h6l-3.5 8H5.5M9 9 7.6 6H5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/><circle cx="8.5" cy="7.5" r="1.3"/><circle cx="6.5" cy="12.5" r="1.3"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></symbol>`;
 
 /** Sets the design before the page paints and loads its fonts; `?theme=` previews another design, `?demo=1` adds the switcher. */
@@ -59,12 +73,13 @@ const THEME_SCRIPT = `(function () {
   window.applyTheme = function (t) { return forced ? document.documentElement.dataset.theme : set(t); };
 })();`;
 
-export function renderMenuPage(menu: PublicMenu, opts: { version: string; lang?: string }) {
+export function renderMenuPage(menu: PublicMenu, opts: { version: string; lang?: string; mode?: "table" | "online" }) {
   const theme = (MENU_THEMES as readonly string[]).includes(menu.settings.theme) ? menu.settings.theme : "noir";
   const name = pickText(menu.settings.name, opts.lang) || menu.merchant.name;
   const data = {
     slug: menu.merchant.slug, name: { fr: pickText(menu.settings.name, "fr") || menu.merchant.name, ar: pickText(menu.settings.name, "ar") || menu.merchant.name, en: pickText(menu.settings.name, "en") || menu.merchant.name },
     tagline: menu.settings.tagline, theme, currency: menu.settings.currency, ordering: menu.settings.ordering, tables: menu.tables, dishes: menu.dishes,
+    mode: opts.mode ?? "table", online: menu.online ?? null, leaflet: LEAFLET_DIR,
   };
   const v = encodeURIComponent(opts.version);
   return `<!doctype html>
@@ -139,10 +154,58 @@ export function renderMenuPage(menu: PublicMenu, opts: { version: string; lang?:
 <div class="sheet" id="cartSheet" aria-hidden="true"><div class="scrim" data-close></div><div class="panel"><div class="grab"></div><button class="icon-btn close" data-close aria-label="close"><svg class="i"><use href="#i-x"/></svg></button><div class="cart" id="cartBody"></div></div></div>
 <div class="sheet" id="doneSheet" aria-hidden="true"><div class="scrim" data-close></div><div class="panel"><div class="done" id="doneBody"></div></div></div>
 <div class="sheet" id="serviceSheet" aria-hidden="true"><div class="scrim" data-close></div><div class="panel"><div class="grab"></div><div class="service" id="serviceBody"></div></div></div>
+<div class="sheet" id="checkoutSheet" aria-hidden="true"><div class="scrim" data-close></div><div class="panel"><div class="grab"></div><button class="icon-btn close" data-close aria-label="close"><svg class="i"><use href="#i-x"/></svg></button><div class="cart checkout" id="checkoutBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="demo" id="demo" hidden></div>
 <script id="menu-data" type="application/json">${jsonForScript(data)}</script>
+<script src="/menu-app/map.js?v=${v}"></script>
 <script src="/menu-app/menu.js?v=${v}"></script>
+</body>
+</html>`;
+}
+
+/** A menu that does not exist or is offline (one page for every public menu link). */
+export function renderUnavailable() {
+  return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Menu</title></head>
+<body style="margin:0;display:grid;place-items:center;min-height:100vh;font:16px system-ui,sans-serif;background:#0b0907;color:#f3ebde;text-align:center;padding:24px">
+<div><p style="font-size:20px;margin:0 0 8px">Menu indisponible · القائمة غير متاحة · Menu unavailable</p></div></body></html>`,
+    { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+/** What the tracking page receives from menu_track (the customer's own order). */
+export type TrackData = {
+  number: number; kind: "pickup" | "delivery"; status: string; lang: string | null;
+  merchant: { name: string; slug: string; phone: string | null; theme: MenuTheme };
+  store: { lat: number; lng: number } | null; customer: { name: string; address: string | null; lat: number | null; lng: number | null };
+  food: number; fee: number; total: number; km: number | null; items: unknown[]; driver: { lat: number; lng: number; at: string } | null;
+};
+
+/** The customer's tracking page (/m/suivi/<token>): plain HTML, the script (public/menu-app/track.js) follows the order live. */
+export function renderTrackPage(token: string, data: TrackData, opts: { version: string }) {
+  const theme = (MENU_THEMES as readonly string[]).includes(data.merchant.theme) ? data.merchant.theme : "noir";
+  const lang = data.lang === "ar" || data.lang === "en" ? data.lang : "fr";
+  const v = encodeURIComponent(opts.version);
+  return `<!doctype html>
+<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="${BAR[theme]}" />
+<meta name="robots" content="noindex" />
+<title>#${data.number} · ${escapeHtml(data.merchant.name)}</title>
+<link rel="icon" href="/icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tajawal:wght@400;500;700&family=${FONTS[theme]}&display=swap" />
+<link rel="stylesheet" href="/menu-app/menu.css?v=${v}" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${ICONS}</defs></svg>
+<main class="trk" id="trk"></main>
+<div class="toast" id="toast" role="status"></div>
+<script id="track-data" type="application/json">${jsonForScript({ token, data, leaflet: LEAFLET_DIR })}</script>
+<script src="/menu-app/map.js?v=${v}"></script>
+<script src="/menu-app/track.js?v=${v}"></script>
 </body>
 </html>`;
 }

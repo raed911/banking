@@ -133,7 +133,8 @@
       "assistant": "AI assistant",
       "reviews": "Reviews",
       "giftCards": "Gift cards",
-      "tableMenu": "Menu & orders"
+      "tableMenu": "Menu & orders",
+      "driver": "My deliveries"
     },
     "user": {
       "account": "My account",
@@ -845,7 +846,8 @@
       "partners": "Partners",
       "sales": "Sales team",
       "studio": "Studio",
-      "igSales": "Instagram sales"
+      "igSales": "Instagram sales",
+      "menuCommissions": "Menu commissions"
     },
     "overview": {
       "title": "VAYRO platform",
@@ -1551,6 +1553,24 @@
           "generic": "Something went wrong."
         }
       }
+    },
+    "menuCommissions": {
+      "title": "Online order commissions",
+      "subtitle": "10% of the food of completed online orders (pickup and delivery), minus VAYRO's half of failed deliveries. Table orders carry no commission.",
+      "commission": "Commission",
+      "vayroLoss": "VAYRO's share of losses",
+      "net": "Net due to VAYRO",
+      "merchants": "Businesses",
+      "empty": "No completed online orders this month.",
+      "cols": {
+        "merchant": "Business",
+        "completed": "Completed",
+        "failed": "Failed",
+        "food": "Food",
+        "commission": "Commission",
+        "vayroLoss": "Loss share",
+        "net": "Net"
+      }
     }
   },
   "billing": {
@@ -1897,7 +1917,8 @@
       "customers": "Customers",
       "insights": "Insights",
       "marketing": "Marketing",
-      "admin": "Administration"
+      "admin": "Administration",
+      "delivery": "Delivery"
     },
     "perms": {
       "dashboard_view": "View dashboard",
@@ -1919,7 +1940,8 @@
       "locations_manage": "Manage locations",
       "integrations_manage": "Manage integrations",
       "billing_manage": "Manage billing",
-      "settings_manage": "Manage settings"
+      "settings_manage": "Manage settings",
+      "deliveries_drive": "Deliver online orders (Driver)"
     }
   },
   "analytics": {
@@ -3457,7 +3479,9 @@
       "dishes": "Dishes",
       "tables": "Tables & QR",
       "design": "Design",
-      "guide": "3D photo guide"
+      "guide": "3D photo guide",
+      "online": "Online & delivery",
+      "commission": "Commission"
     },
     "setup": {
       "title": "Turn on your menu",
@@ -3479,7 +3503,16 @@
       "forbidden": "Not allowed.",
       "backwards": "This order is already further along.",
       "already_served": "A served order can no longer be cancelled.",
-      "closed": "This order is already closed."
+      "closed": "This order is already closed.",
+      "store_location_required": "Place your restaurant on the map to turn delivery on.",
+      "menu_not_set_up": "Turn the menu on first.",
+      "invalid_phone": "Invalid phone number.",
+      "wrong_kind": "Not possible for this kind of order.",
+      "not_allowed": "This step is not possible now.",
+      "no_driver": "Choose a driver first.",
+      "not_a_driver": "This person does not have the Driver role.",
+      "reason_required": "Give the reason of the failure.",
+      "not_failed": "This delivery did not fail."
     },
     "board": {
       "live": "Live: orders arrive instantly",
@@ -3525,7 +3558,53 @@
       "justNow": "just now",
       "minutesAgo": "{n} min ago",
       "orderingOff": "Ordering from the table is off: customers see the menu but cannot order (Design tab).",
-      "menuOff": "The menu is offline (Design tab)."
+      "menuOff": "The menu is offline (Design tab).",
+      "colReady": "Served · ready · on the way",
+      "online": {
+        "delivery": "Delivery",
+        "pickup": "Pickup",
+        "driver": "Driver",
+        "pinOnly": "Location on the map",
+        "feeIncl": "incl. delivery {fee}",
+        "assign": "Driver",
+        "noDriver": "Choose a driver",
+        "noDrivers": "No driver (Online tab)",
+        "sharing": "live location",
+        "accept": "Accept",
+        "reject": "Decline",
+        "rejectPrompt": "Reason (shown to the customer, optional):",
+        "failed": "Failed",
+        "failPrompt": "Why did the delivery fail? Type the number:",
+        "needDriver": "Choose a driver first",
+        "mapTitle": "Deliveries on the way",
+        "next": {
+          "accepted": "Accept",
+          "preparing": "In the kitchen",
+          "ready": "Ready",
+          "picked_up": "Picked up by the customer",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered"
+        },
+        "statuses": {
+          "new": "New",
+          "accepted": "Accepted",
+          "preparing": "In the kitchen",
+          "ready": "Ready",
+          "out_for_delivery": "Out for delivery",
+          "picked_up": "Picked up",
+          "delivered": "Delivered",
+          "rejected": "Declined",
+          "cancelled": "Cancelled",
+          "failed": "Delivery failed"
+        },
+        "reasons": {
+          "no_answer": "Customer unreachable",
+          "refused": "Customer refused the order",
+          "not_paid": "Customer did not pay",
+          "wrong_address": "Address not found",
+          "other": "Other"
+        }
+      }
     },
     "dishes": {
       "new": "New dish",
@@ -3744,6 +3823,153 @@
       "after": "Once the 3D model is ready, add it to the dish in the Dishes tab (3D model → My file).",
       "print": "Print the guide",
       "figure": "The numbers are the rounds. The phone always points at the dish."
+    },
+    "online": {
+      "linkTitle": "Your online ordering link",
+      "linkHint": "Put it in your Instagram bio, on Facebook or WhatsApp: customers order from home, for pickup or delivery.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "open": "Open",
+      "downloadQr": "Printable QR",
+      "offHint": "Online ordering is off: customers see the menu but cannot order.",
+      "enable": "Online ordering",
+      "enableHint": "The link takes orders.",
+      "pickup": "Pickup",
+      "pickupHint": "The customer picks the order up.",
+      "delivery": "Delivery",
+      "deliveryHint": "Your drivers deliver within the radius.",
+      "storeTitle": "Restaurant location",
+      "storeHint": "Tap the map or drag the pin to your door: delivery fees start from here.",
+      "useLocation": "Use “{name}”",
+      "useMyPosition": "My location",
+      "locateFailed": "Location not found: place it on the map.",
+      "noPin": "Not placed yet",
+      "feesTitle": "Delivery fees",
+      "feesHint": "Paid by the customer to the driver, on top of the food. No VAYRO commission on these fees.",
+      "baseFee": "Base price (DT)",
+      "baseKm": "Included up to (km)",
+      "perKm": "Per extra km (DT)",
+      "maxKm": "Max radius (km)",
+      "maxKmHint": "As the crow flies around the restaurant.",
+      "example": "Example: 3 km = {a} DT · 6 km = {b} DT · 10 km = {c} DT",
+      "roadHint": "Distance is estimated: straight line × 1.3 (roads are not straight).",
+      "minOrder": "Minimum order (DT)",
+      "optional": "optional",
+      "phone": "Phone for customers",
+      "phoneHint": "Shown on the tracking page. Defaults to the business phone.",
+      "save": "Save",
+      "saved": "Settings saved",
+      "driversTitle": "Your drivers",
+      "driversHint": "Invite your drivers to the team with the Driver role: they only see their deliveries, on their phone.",
+      "noDrivers": "No driver yet.",
+      "activeOrders": "{n, plural, =0 {available} one {# active delivery} other {# active deliveries}}",
+      "driverEmail": "Driver's email",
+      "inviteDriver": "Invite",
+      "invited": "Invitation created: send them the link",
+      "inviteFailed": "Could not invite (already in the team?)",
+      "inviteHint": "They open the link, create their account, then go to “My deliveries”.",
+      "moneyTitle": "How the money works",
+      "money1": "Cash payment: the driver pays the restaurant for the food when picking up, then collects food + delivery from the customer.",
+      "money2": "The delivery fee goes to the driver.",
+      "money3": "If the customer does not take or pay: the restaurant refunds the food to the driver, and the food loss is shared 50/50 between the restaurant and VAYRO.",
+      "money4": "VAYRO commission: 10% of the food of completed online orders. Table orders stay commission-free."
+    },
+    "commission": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "completed": "Completed orders",
+      "food": "Food sold online",
+      "commission": "VAYRO commission (10%)",
+      "failed": "Failed deliveries",
+      "summary": "Monthly statement",
+      "summaryHint": "10% of the food of completed online orders, minus VAYRO's half of failed delivery losses.",
+      "commissionLine": "Commission (10% of food)",
+      "lossLine": "VAYRO's share of losses ({total} of food lost)",
+      "netDue": "Net to pay VAYRO",
+      "netCredit": "Credit in your favour",
+      "tableNote": "Table orders are never charged a commission.",
+      "orders": "This month's orders",
+      "empty": "No completed online orders this month.",
+      "pickup": "Pickup",
+      "delivery": "Delivery",
+      "commissionShort": "commission",
+      "vayroShare": "VAYRO share",
+      "refunded": "Driver refunded",
+      "markRefunded": "Driver refunded ({amount})",
+      "error": "Something went wrong.",
+      "reasons": {
+        "no_answer": "Customer unreachable",
+        "refused": "Customer refused the order",
+        "not_paid": "Customer did not pay",
+        "wrong_address": "Address not found",
+        "other": "Other"
+      }
+    }
+  },
+  "driver": {
+    "title": "My deliveries",
+    "back": "Back",
+    "refresh": "Refresh",
+    "signOut": "Sign out",
+    "you": "You",
+    "mine": "In progress",
+    "available": "To take",
+    "today": "Done today",
+    "noneMine": "No delivery in progress.",
+    "noneAvailable": "Nothing to take right now.",
+    "pinOnly": "Location on the map",
+    "payRestaurant": "Pay restaurant",
+    "collect": "Collect",
+    "yourFee": "Your delivery",
+    "call": "Call",
+    "callRestaurant": "Call the restaurant",
+    "claim": "I'll take this delivery",
+    "claimed": "Delivery taken",
+    "waitReady": "Wait until the order is ready at the counter.",
+    "pickup": "I paid {food}, leaving now",
+    "pickupConfirm": "Did you pay {food} to the restaurant and pick up the order?",
+    "onTheWay": "On your way! Your location is shared with the customer.",
+    "delivered": "Delivered · {total} collected",
+    "deliveredConfirm": "Order handed over and {total} collected?",
+    "deliveredDone": "Well done, delivery completed",
+    "failed": "Failed",
+    "failTitle": "Why could the delivery not be made?",
+    "failNote": "Details (optional)",
+    "failMoney": "The restaurant refunds you {food}. The loss is shared between the restaurant and VAYRO.",
+    "confirmFailed": "Confirm failure",
+    "failedDone": "Failure recorded",
+    "refundDue": "The restaurant owes you {food}.",
+    "refunded": "Refunded: {food}.",
+    "sharing": "Your location is shared with the customer during the delivery.",
+    "shareStarting": "Starting location…",
+    "shareDenied": "Allow location so the customer can follow you.",
+    "statuses": {
+      "new": "New",
+      "accepted": "Accepted",
+      "preparing": "In the kitchen",
+      "ready": "Ready",
+      "out_for_delivery": "Out for delivery",
+      "picked_up": "Picked up",
+      "delivered": "Delivered",
+      "rejected": "Declined",
+      "cancelled": "Cancelled",
+      "failed": "Delivery failed"
+    },
+    "reasons": {
+      "no_answer": "Customer unreachable",
+      "refused": "Customer refused the order",
+      "not_paid": "Customer did not pay",
+      "wrong_address": "Address not found",
+      "other": "Other"
+    },
+    "errors": {
+      "generic": "Something went wrong.",
+      "forbidden": "Only this business's drivers can see this.",
+      "taken": "Another driver already took it.",
+      "closed": "This order is finished.",
+      "not_allowed": "Not possible now.",
+      "reason_required": "Choose a reason.",
+      "validation": "Check the fields."
     }
   }
 }
