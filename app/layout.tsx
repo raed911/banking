@@ -1,36 +1,21 @@
-import type { Metadata } from 'next';
-import { Inter, IBM_Plex_Serif } from 'next/font/google';
-import './globals.css';
+import type { Metadata, Viewport } from "next";
+import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
+import "./globals.css";
 
-// Initialize the Inter font
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
-
-// Initialize the IBM Plex Serif font
-const ibmPlexSerif = IBM_Plex_Serif({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-ibm-plex-serif',
-});
+const display = Red_Hat_Display({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display" });
+const text = Red_Hat_Text({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-text" });
 
 export const metadata: Metadata = {
-  title: 'Bank App',
-  description: 'Bank App - تطبيق بنكي مستقل',
+  title: "Bank App",
+  description: "Bank App – add money with crypto or a card, get a virtual card, pay online and with mobile wallets.",
 };
 
-// Export the RootLayout component
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b1433" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar">
-      <body className={`${inter.variable} ${ibmPlexSerif.variable}`}>
-        {children}
-      </body>
+    <html lang="en">
+      <body className={`${display.variable} ${text.variable} antialiased`}>{children}</body>
     </html>
   );
 }
