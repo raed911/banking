@@ -35,7 +35,7 @@ export default function AddCard() {
         <Panel className="space-y-3">
           <label className="block">
             <span className="text-[14px] text-mist">Amount (USD)</span>
-            <input id="card-amount" inputMode="decimal" value={amt} onChange={(e) => { setAmt(e.target.value); setDone(""); }} className="mt-1 h-14 w-full rounded-2xl bg-navy-3 px-4 font-display text-2xl font-extrabold" />
+            <input id="card-amount" inputMode="decimal" value={amt} onChange={(e) => { setAmt(e.target.value); setDone(""); }} className="mt-1 h-14 w-full rounded-2xl bg-navy-3 px-4 font-display text-xl font-extrabold" />
           </label>
           <div className="grid grid-cols-4 gap-2">
             {quick.map((q) => (
@@ -45,7 +45,7 @@ export default function AddCard() {
         </Panel>
 
         <Panel className="space-y-2">
-          <h2 className="mb-1 font-display text-lg font-bold">Pay with</h2>
+          <h2 className="mb-1 font-display text-base font-bold">Pay with</h2>
           {saved.map((c) => (
             <button key={c.id} onClick={() => setCard(c.id)} className={cn("flex h-14 w-full items-center gap-3 rounded-2xl px-4", card === c.id ? "bg-sun text-navy" : "bg-navy-3")}>
               <CreditCard className="size-5" /> {c.label}
@@ -72,7 +72,7 @@ export default function AddCard() {
 
 function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
-    <div className={cn("flex justify-between", strong && "pt-2 font-display text-lg font-bold")}>
+    <div className={cn("flex justify-between", strong && "pt-2 font-display text-base font-bold")}>
       <span className={strong ? "" : "text-mist"}>{k}</span>
       <span className="tabular-nums">{v}</span>
     </div>

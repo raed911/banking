@@ -23,8 +23,8 @@ export default function Activity() {
       <Header title="Activity" />
       <div className="space-y-4 px-5">
         <div className="grid grid-cols-2 gap-3">
-          <Panel><p className="text-[14px] text-mist">Money in</p><p className="font-display text-2xl font-extrabold text-teal tabular-nums">{money(inflow)}</p></Panel>
-          <Panel><p className="text-[14px] text-mist">Money out</p><p className="font-display text-2xl font-extrabold tabular-nums">{money(outflow)}</p></Panel>
+          <Panel><p className="text-[14px] text-mist">Money in</p><p className="font-display text-xl font-extrabold text-teal tabular-nums">{money(inflow)}</p></Panel>
+          <Panel><p className="text-[14px] text-mist">Money out</p><p className="font-display text-xl font-extrabold tabular-nums">{money(outflow)}</p></Panel>
         </div>
         <div className="flex gap-2">
           {filters.map((x) => (

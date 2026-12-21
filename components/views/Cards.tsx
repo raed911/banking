@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Globe, Package, Smartphone, Snowflake, Wallet } from "lucide-react";
 import { money, useStore } from "@/lib/store";
 import BankCard from "../BankCard";
-import { Btn, DemoNote, Header, Panel, Sheet } from "../ui";
+import { Btn, DemoNote, Header, Orb, Panel, Sheet } from "../ui";
 
 export default function Cards() {
   const s = useStore();
@@ -36,11 +36,11 @@ export default function Cards() {
         </div>
 
         <Panel className="space-y-3">
-          <h2 className="font-display text-lg font-bold">Pay with your phone</h2>
-          <button onClick={() => setSheet("apple")} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-black font-semibold">
+          <h2 className="font-display text-base font-bold">Pay with your phone</h2>
+          <button onClick={() => setSheet("apple")} className="press flex h-14 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-black font-semibold">
             <Wallet className="size-5" /> Add to Apple Wallet
           </button>
-          <button onClick={() => setSheet("google")} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white font-semibold text-navy">
+          <button onClick={() => setSheet("google")} className="press flex h-14 w-full items-center justify-center gap-2 rounded-full bg-white font-semibold text-navy">
             <Smartphone className="size-5" /> Add to Google Wallet
           </button>
         </Panel>
@@ -51,16 +51,16 @@ export default function Cards() {
             <span className="tabular-nums">{money(spent)} / {money(s.limit)}</span>
           </div>
           <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-navy-3">
-            <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#2de2ff,#c4ff4d)] shadow-[0_0_12px_#2de2ff]" style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-4 flex items-center gap-3 text-[15px]">
             <Globe className="size-5 text-teal" /> <span className="flex-1">Online payments</span> <span className="text-teal">On</span>
           </div>
         </Panel>
 
-        <button onClick={() => setSheet("physical")} className="flex w-full items-center gap-4 rounded-3xl bg-navy-2 p-5 text-left hover:bg-navy-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-sun text-navy"><Package className="size-6" /></span>
-          <span className="flex-1"><b className="block font-display text-lg">Order a physical card</b><span className="text-[14px] text-mist">Pay in shops and withdraw cash</span></span>
+        <button onClick={() => setSheet("physical")} className="glass press flex w-full items-center gap-4 rounded-[28px] p-5 text-left">
+          <Orb className="shrink-0"><Package className="size-6" /></Orb>
+          <span className="flex-1"><b className="block font-display text-base">Order a physical card</b><span className="text-[14px] text-mist">Pay in shops and withdraw cash</span></span>
         </button>
         <DemoNote />
       </div>

@@ -27,7 +27,7 @@ export default function Verify() {
           })}
         </Panel>
         {done ? (
-          <p className="text-center font-display text-lg font-bold text-teal">You are verified ✓</p>
+          <p className="text-center font-display text-base font-bold text-teal">You are verified ✓</p>
         ) : (
           <Btn onClick={() => s.set({ kyc: "verified" })}>Continue verification</Btn>
         )}

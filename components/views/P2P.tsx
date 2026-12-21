@@ -132,7 +132,7 @@ export default function P2P() {
           <>
             <div className="grid grid-cols-2 gap-2 rounded-2xl bg-navy-2 p-1">
               {(["buy", "sell"] as Side[]).map((x) => (
-                <button key={x} onClick={() => setSide(x)} className={cn("h-11 rounded-xl font-display font-bold capitalize", side === x ? (x === "buy" ? "bg-teal text-navy" : "bg-coral text-white") : "text-mist")}>
+                <button key={x} onClick={() => setSide(x)} className={cn("h-11 rounded-xl font-bold capitalize", side === x ? (x === "buy" ? "bg-teal text-navy" : "bg-coral text-white") : "text-mist")}>
                   {x} USDT
                 </button>
               ))}
@@ -154,16 +154,16 @@ export default function P2P() {
                   <Panel className="space-y-3">
                     <div className="flex items-center gap-2">
                       <span className="grid size-9 place-items-center rounded-full bg-navy-3 font-display font-bold">{a.m.name[0]}</span>
-                      <b className="font-display">{a.m.name}</b>
+                      <b className="font-semibold">{a.m.name}</b>
                       {a.m.verified && <BadgeCheck className="size-4 text-sun" aria-label="Verified merchant" />}
-                      <span className="ml-auto flex items-center gap-1 text-[13px] text-mist"><Star className="size-3.5" />{a.m.rate}% · {a.m.trades.toLocaleString()} trades</span>
+                      <span className="ml-auto flex shrink-0 items-center gap-1 text-[13px] text-mist"><Star className="size-3.5" />{a.m.rate}% · {a.m.trades.toLocaleString()}</span>
                     </div>
                     <div className="flex items-end justify-between">
                       <div>
-                        <p className="font-display text-2xl font-extrabold tabular-nums">{a.price} <span className="text-[14px] font-medium text-mist">{cur}</span></p>
+                        <p className="font-display text-xl font-extrabold tabular-nums">{a.price} <span className="text-[14px] font-medium text-mist">{cur}</span></p>
                         <p className="text-[13px] text-mist">Limit {usdt(a.min)} – {usdt(a.max)}</p>
                       </div>
-                      <button onClick={() => open(a)} className={cn("h-11 rounded-xl px-5 font-display font-bold", side === "buy" ? "bg-teal text-navy" : "bg-coral text-white")}>
+                      <button onClick={() => open(a)} className={cn("press h-11 rounded-full px-6 font-bold", side === "buy" ? "bg-teal text-navy" : "bg-coral text-white")}>
                         {side === "buy" ? "Buy" : "Sell"}
                       </button>
                     </div>
@@ -185,15 +185,15 @@ export default function P2P() {
         {ad && stage === "order" && (
           <Panel className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold">{side === "buy" ? "Buy" : "Sell"} USDT</h2>
+              <h2 className="font-display text-lg font-bold">{side === "buy" ? "Buy" : "Sell"} USDT</h2>
               <button onClick={reset} className="text-[14px] text-sun">Back to market</button>
             </div>
             <p className="text-mist">{ad.m.name} · price {ad.price} {cur} · {ad.methods.join(", ")}</p>
             <label className="block">
               <span className="text-[14px] text-mist">Amount (USDT)</span>
-              <input id="p2p-amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} className="mt-1 h-14 w-full rounded-2xl bg-navy-3 px-4 font-display text-2xl font-extrabold" />
+              <input id="p2p-amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} className="mt-1 h-14 w-full rounded-2xl bg-navy-3 px-4 font-display text-xl font-extrabold" />
             </label>
-            <div className="flex justify-between font-display text-lg font-bold">
+            <div className="flex justify-between font-display text-base font-bold">
               <span>{side === "buy" ? "You pay" : "You receive"}</span>
               <span className="tabular-nums">{fiat(total, cur)}</span>
             </div>
@@ -211,7 +211,7 @@ export default function P2P() {
             {stage === "pay" && (
               <>
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-xl font-bold">Pay the seller</h2>
+                  <h2 className="font-display text-lg font-bold">Pay the seller</h2>
                   <span className="flex items-center gap-1 font-display font-bold text-sun tabular-nums"><Clock className="size-4" />{String(Math.floor(secs / 60)).padStart(2, "0")}:{String(secs % 60).padStart(2, "0")}</span>
                 </div>
                 <div className="space-y-2 rounded-2xl bg-navy-3 p-4 text-[15px]">
@@ -230,7 +230,7 @@ export default function P2P() {
 
             {stage === "waiting" && (
               <>
-                <h2 className="font-display text-xl font-bold">Waiting for the seller to release</h2>
+                <h2 className="font-display text-lg font-bold">Waiting for the seller to release</h2>
                 <p className="text-mist">{ad.m.name} is checking your payment of {fiat(total, cur)}. Your {usdt(n)} is safe in escrow.</p>
                 <Btn variant="ghost" onClick={() => setSheet("dispute")}>Open a dispute</Btn>
               </>
@@ -238,7 +238,7 @@ export default function P2P() {
 
             {stage === "escrow" && (
               <>
-                <h2 className="font-display text-xl font-bold">{usdt(n)} locked in escrow</h2>
+                <h2 className="font-display text-lg font-bold">{usdt(n)} locked in escrow</h2>
                 <p className="text-mist">Waiting for {ad.m.name} to send you {fiat(total, cur)} by {ad.methods[0]}.</p>
                 <Chat name={ad.m.name} />
                 <Btn variant="danger" onClick={cancel}>Cancel order</Btn>
@@ -247,7 +247,7 @@ export default function P2P() {
 
             {stage === "release" && (
               <>
-                <h2 className="font-display text-xl font-bold">Buyer says they paid</h2>
+                <h2 className="font-display text-lg font-bold">Buyer says they paid</h2>
                 <p className="text-mist">Open your {ad.methods[0]} account and check that {fiat(total, cur)} has arrived before releasing.</p>
                 <label className="flex items-start gap-3 rounded-2xl bg-navy-3 p-4">
                   <input id="p2p-received" type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1 size-5 accent-[#f7e463]" />
@@ -260,7 +260,7 @@ export default function P2P() {
 
             {stage === "done" && (
               <>
-                <h2 className="font-display text-xl font-bold text-teal">Trade completed ✓</h2>
+                <h2 className="font-display text-lg font-bold text-teal">Trade completed ✓</h2>
                 <p className="text-mist">{side === "buy" ? `${usdt(n)} added to your balance.` : `You sold ${usdt(n)} for ${fiat(total, cur)}.`}</p>
                 <Btn onClick={reset}>Back to market</Btn>
               </>

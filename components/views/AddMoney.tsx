@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Bitcoin, CreditCard } from "lucide-react";
-import { DemoNote, Header } from "../ui";
+import { DemoNote, Header, Orb } from "../ui";
 
 const ways = [
   { href: "add-crypto", icon: Bitcoin, title: "Crypto deposit", text: "USDT, USDC, BTC, ETH · arrives in minutes", fee: "Free" },
@@ -14,12 +14,10 @@ export default function AddMoney() {
       <Header title="Add money" />
       <div className="space-y-3 px-5">
         {ways.map((w) => (
-          <a key={w.href} href={`#${w.href}`} className="flex items-center gap-4 rounded-3xl bg-navy-2 p-5 hover:bg-navy-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sun text-navy">
-              <w.icon className="size-6" />
-            </span>
+          <a key={w.href} href={`#${w.href}`} className="glass press flex items-center gap-4 rounded-[28px] p-5">
+            <Orb className="shrink-0"><w.icon className="size-6" /></Orb>
             <span className="flex-1">
-              <b className="block font-display text-lg">{w.title}</b>
+              <b className="block font-display text-base">{w.title}</b>
               <span className="text-[14px] text-mist">{w.text}</span>
             </span>
             <span className="text-[13px] text-teal">{w.fee}</span>

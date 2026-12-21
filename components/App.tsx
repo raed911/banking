@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftRight, CreditCard, Home as HomeIcon, ListOrdered, Plus } from "lucide-react";
 import { Store } from "@/lib/store";
+import Cosmos from "./Cosmos";
 import { cn } from "@/lib/utils";
 import Home from "./views/Home";
 import AddMoney from "./views/AddMoney";
@@ -54,17 +55,20 @@ export default function App() {
 
   return (
     <Store>
-      <div className="mx-auto min-h-dvh max-w-md pb-28">
-        <View />
+      <Cosmos />
+      <div className="mx-auto min-h-dvh max-w-md pb-32">
+        <div key={view} className="animate-rise">
+          <View />
+        </div>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <ul className="mx-auto grid max-w-md grid-cols-5">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-4" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+        <ul className="mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/12 bg-[#120a2e]/92 p-1.5 shadow-[0_10px_40px_rgb(0_0_0/0.6),0_0_30px_rgb(123_92_255/0.25)] backdrop-blur-xl">
           {tabs.map((t) => {
             const on = t.match.includes(view);
             return (
               <li key={t.id}>
-                <a href={`#${t.id}`} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[13px]", on ? "text-sun" : "text-mist")}>
-                  <t.icon className="size-5" />
+                <a href={`#${t.id}`} aria-current={on ? "page" : undefined} className={cn("press relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[12px] font-semibold transition-colors", on ? "bg-white/10 text-sun" : "text-mist")}>
+                  <t.icon className={cn("size-5", on && "drop-shadow-[0_0_8px_#c4ff4d]")} />
                   {t.label}
                 </a>
               </li>

@@ -92,10 +92,10 @@ export default function AddCrypto() {
         </Panel>
 
         <Panel className="space-y-3">
-          <h2 className="font-display text-lg font-bold">Try it: simulate a deposit</h2>
+          <h2 className="font-display text-base font-bold">Try it: simulate a deposit</h2>
           <label className="block">
             <span className="text-[14px] text-mist">Amount in {coin}</span>
-            <input id="crypto-amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} className="mt-1 h-13 w-full rounded-2xl bg-navy-3 px-4 font-display text-lg font-bold" />
+            <input id="crypto-amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} className="mt-1 h-13 w-full rounded-2xl bg-navy-3 px-4 font-display text-base font-bold" />
           </label>
           <Btn onClick={simulate}>Simulate deposit</Btn>
           {done && <p className="text-center text-teal">{done}</p>}
