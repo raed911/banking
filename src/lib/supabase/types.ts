@@ -2024,6 +2024,78 @@ export type Database = {
           },
         ]
       }
+      ig_comment_replies: {
+        Row: {
+          comment_id: string
+          commented_at: string
+          created_at: string
+          decided_at: string | null
+          due_at: string
+          error: string | null
+          from_id: string | null
+          media_caption: string | null
+          media_id: string
+          media_permalink: string | null
+          model: string | null
+          private_message_id: string | null
+          private_reply: string | null
+          public_reply: string | null
+          public_reply_id: string | null
+          reason: string | null
+          replied_at: string | null
+          status: string
+          text: string
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          comment_id: string
+          commented_at: string
+          created_at?: string
+          decided_at?: string | null
+          due_at: string
+          error?: string | null
+          from_id?: string | null
+          media_caption?: string | null
+          media_id: string
+          media_permalink?: string | null
+          model?: string | null
+          private_message_id?: string | null
+          private_reply?: string | null
+          public_reply?: string | null
+          public_reply_id?: string | null
+          reason?: string | null
+          replied_at?: string | null
+          status?: string
+          text: string
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          comment_id?: string
+          commented_at?: string
+          created_at?: string
+          decided_at?: string | null
+          due_at?: string
+          error?: string | null
+          from_id?: string | null
+          media_caption?: string | null
+          media_id?: string
+          media_permalink?: string | null
+          model?: string | null
+          private_message_id?: string | null
+          private_reply?: string | null
+          public_reply?: string | null
+          public_reply_id?: string | null
+          reason?: string | null
+          replied_at?: string | null
+          status?: string
+          text?: string
+          updated_at?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       ig_publish_queue: {
         Row: {
           attempts: number
@@ -2222,6 +2294,10 @@ export type Database = {
           last_diagnosis: string | null
           last_diagnosis_at: string | null
           last_poll_error: string | null
+          comments_enabled: boolean
+          comments_hourly_cap: number
+          comments_last_error: string | null
+          comments_last_polled_at: string | null
           last_polled_at: string | null
           last_webhook_at: string | null
           mode: string
@@ -2244,6 +2320,10 @@ export type Database = {
           last_diagnosis?: string | null
           last_diagnosis_at?: string | null
           last_poll_error?: string | null
+          comments_enabled?: boolean
+          comments_hourly_cap?: number
+          comments_last_error?: string | null
+          comments_last_polled_at?: string | null
           last_polled_at?: string | null
           last_webhook_at?: string | null
           mode?: string
@@ -2265,6 +2345,10 @@ export type Database = {
           last_diagnosis?: string | null
           last_diagnosis_at?: string | null
           last_poll_error?: string | null
+          comments_enabled?: boolean
+          comments_hourly_cap?: number
+          comments_last_error?: string | null
+          comments_last_polled_at?: string | null
           last_polled_at?: string | null
           last_webhook_at?: string | null
           mode?: string

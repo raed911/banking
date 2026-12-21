@@ -92,7 +92,7 @@ export async function copyThreadMedia(threadId: string, messages: IgMessage[], m
 
 type Settings = { enabled: boolean; mode: string; model: string; hourly_cap: number; daily_cap: number; auto_since: string | null };
 
-async function salesContext() {
+export async function salesFactsFromDb() {
   const db = createAdminClient();
   const [{ data: prices }, { data: plan }, { data: addon }] = await Promise.all([
     db.from("plan_prices").select("period, interval_months, amount_millimes, label, badge, plan:plans!inner(key)").eq("is_active", true).eq("plan.key", "pro").order("interval_months"),
@@ -190,7 +190,7 @@ export async function pollIgSales(deadline = Date.now() + RUN_BUDGET_MS): Promis
     const { data: callId } = await db.rpc("ig_sales_take_call", { p_thread: thread.id, p_model: model });
     if (!callId) { capped = true; continue; }
     try {
-      facts ??= await salesContext();
+      facts ??= await salesFactsFromDb();
       const r = await writeDraft(apiKey, model, facts, messages, { signupUrl: thread.signup_code ? signupUrl(SITE_URL, thread.signup_code) : null, registered: !!thread.merchant_id });
       // "ONBOARDING: …" is a note for the concierge (it prepares la carte), not a call for Raed: the assistant keeps the conversation
       const parks = r.out.handoff && !isOnboardingHandoff(r.out.reason);
@@ -218,7 +218,7 @@ export async function pollIgSales(deadline = Date.now() + RUN_BUDGET_MS): Promis
   // «محادثات قديمة»: conversations left unanswered past the 24 h window get a reply Raed can copy (never sent by the app)
   let oldDrafts = 0;
   if (apiKey && !capped && drafts < MAX_DRAFTS_PER_RUN && Date.now() < deadline - 15_000) {
-    oldDrafts = await draftOldThreads(apiKey, model, async () => (facts ??= await salesContext()), MAX_DRAFTS_PER_RUN - drafts).catch(() => 0);
+    oldDrafts = await draftOldThreads(apiKey, model, async () => (facts ??= await salesFactsFromDb()), MAX_DRAFTS_PER_RUN - drafts).catch(() => 0);
   }
   await db.from("ig_sales_settings").update({ last_polled_at: new Date().toISOString(), last_poll_error: null }).eq("id", true);
   const auto = settings.mode === "auto" ? await autoSendDrafts(settings, ig) : { sent: 0, stopped: false };

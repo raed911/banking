@@ -4,6 +4,7 @@ import { serverEnv } from "@/lib/env.server";
 import { RUN_BUDGET_MS, pollIgSales } from "@/lib/ig-sales/server";
 import { runAdminRequests } from "@/lib/ig-sales/connect";
 import { runIgPublisher } from "@/lib/ig-sales/publish";
+import { runIgComments } from "@/lib/ig-sales/comments";
 import { runConcierge } from "@/lib/account-setup/server";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +35,10 @@ async function run(req: NextRequest) {
   // admin requests written in the database (subscribe, retry a draft, diagnosis) run instead of this read
   if (await runAdminRequests(new URL(req.url).origin).catch(() => false)) return NextResponse.json({ ok: true, diagnosis: true, publish });
   const poll = await pollIgSales(started + RUN_BUDGET_MS).catch(() => ({ ok: false, skipped: "error" }));
+  // comment replies on VAYRO's posts (their own switch): at most one answer per run, paced
+  const comments = await runIgComments(started + 50_000).catch(() => ({ ok: false, skipped: "error" }));
   const concierge = await runConcierge(started + 52_000).catch(() => ({ skipped: "error" }));
-  return NextResponse.json({ ...poll, publish, concierge });
+  return NextResponse.json({ ...poll, publish, comments, concierge });
 }
 
 export const POST = run;
