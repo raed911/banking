@@ -16,6 +16,9 @@
       return r.json();
     },
     callStaff: (slug, table, kind) => post('/api/menu/call', { slug, table, kind }),
+    // orders from home: the server prices the dishes and the delivery itself
+    quote: (slug, lat, lng) => post('/api/menu/quote', { slug, lat, lng }),
+    placeOnline: (body) => post('/api/menu/online-order', body),
   };
 })();
 
@@ -47,6 +50,15 @@ window.I18N = {
     noDishes: 'القائمة قيد التحضير', credits: 'مصادر النماذج ثلاثية الأبعاد',
     err: { too_many: 'طلبات كثيرة من هذه الطاولة، انتظر قليلاً', ordering_closed: 'الطلب من الطاولة غير متاح الآن، اطلب من النادل', dish_unavailable: 'أحد الأطباق لم يعد متوفرًا', invalid_table: 'امسح رمز QR على طاولتك من جديد', rate_limited: 'طلبات كثيرة، انتظر قليلاً' },
     designs: { noir: 'فاخر', trattoria: 'بيتزا', omakase: 'سوشي', blanc: 'أبيض' },
+    onlineTitle: 'اطلب من الدار', onlineOrder: 'طلب أونلاين', pickup: 'نستلمها من المطعم', delivery: 'توصيل للدار', checkout: 'إتمام الطلب', continue: 'متابعة',
+    yourName: 'الاسم', yourPhone: 'رقم الهاتف', phoneHint: 'المطعم يتصل بك إذا لزم الأمر', whereDeliver: 'وين نوصلولك؟',
+    tapMap: 'المس الخريطة أو اسحب العلامة لباب الدار', useLocation: 'موقعي', locating: 'جارٍ تحديد موقعك…', address: 'العنوان (النهج، العمارة)',
+    addressNotes: 'الطابق، الباب، علامة قريبة (اختياري)', subtotal: 'الأكلة', deliveryFee: 'التوصيل', placePin: 'حدّد موقعك على الخريطة', km: 'كم',
+    pickupAt: 'تستلم طلبك من {name}', confirm: 'تأكيد الطلب', cashDelivery: 'الدفع نقداً عند التوصيل', cashPickup: 'الدفع نقداً عند الاستلام',
+    minOrder: 'أقل طلب: {n}', onlineClosed: 'الطلب أونلاين غير متاح حالياً', trackMine: 'تابع طلبك', mapError: 'الخريطة لم تُحمّل، تحقق من الإنترنت',
+    err2: { out_of_zone: 'هذا العنوان خارج منطقة التوصيل', location_required: 'حدّد موقعك على الخريطة', min_order: 'الطلب أقل من الحد الأدنى',
+      too_many_phone: 'عندك طلبات جارية، تابعها قبل طلب جديد', online_closed: 'الطلب أونلاين غير متاح حالياً', delivery_closed: 'التوصيل غير متاح حالياً',
+      pickup_closed: 'الاستلام من المطعم غير متاح حالياً', invalid_phone: 'رقم الهاتف غير صحيح', name_required: 'اكتب اسمك', locate_failed: 'ما لقيناش موقعك، حدّده على الخريطة' },
   },
   fr: {
     dir: 'ltr', welcome: 'Bienvenue', signature: 'Signature du chef', details: 'Détails', seeOnTable: 'Voir sur ma table',
@@ -67,6 +79,15 @@ window.I18N = {
     noDishes: 'Le menu est en préparation', credits: 'Crédits 3D',
     err: { too_many: 'Beaucoup de commandes depuis cette table, patientez un instant', ordering_closed: 'La commande à table n’est pas disponible, demandez au serveur', dish_unavailable: 'Un plat n’est plus disponible', invalid_table: 'Scannez à nouveau le QR de votre table', rate_limited: 'Trop de demandes, patientez un instant' },
     designs: { noir: 'Luxe', trattoria: 'Pizza', omakase: 'Sushi', blanc: 'Blanc' },
+    onlineTitle: 'Commande en ligne', onlineOrder: 'Commande en ligne', pickup: 'À emporter', delivery: 'Livraison', checkout: 'Finaliser la commande', continue: 'Continuer',
+    yourName: 'Votre nom', yourPhone: 'Votre téléphone', phoneHint: 'Le restaurant vous appelle si besoin', whereDeliver: 'Où livrer ?',
+    tapMap: 'Touchez la carte ou glissez le repère jusqu’à votre porte', useLocation: 'Ma position', locating: 'Localisation…', address: 'Adresse (rue, immeuble)',
+    addressNotes: 'Étage, porte, repère (facultatif)', subtotal: 'Sous-total', deliveryFee: 'Livraison', placePin: 'Placez votre position sur la carte', km: 'km',
+    pickupAt: 'À récupérer chez {name}', confirm: 'Confirmer la commande', cashDelivery: 'Paiement en espèces à la livraison', cashPickup: 'Paiement en espèces au retrait',
+    minOrder: 'Commande minimum : {n}', onlineClosed: 'La commande en ligne n’est pas disponible pour le moment', trackMine: 'Suivre ma commande', mapError: 'La carte ne s’affiche pas, vérifiez votre connexion',
+    err2: { out_of_zone: 'Cette adresse est hors de la zone de livraison', location_required: 'Placez votre position sur la carte', min_order: 'Le minimum de commande n’est pas atteint',
+      too_many_phone: 'Vous avez déjà des commandes en cours', online_closed: 'La commande en ligne n’est pas disponible pour le moment', delivery_closed: 'La livraison n’est pas disponible pour le moment',
+      pickup_closed: 'La vente à emporter n’est pas disponible pour le moment', invalid_phone: 'Numéro de téléphone invalide', name_required: 'Indiquez votre nom', locate_failed: 'Position introuvable : placez-la sur la carte' },
   },
   en: {
     dir: 'ltr', welcome: 'Welcome', signature: 'Chef’s signature', details: 'Details', seeOnTable: 'See it on my table',
@@ -87,6 +108,15 @@ window.I18N = {
     noDishes: 'The menu is being prepared', credits: '3D credits',
     err: { too_many: 'Many orders from this table, please wait a moment', ordering_closed: 'Ordering from the table is not available, please ask the waiter', dish_unavailable: 'A dish is no longer available', invalid_table: 'Scan your table’s QR code again', rate_limited: 'Too many requests, please wait a moment' },
     designs: { noir: 'Luxe', trattoria: 'Pizza', omakase: 'Sushi', blanc: 'Blanc' },
+    onlineTitle: 'Order online', onlineOrder: 'Online order', pickup: 'Pickup', delivery: 'Delivery', checkout: 'Checkout', continue: 'Continue',
+    yourName: 'Your name', yourPhone: 'Your phone', phoneHint: 'The restaurant calls you if needed', whereDeliver: 'Where should we deliver?',
+    tapMap: 'Tap the map or drag the pin to your door', useLocation: 'My location', locating: 'Locating…', address: 'Address (street, building)',
+    addressNotes: 'Floor, door, landmark (optional)', subtotal: 'Subtotal', deliveryFee: 'Delivery', placePin: 'Place your location on the map', km: 'km',
+    pickupAt: 'Pick up at {name}', confirm: 'Confirm order', cashDelivery: 'Cash on delivery', cashPickup: 'Pay cash at pickup',
+    minOrder: 'Minimum order: {n}', onlineClosed: 'Online ordering is not available right now', trackMine: 'Track my order', mapError: 'The map did not load, check your connection',
+    err2: { out_of_zone: 'This address is outside the delivery area', location_required: 'Place your location on the map', min_order: 'The minimum order is not reached',
+      too_many_phone: 'You already have orders in progress', online_closed: 'Online ordering is not available right now', delivery_closed: 'Delivery is not available right now',
+      pickup_closed: 'Pickup is not available right now', invalid_phone: 'Invalid phone number', name_required: 'Enter your name', locate_failed: 'Location not found: place it on the map' },
   },
 };
 
@@ -98,8 +128,12 @@ window.I18N = {
   const slug = DATA.slug;
   const tableNo = parseInt(params.get('t') || params.get('table'), 10);
   // orders and calls only from a table that exists, while the business takes orders
-  const hasTable = !!DATA.ordering && Number.isInteger(tableNo) && DATA.tables.includes(tableNo);
-  const CART_KEY = `vm:cart2:${slug}`, ORDERS_KEY = `vm:orders:${slug}:${tableNo}`;
+  const ONLINE_MODE = DATA.mode === 'online', O = DATA.online || {};
+  const hasTable = !ONLINE_MODE && !!DATA.ordering && Number.isInteger(tableNo) && DATA.tables.includes(tableNo);
+  // from home (the link in the restaurant's bio): pickup or delivery, when the restaurant takes online orders
+  const online = ONLINE_MODE && !!O.enabled;
+  const canOrder = hasTable || online;
+  const CART_KEY = `vm:cart2:${slug}${ONLINE_MODE ? ':online' : ''}`, ORDERS_KEY = `vm:orders:${slug}:${tableNo}`, ONLINE_KEY = `vm:online:${slug}`;
   const read = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) || d; } catch { return d; } };
   const keep = (store, k, v) => { try { window[store].setItem(k, v); } catch { /* private mode: nothing kept */ } };
   const recall = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -161,7 +195,10 @@ window.I18N = {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // what the server answered, in the guest's words
-  const errText = (e) => { const t = T(); return (e && e.code && t.err && t.err[e.code]) || t.errorTry; };
+  const errText = (e) => { const t = T(); return (e && e.code && ((t.err && t.err[e.code]) || (t.err2 && t.err2[e.code]))) || t.errorTry; };
+  // what this phone ordered online here (kept so the customer finds the tracking page again)
+  const onlineOrders = () => { try { return (JSON.parse(localStorage.getItem(ONLINE_KEY)) || []).filter((o) => Date.now() - o.at < 86400000); } catch { return []; } };
+  const closedNote = () => (canOrder ? '' : ONLINE_MODE ? `<p class="scan-note">${T().onlineClosed}</p>` : DATA.ordering ? `<p class="scan-note">${T().scanQr}</p>` : '');
 
   function toast(msg, ic = 'check') {
     const t = $('#toast');
@@ -178,7 +215,7 @@ window.I18N = {
     $('#rName').textContent = L(R.name);
     fitNameSoon();
     $('#rTag').textContent = L(R.tagline);
-    $('#tablePill').textContent = hasTable ? `${t.table} ${tableNo}` : '';
+    $('#tablePill').textContent = hasTable ? `${t.table} ${tableNo}` : online ? t.onlineTitle : '';
     $$('[data-action="service"]').forEach((b) => { b.hidden = !hasTable; b.setAttribute('aria-label', t.service); });
     $$('#langs button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
     $('#currencyNote').textContent = R.currency.fr === 'DT' ? t.currency : '';
@@ -243,7 +280,7 @@ window.I18N = {
     if (d.spicy > 0) out.push(`<span class="tag hot">${icon('flame')}${t.spicy[d.spicy]}</span>`);
     return out.length ? `<div class="tags">${out.join('')}</div>` : '';
   };
-  const addBtn = (d) => (hasTable ? `<button class="add" data-add="${esc(d.id)}" aria-label="${T().add}">${icon('plus')}</button>` : '');
+  const addBtn = (d) => (canOrder ? `<button class="add" data-add="${esc(d.id)}" aria-label="${T().add}">${icon('plus')}</button>` : '');
 
   const card = (d) => `
     <article class="dish rv" data-open="${esc(d.id)}">
@@ -267,8 +304,7 @@ window.I18N = {
   }
 
   function renderMenu() {
-    const t = T();
-    $('#menu').innerHTML = (hasTable || !DATA.ordering ? '' : `<p class="scan-note">${t.scanQr}</p>`) + CATS.map((c) => {
+    $('#menu').innerHTML = closedNote() + CATS.map((c) => {
       const items = DISHES.filter((d) => d.cat === c.id);
       return `<section class="sec" id="sec-${c.id}" data-cat="${c.id}">
         <div class="sec-head"><h2>${c[lang]}</h2></div>
@@ -285,13 +321,22 @@ window.I18N = {
     $('#cCount').textContent = n;
     $('#cLabel').textContent = t.viewOrder;
     $('#cTotal').textContent = fmt(total);
-    const show = n > 0 && hasTable;
+    const show = n > 0 && canOrder;
     $('#cartbar').classList.toggle('show', show);
     $('#track').classList.toggle('up', show);
   }
 
   function renderTrack() {
     const t = T();
+    if (ONLINE_MODE) {
+      const last = onlineOrders().at(-1);
+      $('#track').hidden = !last;
+      if (!last) return;
+      $('#track').innerHTML = `<span class="dot"></span><span></span>`;
+      $('#track').lastChild.textContent = `${t.trackMine} #${last.number}`;
+      $('#track').dataset.href = `/m/suivi/${last.token}`;
+      return;
+    }
     const o = [...myOrders].reverse().find(isLive);
     $('#track').hidden = !o;
     if (!o) return;
@@ -304,6 +349,7 @@ window.I18N = {
     renderChrome(); renderShowroom(); renderTabs(); renderMenu(); renderCartBar(); renderTrack();
     if (current) { renderDishBody(); renderDishBar(); }
     if ($('#cartSheet').classList.contains('open')) renderCart();
+    if ($('#checkoutSheet').classList.contains('open')) { readInputs(); renderCheckout(); }
     if ($('#doneSheet').classList.contains('open') && trackedId) renderDone(myOrders.find((o) => o.id === trackedId));
     if ($('#serviceSheet').classList.contains('open')) renderService();
     if (params.has('demo')) renderDemo();
@@ -372,14 +418,14 @@ window.I18N = {
       ${facts.length ? `<div class="facts">${facts.map((f) => `<span>${f}</span>`).join('')}</div>` : ''}
       ${d.allergens.length ? `<p class="allergens">${t.allergens}: ${d.allergens.map((a) => esc(t[a] || a)).join(' · ')}</p>` : ''}
       ${optsHtml(d)}
-      ${hasTable || !DATA.ordering ? '' : `<p class="scan-note">${t.scanQr}</p>`}
+      ${closedNote()}
       ${pairs.length ? `<div class="pairs"><h4>${t.pairsWith}</h4><div class="hscroll">${pairs.map(pairCard).join('')}</div></div>` : ''}`;
   }
   // sizes, extras, doneness: one choice (round) or several (square), the price of each beside it, like the delivery apps
   function optsHtml(d) {
     const gs = groupsOf(d), t = T();
     if (!gs.length) return '';
-    return `<div class="opts${hasTable ? '' : ' ro'}" id="opts">${gs.map((g) => {
+    return `<div class="opts${canOrder ? '' : ' ro'}" id="opts">${gs.map((g) => {
       const min = gMin(g), max = gMax(g), single = max === 1;
       const n = g.choices.filter((c) => curOpts.includes(optKey(g, c))).length;
       const badge = [min > 0 ? t.required : t.optional, max > 1 ? t.upTo.replace('{n}', max) : ''].filter(Boolean).join(' · ');
@@ -388,7 +434,7 @@ window.I18N = {
         ${g.choices.map((c) => {
           const k = optKey(g, c), on = curOpts.includes(k), off = !on && !single && n >= max, p = Number(c.price) || 0;
           const price = p ? `<span class="cp" dir="ltr">${p > 0 ? '+' : '−'}${fmt(Math.abs(p))}</span>` : '';
-          if (!hasTable) return `<div class="choice"><span class="cn">${esc(L(c.name))}</span>${price}</div>`;
+          if (!canOrder) return `<div class="choice"><span class="cn">${esc(L(c.name))}</span>${price}</div>`;
           return `<button class="choice ${single ? 'one' : 'many'}${on ? ' on' : ''}${off ? ' off' : ''}" data-opt="${esc(k)}" role="${single ? 'radio' : 'checkbox'}" aria-checked="${on}"><span class="mark"></span><span class="cn">${esc(L(c.name))}</span>${price}</button>`;
         }).join('')}
       </div>`;
@@ -422,8 +468,8 @@ window.I18N = {
   const updateDishPrice = () => { const p = $('#addPrice'); if (p && current) p.textContent = fmt(unitPrice(current, curOpts) * qty); };
   function renderDishBar() {
     const t = T(), d = current;
-    $('#dishBar').hidden = !hasTable;
-    if (!hasTable) return;
+    $('#dishBar').hidden = !canOrder;
+    if (!canOrder) return;
     $('#dishBar').innerHTML = `
       <div class="qty"><button data-q="-1" aria-label="-">${icon('minus')}</button><span id="qv">${qty}</span><button data-q="1" aria-label="+">${icon('plus')}</button></div>
       <button class="btn primary" id="addBtn"><span>${t.addToOrder}</span><b id="addPrice">${fmt(unitPrice(d, curOpts) * qty)}</b></button>`;
@@ -494,7 +540,7 @@ window.I18N = {
     const t = T(), ls = lines();
     const total = ls.reduce((s, l) => s + unitPrice(l.d, l.opts) * l.qty, 0);
     const ups = ls.length ? upsell(ls) : [];
-    $('#cartBody').innerHTML = `<h2>${t.yourOrder}</h2><p class="sub">${t.table} ${tableNo}</p>` + (ls.length ? ls.map((l) => {
+    $('#cartBody').innerHTML = `<h2>${t.yourOrder}</h2><p class="sub">${hasTable ? `${t.table} ${tableNo}` : t.onlineOrder}</p>` + (ls.length ? ls.map((l) => {
       const d = l.d, o = optLabel(d, l.opts), k = esc(l.key);
       return `<div class="line">${d.image ? `<img src="${esc(d.image)}" alt="" />` : '<span></span>'}
         <div><div class="n">${esc(L(d.name))}</div>${o ? `<div class="o">${esc(o)}</div>` : ''}<div class="p">${fmt(unitPrice(d, l.opts))} × ${l.qty}</div></div>
@@ -502,7 +548,7 @@ window.I18N = {
     }).join('') + (ups.length ? `<div class="pairs"><h4>${t.completeMeal}</h4><div class="hscroll">${ups.map(pairCard).join('')}</div></div>` : '') + `
       <textarea id="notes" rows="2" maxlength="300" placeholder="${t.notes}">${esc(notesDraft)}</textarea>
       <div class="sum"><span>${t.total}</span><b>${fmt(total)} <small>${esc(R.currency[lang])}</small></b></div>
-      <button class="btn primary wide" id="sendBtn">${t.send}</button>` : `<p class="empty">${t.empty}</p>`);
+      ${online ? `<button class="btn primary wide" id="checkoutBtn">${t.continue}</button>` : `<button class="btn primary wide" id="sendBtn">${t.send}</button>`}` : `<p class="empty">${t.empty}</p>`);
   }
   document.addEventListener('input', (e) => { if (e.target.id === 'notes') notesDraft = e.target.value; });
 
@@ -565,6 +611,129 @@ window.I18N = {
       if ($('#doneSheet').classList.contains('open') && trackedId) renderDone(myOrders.find((o) => o.id === trackedId));
     }
     poll._t = setTimeout(poll, 5000);
+  }
+
+  // ---------- online checkout: pickup or delivery to a pin on the map ----------
+  const ME_KEY = 'vm:me';
+  const me = (() => { try { return JSON.parse(localStorage.getItem(ME_KEY)) || {}; } catch { return {}; } })();
+  const co = { kind: O.delivery ? 'delivery' : 'pickup', pin: Number.isFinite(me.lat) && Number.isFinite(me.lng) ? { lat: me.lat, lng: me.lng } : null, quote: null, map: null, sending: false, seq: 0 };
+  const cartTotal = () => lines().reduce((s, l) => s + unitPrice(l.d, l.opts) * l.qty, 0);
+  const money = (n) => `${fmt(n)} ${R.currency[lang]}`;
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  function readInputs() {
+    if (!$('#coName')) return;
+    me.name = val('coName'); me.phone = val('coPhone');
+    if ($('#coAddress')) { me.address = val('coAddress'); me.addressNotes = val('coAddrNotes'); }
+  }
+  function openCheckout() {
+    close('#cartSheet');
+    renderCheckout(); open('#checkoutSheet');
+  }
+  function renderCheckout() {
+    const t = T(), kinds = [O.pickup && 'pickup', O.delivery && 'delivery'].filter(Boolean);
+    if (!kinds.includes(co.kind)) co.kind = kinds[0];
+    if (co.map) { co.map.remove(); co.map = null; }
+    const del = co.kind === 'delivery';
+    $('#checkoutBody').innerHTML = `<h2>${t.checkout}</h2>
+      ${kinds.length > 1 ? `<div class="seg" role="radiogroup">${kinds.map((k) => `<button data-kind="${k}" role="radio" aria-checked="${co.kind === k}" class="${co.kind === k ? 'on' : ''}">${icon(k === 'delivery' ? 'bike' : 'bag')}<span>${t[k]}</span></button>`).join('')}</div>` : `<p class="sub">${t[kinds[0]]}</p>`}
+      <label class="fld"><span>${t.yourName}</span><input id="coName" autocomplete="name" maxlength="80" value="${esc(me.name || '')}" /></label>
+      <label class="fld"><span>${t.yourPhone}</span><input id="coPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" value="${esc(me.phone || '')}" placeholder="20 123 456" /><small>${t.phoneHint}</small></label>
+      ${del ? `<div class="fld"><span>${t.whereDeliver}</span></div>
+        <div class="comap-wrap"><div id="coMap" class="comap"></div><button class="locate" id="locateBtn" type="button">${icon('locate')}<span>${t.useLocation}</span></button></div>
+        <p class="hint" id="coHint">${t.tapMap}</p>
+        <label class="fld"><span>${t.address}</span><input id="coAddress" autocomplete="street-address" maxlength="200" value="${esc(me.address || '')}" /></label>
+        <label class="fld"><span>${t.addressNotes}</span><input id="coAddrNotes" maxlength="200" value="${esc(me.addressNotes || '')}" /></label>`
+      : `<p class="hint pickup">${icon('pin')}<span>${esc(t.pickupAt.replace('{name}', L(R.name)))}</span></p>`}
+      <div class="bill" id="coBill"></div>
+      <button class="btn primary wide" id="confirmBtn">${t.confirm}</button>
+      <p class="hint center">${del ? t.cashDelivery : t.cashPickup}</p>`;
+    renderBill();
+    if (del) setupMap();
+  }
+  async function setupMap() {
+    const el = $('#coMap');
+    if (!el || !O.store) return;
+    try {
+      const m = await window.VMMap.create(el, { center: co.pin || O.store, zoom: co.pin ? 16 : 13 });
+      if (!el.isConnected) { m.remove(); return; }
+      co.map = m;
+      m.pin('store', O.store, { kind: 'store', title: L(R.name) });
+      m.circle(O.store, Number(O.max_km) || 10);
+      if (co.pin) { m.pin('home', co.pin, { kind: 'home', draggable: true, onMove: (a, b) => setPin(a, b) }); quote(); }
+      m.onTap((a, b) => setPin(a, b));
+      setTimeout(() => m.resize(), 350); // after the sheet has slid in
+    } catch (e) { console.error(e); const h = $('#coHint'); if (h) h.textContent = T().mapError; }
+  }
+  function setPin(lat, lng, center) {
+    co.pin = { lat, lng };
+    if (co.map) { co.map.pin('home', co.pin, { kind: 'home', draggable: true, onMove: (a, b) => setPin(a, b) }); if (center) co.map.center(co.pin, 16); }
+    quote();
+  }
+  async function locateMe(btn) {
+    const t = T(), label = btn.querySelector('span');
+    label.textContent = t.locating; btn.disabled = true;
+    try { const p = await window.VMMap.locate(); setPin(p.lat, p.lng, true); }
+    catch { toast(t.err2.locate_failed, 'x'); }
+    label.textContent = t.useLocation; btn.disabled = false;
+  }
+  // the server's price for the pin (the phone's own estimate is never sent)
+  function quote() {
+    co.quote = null; renderBill();
+    clearTimeout(quote._t);
+    const seq = ++co.seq;
+    quote._t = setTimeout(async () => {
+      try { const q = await window.API.quote(slug, co.pin.lat, co.pin.lng); if (seq === co.seq) co.quote = q; }
+      catch (e) { if (seq === co.seq) co.quote = { ok: false, error: e.code || 'error' }; }
+      if (seq === co.seq) renderBill();
+    }, 250);
+  }
+  function renderBill() {
+    const box = $('#coBill');
+    if (!box) return;
+    const t = T(), food = cartTotal(), q = co.quote, del = co.kind === 'delivery';
+    let fee = '', total = food, err = '';
+    if (del) {
+      if (!co.pin) fee = t.placePin;
+      else if (!q) fee = '…';
+      else if (q.ok) { fee = `${money(q.fee)} · ${q.km} ${t.km}`; total += q.fee; }
+      else { fee = '—'; err = errText({ code: q.error }); }
+    }
+    const min = O.min_order && food < O.min_order ? t.minOrder.replace('{n}', money(O.min_order)) : '';
+    box.innerHTML = `<div class="row"><span>${t.subtotal}</span><b>${money(food)}</b></div>
+      ${del ? `<div class="row"><span>${t.deliveryFee}</span><b id="coFee">${esc(fee)}</b></div>` : ''}
+      <div class="row total"><span>${t.total}</span><b id="coTotal">${money(total)}</b></div>
+      ${err || min ? `<p class="warn">${esc(err || min)}</p>` : ''}`;
+    const b = $('#confirmBtn');
+    if (b) b.disabled = co.sending || !!min || (del && !(q && q.ok));
+  }
+  async function placeOnline() {
+    const t = T(), btn = $('#confirmBtn'), ls = lines();
+    readInputs();
+    if (!ls.length || co.sending) return;
+    if (!me.name) { toast(t.err2.name_required, 'x'); $('#coName').focus(); return; }
+    if (!/^[+0-9 ().-]{8,20}$/.test(me.phone || '')) { toast(t.err2.invalid_phone, 'x'); $('#coPhone').focus(); return; }
+    const del = co.kind === 'delivery';
+    if (del && !co.pin) { toast(t.err2.location_required, 'x'); return; }
+    co.sending = true; btn.disabled = true; btn.textContent = t.sending;
+    try {
+      const res = await window.API.placeOnline({
+        slug, kind: co.kind, items: ls.map((l) => ({ key: l.id, qty: l.qty, opts: l.opts })), name: me.name, phone: me.phone,
+        lat: del ? co.pin.lat : null, lng: del ? co.pin.lng : null, address: del ? me.address || null : null, address_notes: del ? me.addressNotes || null : null,
+        notes: notesDraft || null, lang,
+      });
+      // remembered on this phone for the next order, and to find the tracking page again
+      if (del) { me.lat = co.pin.lat; me.lng = co.pin.lng; }
+      keep('localStorage', ME_KEY, JSON.stringify(me));
+      keep('localStorage', ONLINE_KEY, JSON.stringify(onlineOrders().concat({ token: res.token, number: res.number, at: Date.now() }).slice(-5)));
+      cart = {}; notesDraft = ''; saveCart();
+      haptic([20, 40, 20]);
+      // a plain page served by a Route Handler (this script is not part of the Next.js app)
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      location.assign(`/m/suivi/${res.token}`);
+    } catch (e) {
+      console.error(e); toast(errText(e), 'x');
+      co.sending = false; btn.textContent = t.confirm; renderBill();
+    }
   }
 
   // ---------- service ----------
@@ -645,8 +814,13 @@ window.I18N = {
     if (el.id === 'addBtn') { if (missingGroup()) return; addToCart(current.id, qty, $('#mv'), curOpts); closeDish(); return; }
     if (ds.cq) return bumpLine(ds.cq, Number(ds.d));
     if (el.id === 'sendBtn') return sendOrder();
+    if (el.id === 'checkoutBtn') return openCheckout();
+    if (ds.kind) { readInputs(); co.kind = ds.kind; renderCheckout(); return; }
+    if (el.id === 'locateBtn') return locateMe(el);
+    if (el.id === 'confirmBtn') return placeOnline();
     if (ds.action === 'service') { renderService(); open('#serviceSheet'); return; }
     if (ds.call) return callStaff(ds.call);
+    if (el.id === 'track' && ds.href) { location.href = ds.href; return; }
     if (el.id === 'track') { trackedId = ds.id; renderDone(myOrders.find((o) => o.id === trackedId)); open('#doneSheet'); return; }
     if (el.id === 'cartbar') { renderCart(); open('#cartSheet'); return; }
     if (ds.close !== undefined) { const s = el.closest('.sheet'); if (!s) return; if (s.id === 'dishSheet') closeDish(); else close('#' + s.id); }

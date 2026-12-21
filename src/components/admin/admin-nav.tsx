@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, BotMessageSquare, Building2, Clapperboard, CreditCard, Handshake, Inbox, UsersRound, LayoutGrid, Plug, Radar, ScrollText, Tags } from "lucide-react";
+import { ArrowLeft, BotMessageSquare, Building2, Clapperboard, CreditCard, Handshake, Inbox, UsersRound, LayoutGrid, Plug, Radar, ScrollText, Tags, UtensilsCrossed } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ const ITEMS = [
   { key: "partners", href: "/admin/partners", icon: Handshake },
   { key: "sales", href: "/admin/sales", icon: UsersRound },
   { key: "payments", href: "/admin/payments", icon: CreditCard },
+  { key: "menuCommissions", href: "/admin/menu-commissions", icon: UtensilsCrossed },
   { key: "plans", href: "/admin/plans", icon: Tags },
   { key: "geo", href: "/admin/location-marketing", icon: Radar },
   { key: "integrations", href: "/admin/integrations", icon: Plug },

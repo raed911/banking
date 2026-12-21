@@ -7,5 +7,7 @@ export default async function MenuOrdersPage() {
   const ctx = await getMenuContext();
   if (!ctx.canServe) redirect(ctx.canManage ? "/dashboard/menu/dishes" : "/dashboard/menu/photo-guide");
   if (!ctx.settings) return <MenuSetup canManage={ctx.canManage} />;
-  return <OrdersBoard merchantId={ctx.merchantId} orderingEnabled={ctx.settings.ordering_enabled} online={ctx.settings.enabled} />;
+  const s = ctx.settings;
+  return <OrdersBoard merchantId={ctx.merchantId} orderingEnabled={s.ordering_enabled} online={s.enabled}
+    store={s.store_lat != null && s.store_lng != null ? { lat: s.store_lat, lng: s.store_lng } : null} />;
 }

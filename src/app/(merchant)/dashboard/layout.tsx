@@ -3,13 +3,16 @@ import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { getMemberships, isPlatformAdmin, requireMerchant } from "@/lib/auth/session";
 import { accessState, getSubscription } from "@/lib/merchant";
-import { can } from "@/lib/permissions";
+import { redirect } from "next/navigation";
+import { can, isDriverOnly } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { SupportBanner } from "@/components/dashboard/support-banner";
 import { DemoBanner } from "@/components/dashboard/demo-banner";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, membership, permissions } = await requireMerchant();
+  // a driver ("Livreur") only has the delivery page
+  if (isDriverOnly(permissions)) redirect("/livreur");
   const [memberships, admin, sub, profile] = await Promise.all([
     getMemberships(),
     isPlatformAdmin(),

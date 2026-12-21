@@ -3378,6 +3378,52 @@ export type Database = {
           },
         ]
       }
+      menu_driver_positions: {
+        Row: {
+          accuracy_m: number | null
+          driver_id: string
+          lat: number
+          lng: number
+          merchant_id: string
+          order_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m?: number | null
+          driver_id: string
+          lat: number
+          lng: number
+          merchant_id: string
+          order_id: string
+          updated_at?: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          driver_id?: string
+          lat?: number
+          lng?: number
+          merchant_id?: string
+          order_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_driver_positions_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_driver_positions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "menu_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_order_items: {
         Row: {
           dish_id: string | null
@@ -3442,56 +3488,152 @@ export type Database = {
       }
       menu_orders: {
         Row: {
+          accepted_at: string | null
+          address: string | null
+          address_notes: string | null
+          assigned_at: string | null
           cancelled_at: string | null
+          closed_at: string | null
+          collected_millimes: number | null
+          commission_millimes: number
+          commission_rate: number
           confirmed_at: string | null
           created_at: string
+          customer_name: string | null
+          customer_phone: string | null
+          delivery_fee_millimes: number
+          distance_km: number | null
+          driver_compensation_millimes: number
+          driver_fee_share_millimes: number
+          driver_id: string | null
+          driver_paid_at: string | null
+          driver_paid_millimes: number | null
+          driver_refund_millimes: number
+          driver_refunded_at: string | null
+          fail_note: string | null
+          fail_reason: string | null
+          failed_loss_millimes: number
+          food_millimes: number | null
           handled_by: string | null
           id: string
+          kind: string
           lang: string | null
+          lat: number | null
+          lng: number | null
           merchant_id: string
+          merchant_loss_millimes: number
           notes: string | null
           number: number
+          out_at: string | null
           paid_at: string | null
+          ready_at: string | null
+          reject_reason: string | null
           served_at: string | null
           status: string
-          table_no: number
+          table_no: number | null
           total_millimes: number
+          tracking_token: string | null
           updated_at: string
+          vayro_loss_millimes: number
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
+          address?: string | null
+          address_notes?: string | null
+          assigned_at?: string | null
           cancelled_at?: string | null
+          closed_at?: string | null
+          collected_millimes?: number | null
+          commission_millimes?: number
+          commission_rate?: number
           confirmed_at?: string | null
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_fee_millimes?: number
+          distance_km?: number | null
+          driver_compensation_millimes?: number
+          driver_fee_share_millimes?: number
+          driver_id?: string | null
+          driver_paid_at?: string | null
+          driver_paid_millimes?: number | null
+          driver_refund_millimes?: number
+          driver_refunded_at?: string | null
+          fail_note?: string | null
+          fail_reason?: string | null
+          failed_loss_millimes?: number
+          food_millimes?: number | null
           handled_by?: string | null
           id?: string
+          kind?: string
           lang?: string | null
+          lat?: number | null
+          lng?: number | null
           merchant_id: string
+          merchant_loss_millimes?: number
           notes?: string | null
           number: number
+          out_at?: string | null
           paid_at?: string | null
+          ready_at?: string | null
+          reject_reason?: string | null
           served_at?: string | null
           status?: string
-          table_no: number
+          table_no?: number | null
           total_millimes: number
+          tracking_token?: string | null
           updated_at?: string
+          vayro_loss_millimes?: number
         }
         Update: {
+          accepted_at?: string | null
+          address?: string | null
+          address_notes?: string | null
+          assigned_at?: string | null
           cancelled_at?: string | null
+          closed_at?: string | null
+          collected_millimes?: number | null
+          commission_millimes?: number
+          commission_rate?: number
           confirmed_at?: string | null
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_fee_millimes?: number
+          distance_km?: number | null
+          driver_compensation_millimes?: number
+          driver_fee_share_millimes?: number
+          driver_id?: string | null
+          driver_paid_at?: string | null
+          driver_paid_millimes?: number | null
+          driver_refund_millimes?: number
+          driver_refunded_at?: string | null
+          fail_note?: string | null
+          fail_reason?: string | null
+          failed_loss_millimes?: number
+          food_millimes?: number | null
           handled_by?: string | null
           id?: string
+          kind?: string
           lang?: string | null
+          lat?: number | null
+          lng?: number | null
           merchant_id?: string
+          merchant_loss_millimes?: number
           notes?: string | null
           number?: number
+          out_at?: string | null
           paid_at?: string | null
+          ready_at?: string | null
+          reject_reason?: string | null
           served_at?: string | null
           status?: string
-          table_no?: number
+          table_no?: number | null
           total_millimes?: number
+          tracking_token?: string | null
           updated_at?: string
+          vayro_loss_millimes?: number
         }
         Relationships: [
           {
@@ -3505,35 +3647,68 @@ export type Database = {
       }
       menu_settings: {
         Row: {
+          contact_phone: string | null
           created_at: string
           currency: string
+          delivery_base_fee_millimes: number | null
+          delivery_base_km: number | null
+          delivery_enabled: boolean
+          delivery_max_km: number
+          delivery_per_km_millimes: number | null
           enabled: boolean
           merchant_id: string
+          min_order_millimes: number | null
           name: NonNullable<Json>
+          online_enabled: boolean
           ordering_enabled: boolean
+          pickup_enabled: boolean
+          store_lat: number | null
+          store_lng: number | null
           tagline: NonNullable<Json>
           theme: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          contact_phone?: string | null
           created_at?: string
           currency?: string
+          delivery_base_fee_millimes?: number | null
+          delivery_base_km?: number | null
+          delivery_enabled?: boolean
+          delivery_max_km?: number
+          delivery_per_km_millimes?: number | null
           enabled?: boolean
           merchant_id: string
+          min_order_millimes?: number | null
           name?: NonNullable<Json>
+          online_enabled?: boolean
           ordering_enabled?: boolean
+          pickup_enabled?: boolean
+          store_lat?: number | null
+          store_lng?: number | null
           tagline?: NonNullable<Json>
           theme?: string
           updated_at?: string
         }
         Update: {
+          contact_phone?: string | null
           created_at?: string
           currency?: string
+          delivery_base_fee_millimes?: number | null
+          delivery_base_km?: number | null
+          delivery_enabled?: boolean
+          delivery_max_km?: number
+          delivery_per_km_millimes?: number | null
           enabled?: boolean
           merchant_id?: string
+          min_order_millimes?: number | null
           name?: NonNullable<Json>
+          online_enabled?: boolean
           ordering_enabled?: boolean
+          pickup_enabled?: boolean
+          store_lat?: number | null
+          store_lng?: number | null
           tagline?: NonNullable<Json>
           theme?: string
           updated_at?: string
@@ -5481,6 +5656,7 @@ export type Database = {
         Args: { p_reference?: string; p_settlement_id: string }
         Returns: Json
       }
+      admin_menu_statements: { Args: { p_month: string }; Returns: Json }
       admin_merchants: {
         Args: {
           p_limit?: number
@@ -5794,14 +5970,82 @@ export type Database = {
         Args: { p_campaign_id: string }
         Returns: Json
       }
+      menu_assign_driver: {
+        Args: { p_driver: string; p_order_id: string }
+        Returns: Json
+      }
       menu_call_staff: {
         Args: { p_kind: string; p_slug: string; p_table: number }
         Returns: Json
       }
       menu_close_call: { Args: { p_call_id: string }; Returns: Json }
+      menu_delivery_quote: {
+        Args: { p_lat: number; p_lng: number; p_slug: string }
+        Returns: Json
+      }
+      menu_driver_board: { Args: { p_merchant_id: string }; Returns: Json }
+      menu_driver_claim: { Args: { p_order_id: string }; Returns: Json }
+      menu_driver_position: {
+        Args: {
+          p_accuracy?: number
+          p_lat: number
+          p_lng: number
+          p_order_id: string
+        }
+        Returns: Json
+      }
+      menu_driver_role: { Args: { p_merchant_id: string }; Returns: string }
+      menu_driver_set_status: {
+        Args: {
+          p_note?: string
+          p_order_id: string
+          p_reason?: string
+          p_status: string
+        }
+        Returns: Json
+      }
+      menu_drivers: {
+        Args: { p_merchant_id: string }
+        Returns: {
+          active_orders: number
+          email: string
+          name: string
+          user_id: string
+        }[]
+      }
+      menu_mark_driver_refunded: { Args: { p_order_id: string }; Returns: Json }
+      menu_online_set_status: {
+        Args: {
+          p_note?: string
+          p_order_id: string
+          p_reason?: string
+          p_status: string
+        }
+        Returns: Json
+      }
+      menu_online_statement: {
+        Args: { p_merchant_id: string; p_month: string }
+        Returns: Json
+      }
       menu_order_status: { Args: { p_order_id: string }; Returns: Json }
       menu_pay_table: {
         Args: { p_merchant_id: string; p_table: number }
+        Returns: Json
+      }
+      menu_place_online_order: {
+        Args: {
+          p_address?: string
+          p_address_notes?: string
+          p_items: Json
+          p_kind: string
+          p_lang?: string
+          p_lat?: number
+          p_lng?: number
+          p_name: string
+          p_notes?: string
+          p_phone: string
+          p_slug: string
+        }
         Returns: Json
       }
       menu_place_order: {
@@ -5815,10 +6059,15 @@ export type Database = {
         Returns: Json
       }
       menu_public: { Args: { p_slug: string }; Returns: Json }
+      menu_save_online_settings: {
+        Args: { p: Json; p_merchant_id: string }
+        Returns: Json
+      }
       menu_set_order_status: {
         Args: { p_order_id: string; p_status: string }
         Returns: Json
       }
+      menu_track: { Args: { p_token: string }; Returns: Json }
       merchant_analytics: {
         Args: { p_days?: number; p_merchant_id: string }
         Returns: Json
