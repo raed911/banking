@@ -91,6 +91,15 @@ export default function Home() {
         </a>
       )}
 
+      <a href="#live" className="glass press flex items-center gap-3 rounded-[24px] border-sun/40 p-4 shadow-[0_0_24px_rgb(196_255_77/0.15)]">
+        <Sparkles className="size-6 shrink-0 text-sun" />
+        <span className="flex-1 text-[14px] text-mist">
+          <b className="block text-white">Get a live Visa card</b>
+          Real card from Lightspark sandbox, with test money.
+        </span>
+        <ArrowRight className="size-5 text-sun" />
+      </a>
+
       <a href="#cards" className="block">
         <BankCard frozen={s.cardFrozen} />
       </a>

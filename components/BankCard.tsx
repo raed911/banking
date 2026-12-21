@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 export const DEMO_CARD = { number: "4000 0012 3456 7390", exp: "12/29", cvv: "381", name: "DEMO USER" };
 
 // Holographic card that tilts toward the finger or pointer
-export default function BankCard({ show = false, frozen = false }: { show?: boolean; frozen?: boolean }) {
+// `live` shows a real (sandbox) card: only last 4 digits and expiry, never the full number
+export default function BankCard({ show = false, frozen = false, live }: { show?: boolean; frozen?: boolean; live?: { last4: string; exp: string; name: string } }) {
   const ref = useRef<HTMLDivElement>(null);
 
   const move = (e: React.PointerEvent) => {
@@ -57,12 +58,12 @@ export default function BankCard({ show = false, frozen = false }: { show?: bool
           </div>
           <div className="h-9 w-12 rounded-lg bg-[linear-gradient(135deg,#f5f0c8,#b9a75a,#f5f0c8)] opacity-90" />
           <div>
-            <p className="font-display text-[19px] font-bold tracking-[0.12em] drop-shadow">{show ? DEMO_CARD.number : "••••  ••••  ••••  7390"}</p>
+            <p className="font-display text-[19px] font-bold tracking-[0.12em] drop-shadow">{live ? `••••  ••••  ••••  ${live.last4}` : show ? DEMO_CARD.number : "••••  ••••  ••••  7390"}</p>
             <div className="mt-2 flex items-end justify-between text-[13px]">
               <div className="flex gap-4 opacity-90">
-                <span>{DEMO_CARD.name}</span>
-                <span>{show ? DEMO_CARD.exp : "••/••"}</span>
-                {show && <span>CVV {DEMO_CARD.cvv}</span>}
+                <span>{live ? live.name : DEMO_CARD.name}</span>
+                <span>{live ? live.exp : show ? DEMO_CARD.exp : "••/••"}</span>
+                {show && !live && <span>CVV {DEMO_CARD.cvv}</span>}
               </div>
               <span className="font-display text-xl font-extrabold italic">VISA</span>
             </div>

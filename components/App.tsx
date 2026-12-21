@@ -13,6 +13,7 @@ import Cards from "./views/Cards";
 import Activity from "./views/Activity";
 import Verify from "./views/Verify";
 import P2P from "./views/P2P";
+import Live from "./views/Live";
 
 const views: Record<string, () => React.JSX.Element> = {
   home: Home,
@@ -23,13 +24,14 @@ const views: Record<string, () => React.JSX.Element> = {
   activity: Activity,
   verify: Verify,
   p2p: P2P,
+  live: Live,
 };
 
 const tabs = [
   { id: "home", label: "Home", icon: HomeIcon, match: ["home", "verify"] },
   { id: "add", label: "Add", icon: Plus, match: ["add", "add-crypto", "add-card"] },
   { id: "p2p", label: "P2P", icon: ArrowLeftRight, match: ["p2p"] },
-  { id: "cards", label: "Card", icon: CreditCard, match: ["cards"] },
+  { id: "cards", label: "Card", icon: CreditCard, match: ["cards", "live"] },
   { id: "activity", label: "Activity", icon: ListOrdered, match: ["activity"] },
 ];
 

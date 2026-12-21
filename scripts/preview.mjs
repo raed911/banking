@@ -4,7 +4,14 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync, statSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-execSync("next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1" } });
+// A static export cannot hold server routes, so set app/api aside while building.
+// The live card screen then shows that it needs the server.
+renameSync("app/api", ".preview-api");
+try {
+  execSync("next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1" } });
+} finally {
+  renameSync(".preview-api", "app/api");
+}
 
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 for (const f of walk("out")) {
