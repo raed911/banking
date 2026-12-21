@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 export type Tx = {
   id: string;
   title: string;
-  kind: "crypto" | "card-topup" | "purchase" | "fee";
+  kind: "crypto" | "card-topup" | "purchase" | "fee" | "p2p";
   amount: number; // positive = money in, negative = money out
   date: string; // ISO
   note?: string;
@@ -43,6 +43,7 @@ const KEY = "bank-app-demo-v1";
 
 type Ctx = State & {
   addMoney: (amount: number, title: string, kind: Tx["kind"], note?: string, fee?: number) => void;
+  move: (amount: number, title: string, kind: Tx["kind"], note?: string) => void;
   set: (p: Partial<State>) => void;
   reset: () => void;
 };
@@ -71,6 +72,10 @@ export function Store({ children }: { children: ReactNode }) {
       const txs: Tx[] = [{ id: crypto.randomUUID(), title, kind, amount, date: now, note }];
       if (fee > 0) txs.unshift({ id: crypto.randomUUID(), title: "Top-up fee", kind: "fee", amount: -fee, date: now });
       save({ ...s, balance: +(s.balance + amount - fee).toFixed(2), txs: [...txs, ...s.txs] });
+    },
+    move: (amount, title, kind, note) => {
+      const tx: Tx = { id: crypto.randomUUID(), title, kind, amount, date: new Date().toISOString(), note };
+      save({ ...s, balance: +(s.balance + amount).toFixed(2), txs: [tx, ...s.txs] });
     },
     set: (p) => save({ ...s, ...p }),
     reset: () => save(initial),

@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowDownLeft, Bitcoin, CreditCard, ShoppingBag, Percent } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, Bitcoin, CreditCard, ShoppingBag, Percent } from "lucide-react";
 import { money, type Tx } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const icons = { crypto: Bitcoin, "card-topup": CreditCard, purchase: ShoppingBag, fee: Percent };
+const icons = { crypto: Bitcoin, "card-topup": CreditCard, purchase: ShoppingBag, fee: Percent, p2p: ArrowLeftRight };
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -19,7 +19,7 @@ export default function TxList({ txs }: { txs: Tx[] }) {
         return (
           <li key={t.id} className="flex items-center gap-3 py-3">
             <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", inflow ? "bg-teal/15 text-teal" : "bg-white/5 text-mist")}>
-              {inflow && t.kind !== "crypto" ? <ArrowDownLeft className="size-5" /> : <I className="size-5" />}
+              {inflow && t.kind !== "crypto" && t.kind !== "p2p" ? <ArrowDownLeft className="size-5" /> : <I className="size-5" />}
             </span>
             <div className="flex-1">
               <p className="font-medium">{t.title}</p>

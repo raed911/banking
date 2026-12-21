@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CreditCard, Home as HomeIcon, ListOrdered, Plus } from "lucide-react";
+import { ArrowLeftRight, CreditCard, Home as HomeIcon, ListOrdered, Plus } from "lucide-react";
 import { Store } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import Home from "./views/Home";
@@ -11,6 +11,7 @@ import AddCard from "./views/AddCard";
 import Cards from "./views/Cards";
 import Activity from "./views/Activity";
 import Verify from "./views/Verify";
+import P2P from "./views/P2P";
 
 const views: Record<string, () => React.JSX.Element> = {
   home: Home,
@@ -20,11 +21,13 @@ const views: Record<string, () => React.JSX.Element> = {
   cards: Cards,
   activity: Activity,
   verify: Verify,
+  p2p: P2P,
 };
 
 const tabs = [
   { id: "home", label: "Home", icon: HomeIcon, match: ["home", "verify"] },
-  { id: "add", label: "Add money", icon: Plus, match: ["add", "add-crypto", "add-card"] },
+  { id: "add", label: "Add", icon: Plus, match: ["add", "add-crypto", "add-card"] },
+  { id: "p2p", label: "P2P", icon: ArrowLeftRight, match: ["p2p"] },
   { id: "cards", label: "Card", icon: CreditCard, match: ["cards"] },
   { id: "activity", label: "Activity", icon: ListOrdered, match: ["activity"] },
 ];
@@ -55,7 +58,7 @@ export default function App() {
         <View />
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy/95 backdrop-blur" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <ul className="mx-auto grid max-w-md grid-cols-4">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
           {tabs.map((t) => {
             const on = t.match.includes(view);
             return (

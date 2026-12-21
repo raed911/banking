@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bitcoin, CreditCard, Plus, ShieldCheck } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Bitcoin, CreditCard, Plus, ShieldCheck } from "lucide-react";
 import { money, useStore } from "@/lib/store";
 import BankCard from "../BankCard";
 import TxList from "../TxList";
@@ -10,8 +10,9 @@ export default function Home() {
   const s = useStore();
   const actions = [
     { href: "add-crypto", label: "Crypto", icon: Bitcoin },
-    { href: "add-card", label: "Card top-up", icon: Plus },
-    { href: "cards", label: "My card", icon: CreditCard },
+    { href: "add-card", label: "Top up", icon: Plus },
+    { href: "p2p", label: "P2P", icon: ArrowLeftRight },
+    { href: "cards", label: "Card", icon: CreditCard },
   ];
   return (
     <div className="space-y-5 px-5 pt-6">
@@ -26,9 +27,9 @@ export default function Home() {
         <p className="text-[13px] text-mist">USD · held as USDC</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-4 gap-2">
         {actions.map((a) => (
-          <a key={a.href} href={`#${a.href}`} className="flex flex-col items-center gap-2 rounded-3xl bg-navy-2 py-4 text-[14px] font-medium hover:bg-navy-3">
+          <a key={a.href} href={`#${a.href}`} className="flex flex-col items-center gap-2 rounded-3xl bg-navy-2 py-4 text-[13px] font-medium hover:bg-navy-3">
             <span className="grid size-11 place-items-center rounded-full bg-sun text-navy">
               <a.icon className="size-5" />
             </span>
