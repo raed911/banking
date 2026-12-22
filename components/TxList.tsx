@@ -23,7 +23,7 @@ export default function TxList({ txs }: { txs: Tx[] }) {
             </span>
             <div className="flex-1">
               <p className="font-medium">{t.title}</p>
-              <p className="text-[13px] text-mist">{when(t.date)}{t.note ? ` · ${t.note}` : ""}</p>
+              <p className="text-[13px] text-mist" suppressHydrationWarning>{when(t.date)}{t.note ? ` · ${t.note}` : ""}</p>
             </div>
             <span className={cn("font-display font-bold tabular-nums", inflow ? "text-teal" : "text-white")}>
               {inflow ? "+" : "−"}{money(Math.abs(t.amount))}
