@@ -138,7 +138,11 @@ export async function POST(req: NextRequest) {
         return fail(400, "Unknown action.");
     }
   } catch (e) {
-    if (e instanceof GridError) return fail(e.status >= 500 ? 502 : e.status, e.message);
+    if (e instanceof GridError) {
+      // A rejected server key must not look like a wrong app passcode.
+      if (e.status === 401 || e.status === 403) return fail(502, "Lightspark rejected the server key. Check GRID_CLIENT_ID and GRID_CLIENT_SECRET.");
+      return fail(e.status >= 500 ? 502 : e.status, e.message);
+    }
     console.error(e);
     return fail(500, "Something went wrong.");
   }

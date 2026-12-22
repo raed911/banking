@@ -79,7 +79,7 @@ export default function Live() {
 
   if (!ready) return <Wait />;
   if (offline) return <Offline />;
-  if (needPass) return <Passcode onSave={(p) => { update({ ...saved, passcode: p }); setNeedPass(false); location.reload(); }} />;
+  if (needPass) return <Passcode wrong={!!saved.passcode} onSave={(p) => { update({ ...saved, passcode: p }); setNeedPass(false); location.reload(); }} />;
   if (!saved.customerId || !state) {
     return (
       <SignUp
@@ -237,7 +237,7 @@ function SignUp({ busy, error, onSubmit }: { busy: boolean; error: string | null
   );
 }
 
-function Passcode({ onSave }: { onSave: (p: string) => void }) {
+function Passcode({ onSave, wrong }: { onSave: (p: string) => void; wrong: boolean }) {
   const [p, setP] = useState("");
   return (
     <div>
@@ -245,6 +245,7 @@ function Passcode({ onSave }: { onSave: (p: string) => void }) {
       <Panel className="mx-5 space-y-4 text-center">
         <Lock className="mx-auto size-10 text-sun" />
         <p className="text-[14px] text-mist">Enter the app passcode to use live mode.</p>
+        {wrong && <p role="alert" className="text-[14px] text-coral">That passcode is not right. Try again.</p>}
         <input value={p} onChange={(e) => setP(e.target.value)} type="password" inputMode="numeric" className="glass h-12 w-full rounded-2xl px-4 text-center text-[18px] text-white outline-none" />
         <Btn disabled={!p} onClick={() => onSave(p)}>Continue</Btn>
       </Panel>
