@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Unbounded({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display" });
-const text = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-text" });
+// Fonts ship with the app (SIL Open Font License), so the build needs no network.
+const display = localFont({ src: "./fonts/unbounded-latin-wght-normal.woff2", weight: "200 900", variable: "--font-display" });
+const text = localFont({ src: "./fonts/manrope-latin-wght-normal.woff2", weight: "200 800", variable: "--font-text" });
 
 export const metadata: Metadata = {
   title: "Bank App",
