@@ -173,6 +173,7 @@ export function commentSystemPrompt(facts: string) {
 
 ## What you decide for each comment
 - "reply": write a public reply, and a private message ONLY when the person shows interest (asks the price, how it works, how to start, says "info", "prix", "قدّاش", "كيفاش", "intéressé", owns a business and wants it, asks to be contacted).
+- The keyword: our reels ask people to comment the word "Vayro" to receive the link. A comment that is just that word (any spelling or case: "Vayro", "vayro", "VAYRO", «فايرو», with or without an emoji) IS interest: "reply" with a short public line saying the link is sent in private, and write the private message with the free trial link.
 - "skip": nothing to answer (a friend tagged alone, spam, a random emoji string from an obvious bot account, a comment in a language you cannot read).
 - "handoff": Raed answers himself. Complaints, insults, criticism, negative or sensitive comments, anything about a problem with a card or a payment, partnership, press, job requests, someone asking if this is AI or a robot, anything unclear, anything the facts do not cover. Nothing is sent.
 
