@@ -5,7 +5,7 @@ import { STUDIO_BUCKET, isStudioPath } from "@/lib/studio";
 import { IgGraphError, igCreds, igGraph, type IgCreds } from "./graph";
 import {
   MISSED_SLOT_ERROR, MISSED_SLOT_MS, LEASE_MS, SIGNED_URL_SECONDS, STALE_CLAIM_MS,
-  afterContainerFailure, afterStartFailure, classifyProblem, cleanError, containerStep, findOurPost, olderThan, parsePosts, pickDue,
+  afterContainerFailure, afterStartFailure, classifyProblem, cleanError, containerStep, findOurPost, isImagePath, olderThan, parsePosts, pickDue,
   type CallProblem, type Failure, type Post, type QueuedReel,
 } from "./publish-core";
 
@@ -92,7 +92,7 @@ async function startReel(ctx: Ctx, reel: QueuedReel) {
   }
   const video = await sign(ctx, claimed.video_path);
   if (!video.ok) return giveBack(video.failure);
-  const cover = claimed.cover_path ? await sign(ctx, claimed.cover_path) : null;
+  const cover = claimed.cover_path && !isImagePath(claimed.video_path) ? await sign(ctx, claimed.cover_path) : null;
   if (cover && !cover.ok) return giveBack(cover.failure);
   const secrets = [ctx.ig.token, video.url, cover?.ok ? cover.url : null];
 
@@ -100,7 +100,10 @@ async function startReel(ctx: Ctx, reel: QueuedReel) {
   try {
     const r = await call<{ id?: string | number }>(ctx, `${ctx.ig.igUserId}/media`, {
       method: "POST",
-      body: { media_type: "REELS", video_url: video.url, caption: claimed.caption, share_to_feed: true, ...(cover?.ok ? { cover_url: cover.url } : {}) },
+      // a queued .jpg is a picture post; anything else is a reel
+      body: isImagePath(claimed.video_path)
+        ? { image_url: video.url, caption: claimed.caption }
+        : { media_type: "REELS", video_url: video.url, caption: claimed.caption, share_to_feed: true, ...(cover?.ok ? { cover_url: cover.url } : {}) },
     });
     if (!r.id) return giveBack({ kind: "transient", text: "Instagram answered without a container id" });
     containerId = String(r.id);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTAINER_TIMEOUT_MS, MAX_ATTEMPTS, MISSED_SLOT_ERROR, MISSED_SLOT_MS, RETRY_WINDOW_MS, TOKEN_ERROR,
-  afterContainerFailure, afterStartFailure, classifyProblem, cleanError, containerStep, findOurPost, isDue, isMissedSlot, parsePosts, pickDue, queueSummary,
+  afterContainerFailure, afterStartFailure, classifyProblem, cleanError, containerStep, findOurPost, isDue, isImagePath, isMissedSlot, parsePosts, pickDue, queueSummary,
   type Post,
 } from "./publish-core";
 
@@ -134,6 +134,10 @@ describe("a publish whose answer was lost", () => {
     expect(findOurPost([post({ timestamp: iso(30 * MIN) })], reel, new Set())).toBeNull();
     expect(findOurPost([post({})], reel, new Set(["M1"]))).toBeNull();
     expect(findOurPost([post({ mediaProductType: "FEED" })], reel, new Set())).toBeNull();
+    // a queued picture is looked for among the feed posts, never among the reels
+    expect(findOurPost([post({ mediaProductType: "FEED" })], { ...reel, video_path: "out/post.jpg" }, new Set())?.id).toBe("M1");
+    expect(findOurPost([post({})], { ...reel, video_path: "out/post.jpg" }, new Set())).toBeNull();
+    expect(isImagePath("out/a.JPG") && isImagePath("out/a.jpeg") && !isImagePath("out/a.mp4") && !isImagePath("out/a.png") && !isImagePath(null)).toBe(true);
     expect(findOurPost([post({ timestamp: null })], reel, new Set())).toBeNull();
     expect(findOurPost([post({})], { caption, started_at: null }, new Set())).toBeNull();
   });

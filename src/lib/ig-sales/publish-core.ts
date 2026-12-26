@@ -29,6 +29,11 @@ export const LEASE_MS = 60_000;
 export const STALE_CLAIM_MS = 5 * 60_000;
 export const TOKEN_ERROR = "token lacks instagram_content_publish or is invalid";
 
+/** A queued file that is a picture (a feed post), not a video (a reel). Instagram takes JPEG pictures only. */
+export function isImagePath(path: string | null | undefined): boolean {
+  return !!path && /\.jpe?g$/i.test(path);
+}
+
 const time = (iso: string | null | undefined) => (iso ? Date.parse(iso) : NaN);
 
 /** The slot is more than 12 h in the past. */
@@ -144,14 +149,15 @@ const CLOCK_SKEW_MS = 2 * 60_000;
 
 /**
  * Our reel among the account's latest posts, when a publish went through but its answer (or saving it) was lost:
- * a reel with the same caption, posted after the reel's start, that is not the post of another queued reel.
+ * a reel (or, for a queued picture, a feed post) with the same caption, posted after the start, that is not the post of another queued row.
  */
-export function findOurPost(posts: readonly Post[], reel: Pick<QueuedReel, "caption" | "started_at">, taken: ReadonlySet<string>): Post | null {
+export function findOurPost(posts: readonly Post[], reel: Pick<QueuedReel, "caption" | "started_at"> & { video_path?: string }, taken: ReadonlySet<string>): Post | null {
   const since = time(reel.started_at);
   if (!Number.isFinite(since)) return null;
   const caption = sameText(reel.caption);
+  const kind = isImagePath(reel.video_path) ? "FEED" : "REELS";
   return posts.find((p) => !taken.has(p.id) && sameText(p.caption) === caption && time(p.timestamp) >= since - CLOCK_SKEW_MS
-    && (!p.mediaProductType || p.mediaProductType === "REELS")) ?? null;
+    && (!p.mediaProductType || p.mediaProductType === kind)) ?? null;
 }
 
 type SummaryRow = Pick<QueuedReel, "name" | "status" | "publish_at" | "started_at" | "published_at" | "permalink" | "error" | "attempts" | "container_id" | "updated_at">;
