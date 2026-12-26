@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followUpRows, whatsappNumber, type FollowUpDelivery } from "./automation-followup";
+import { dayRows, followUpRows, whatsappNumber, type FollowUpDelivery } from "./automation-followup";
 
 const cust = (id: string, last_visit_at: string | null, phone: string | null = "22 333 444") => ({ id, first_name: id.toUpperCase(), last_name: null, phone, last_visit_at });
 const d = (c: FollowUpDelivery["customer"], type: string, sent: string, status = "sent"): FollowUpDelivery => ({ status, sent_at: status === "sent" ? sent : null, created_at: sent, customer: c, campaign: { segment: { type } } });
@@ -32,5 +32,18 @@ describe("whatsappNumber", () => {
     expect(whatsappNumber("0033 6 12 34 56 78")).toBe("33612345678");
     expect(whatsappNumber("123")).toBeNull();
     expect(whatsappNumber(null)).toBeNull();
+  });
+});
+
+describe("dayRows", () => {
+  const day = (iso: string) => iso.slice(0, 10);
+  const rows = followUpRows([d(cust("a", null), "birthday", "2026-12-22T09:00:00Z"), d(cust("b", null), "winback", "2026-12-22T09:00:00Z"), d(cust("c", null), "winback", "2026-12-21T09:00:00Z")]);
+  const b = (id: string, birthday: string, last_visit_at: string | null = null) => ({ id, first_name: id.toUpperCase(), last_name: null, phone: null, birthday, last_visit_at });
+  it("shows that day's messages and the birthdays of that day without a message", () => {
+    const out = dayRows(rows, [b("a", "1990-12-22"), b("z", "1988-12-22", "2026-12-23T10:00:00Z"), b("y", "1991-12-23")], "2026-12-22", day);
+    expect(out.map((r) => [r.customerId, r.kind, r.sentAt !== null, !!r.cameBackAt])).toEqual([["a", "birthday", true, false], ["b", "winback", true, false], ["z", "birthday", false, true]]);
+  });
+  it("works for a day that is still to come", () => {
+    expect(dayRows(rows, [b("y", "1991-12-30")], "2026-12-30", day).map((r) => [r.customerId, r.sentAt])).toEqual([["y", null]]);
   });
 });

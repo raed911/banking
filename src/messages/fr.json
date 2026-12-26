@@ -2593,7 +2593,11 @@
       "notBack": "Pas encore revenu",
       "notDelivered": "Message non reçu",
       "call": "Appeler",
-      "noPhone": "Pas de numéro"
+      "noPhone": "Pas de numéro",
+      "day": "Jour",
+      "clearDay": "Tous les jours",
+      "emptyDay": "Aucun anniversaire ni message ce jour-là.",
+      "noMessage": "Pas de message envoyé"
     }
   },
   "appt": {
