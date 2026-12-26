@@ -2577,7 +2577,24 @@
     "sent": "{count} messages envoyés au total",
     "lastRun": "Dernier passage {date}",
     "schedule": "Vérification chaque jour à 10h.",
-    "error": "Vérifiez les champs."
+    "error": "Vérifiez les champs.",
+    "follow": {
+      "title": "Clients à rappeler",
+      "desc": "Les clients qui ont reçu un message automatique ces 45 derniers jours. Appelez ceux qui ne sont pas encore revenus.",
+      "waiting": "Pas encore revenus ({count})",
+      "all": "Tous ({count})",
+      "empty": "Aucun message automatique envoyé ces 45 derniers jours.",
+      "allBack": "Tous les clients contactés sont revenus 🎉",
+      "kind": {
+        "birthday": "Anniversaire",
+        "winback": "Relance"
+      },
+      "back": "Revenu le {date}",
+      "notBack": "Pas encore revenu",
+      "notDelivered": "Message non reçu",
+      "call": "Appeler",
+      "noPhone": "Pas de numéro"
+    }
   },
   "appt": {
     "title": "Rendez-vous",

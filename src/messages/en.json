@@ -2577,7 +2577,24 @@
     "sent": "{count} messages sent in total",
     "lastRun": "Last run {date}",
     "schedule": "Checked every day at 10 am.",
-    "error": "Check the fields."
+    "error": "Check the fields.",
+    "follow": {
+      "title": "Customers to call",
+      "desc": "Customers who received an automatic message in the last 45 days. Call the ones who have not come back yet.",
+      "waiting": "Not back yet ({count})",
+      "all": "All ({count})",
+      "empty": "No automatic message sent in the last 45 days.",
+      "allBack": "Every customer we contacted has come back 🎉",
+      "kind": {
+        "birthday": "Birthday",
+        "winback": "Win-back"
+      },
+      "back": "Back on {date}",
+      "notBack": "Not back yet",
+      "notDelivered": "Message not received",
+      "call": "Call",
+      "noPhone": "No number"
+    }
   },
   "appt": {
     "title": "Appointments",
