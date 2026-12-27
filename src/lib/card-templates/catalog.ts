@@ -2,18 +2,17 @@
  * Ready-made card templates: 20 per business field. A template = a colour theme × a progress style (see styles.ts),
  * with the number of steps and the reward that suit the field. A new merchant picks one and gets a finished card.
  */
-import { mix } from "./styles-draw";
 import type { Pal } from "./styles";
 
 type Theme = { fr: string; ar: string; bg: string; fg: string; accent: string; label: string; glow?: string };
 type StyleInfo = { fr: string; ar: string; n: number; cols?: string[] | "theme" };
-type Extra = Pick<Pal, "cols" | "liquid" | "foam" | "bean">;
+type Extra = Pick<Pal, "liquid" | "foam" | "bean"> & { cols?: string[] | "theme" };
 type Field = { fr: string; ar: string; reward: string; unit: string; pool: string[]; themes: string[]; over: Record<string, { reward?: string; unit?: string; x?: Extra }> };
 export type CardTemplate = {
   id: string; field: string; style: string; theme: string; name: { fr: string; ar: string }; steps: number; reward: string; unit: string;
   colors: { bg: string; fg: string; accent: string; label: string };
   /** stored with the design (card_designs.progress_colors): glow + the style's own colours */
-  extra: Extra & { glow?: string };
+  extra: Extra & { glow?: boolean };
 };
 const T = (fr: string, ar: string, bg: string, fg: string, accent: string, label: string, glow?: string): Theme => ({ fr, ar, bg, fg, accent, label, glow });
 export const THEMES: Record<string, Theme> = {
@@ -91,7 +90,6 @@ export const FIELD_IDS = Object.keys(FIELDS);
 /** The business type chosen at sign-up → the field whose templates open first. */
 export const FIELD_FOR_INDUSTRY: Record<string, string> = { cafe: "cafe", restaurant: "restaurant", bakery: "bakery", beauty: "beauty", retail: "mode", fitness: "gym", grocery: "epicerie", other: "autre" };
 
-const themeCols = (t: Theme) => [t.accent, mix(t.accent, "#ffffff", 0.35), mix(t.accent, "#000000", 0.22), mix(t.accent, t.label, 0.6)];
 
 function build(id: string, count = 20): CardTemplate[] {
   const fl = FIELDS[id];
@@ -110,12 +108,12 @@ function build(id: string, count = 20): CardTemplate[] {
     if (!theme) continue;
     seen.add(style + theme);
     const t = THEMES[theme]!, info = STYLE_INFO[style]!, o = fl.over[style] ?? {};
-    const cols = Array.isArray(info.cols) ? info.cols : themeCols(t);
+    const cols = Array.isArray(info.cols) ? info.cols : ("theme" as const);
     out.push({
       id: `${id}-${style}-${theme}`, field: id, style, theme, name: { fr: `${t.fr} · ${info.fr}`, ar: `${info.ar} · ${t.ar}` },
       steps: info.n, reward: o.reward ?? fl.reward, unit: o.unit ?? fl.unit,
       colors: { bg: t.bg, fg: t.fg, accent: t.accent, label: t.label },
-      extra: { ...(t.glow ? { glow: t.glow } : {}), cols, ...o.x },
+      extra: { ...(t.glow ? { glow: true } : {}), cols, ...o.x },
     });
   }
   return out;

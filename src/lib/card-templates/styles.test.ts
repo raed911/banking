@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PROGRESS_STYLES, progressStripSvg, safePalette } from "./styles";
 import { FIELDS, FIELD_IDS, templateById, templatesFor } from "./catalog";
 
-const pal = safePalette({ bg: "#17202E", fg: "#FFFFFF", accent: "#F7941D", label: "#9FB4D8" }, { glow: "#22386A", cols: ["#F7941D", "#E5483B"] });
+const pal = safePalette({ bg: "#17202E", fg: "#FFFFFF", accent: "#F7941D", label: "#9FB4D8" }, { glow: true, cols: ["#F7941D", "#E5483B"] });
 
 describe("progress styles", () => {
   it("draws every style at every step count without broken numbers", () => {
@@ -18,8 +18,19 @@ describe("progress styles", () => {
   });
   it("keeps anything that is not a hex colour out of the markup", () => {
     const p = safePalette({ bg: '"><script>', fg: null, accent: "red", label: "#abcdef" }, { glow: "url(x)", cols: ["#112233", "</svg>"], liquid: "#445566", evil: "x" });
-    expect(p).toEqual({ bg: "#101828", fg: "#FFFFFF", accent: "#C6F36B", label: "#abcdef", cols: ["#112233"], liquid: "#445566" });
+    expect(p).toEqual({ bg: "#101828", fg: "#FFFFFF", accent: "#C6F36B", label: "#abcdef", glow: p.glow, cols: ["#112233"], liquid: "#445566" });
+    expect(p.glow).toMatch(/^#[0-9a-f]{6}$/i); // computed from the checked background, never taken from the input
     expect(progressStripSvg("nope", 8, 3, p)).not.toContain("script");
+  });
+  it("follows the card's own colours when a merchant recolours a template", () => {
+    const extra = { glow: true, cols: "theme" };
+    const a = safePalette({ bg: "#101828", fg: "#FFFFFF", accent: "#E0447C", label: "#B0486A" }, extra);
+    const b = safePalette({ bg: "#FBE7EE", fg: "#4A1730", accent: "#1E5AA8", label: "#1E5AA8" }, extra);
+    expect(a.cols![0]).toBe("#E0447C");
+    expect(b.cols![0]).toBe("#1E5AA8");
+    expect(a.glow).not.toBe(b.glow);
+    expect(progressStripSvg("nails", 10, 6, b)).toContain("#1E5AA8");
+    expect(progressStripSvg("nails", 10, 6, b)).not.toContain("#E0447C");
   });
   it("clamps odd numbers", () => {
     expect(progressStripSvg("ring", 500, 900, pal)).toBe(progressStripSvg("ring", 20, 20, pal));
