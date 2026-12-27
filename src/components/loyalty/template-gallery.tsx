@@ -38,7 +38,7 @@ export function TemplateGallery({ merchantName, initialField, programId = null, 
         ))}
       </div>
       <FormAlert>{state?.error ? t(`errors.${state.error === "points" ? "points" : "generic"}`) : null}</FormAlert>
-      <div className="mt-4 grid gap-5 pb-28 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid gap-5 pb-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((tpl) => {
           const on = picked === tpl.id;
           return (
@@ -55,8 +55,9 @@ export function TemplateGallery({ merchantName, initialField, programId = null, 
           );
         })}
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+      {/* stays in view while scrolling; in the dashboard it sits above the phone's bottom navigation */}
+      <div className={cn("sticky z-20 rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-lg backdrop-blur", programId ? "bottom-28 lg:bottom-4" : "bottom-4")}>
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 text-sm">
             {chosen ? <span className="block truncate font-medium">{ar ? chosen.name.ar : chosen.name.fr}</span> : <span className="text-fg-muted">{t("pick")}</span>}
             {footer}
