@@ -26,7 +26,7 @@ test("sales rep: personal link attributes the business, commission shows in the 
     await m.waitForURL(/\/onboarding/);
     await m.locator("#name").fill("Boutique du commercial");
     await m.locator("form button[type=submit]").click();
-    await m.waitForURL(/\/dashboard/);
+    await m.waitForURL(/\/onboarding\/templates/);
     const { data: merchant } = await db.from("merchants").select("id, sales_rep_id").eq("created_by", merchantUser.id).single();
     expect(merchant!.sales_rep_id).toBe(rep!.id);
     // 2) the business pays 3 months (297 DT) → 20 % = 59,4 DT for the rep

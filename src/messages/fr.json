@@ -293,7 +293,8 @@
       "stampImageHint": "Logo carré (PNG transparent idéal), 2 Mo max. Remplace l'icône.",
       "stampImageUse": "Utiliser mon image",
       "glow": "Dégradé derrière les tampons",
-      "glowHint": "Un halo doux, aussi dans Apple Wallet."
+      "glowHint": "Un halo doux, aussi dans Apple Wallet.",
+      "templates": "Modèles prêts"
     },
     "rewards": {
       "title": "Récompenses",
@@ -4001,5 +4002,21 @@
       "validation": "Vérifiez les champs."
     },
     "handRestaurant": "Au restaurant : seulement le repas {food}, payé au retrait. La livraison ({fee}) est entièrement pour vous."
+  },
+  "templates": {
+    "title": "Choisissez votre carte",
+    "subtitle": "20 modèles prêts pour chaque activité. Choisissez-en un : votre carte est créée tout de suite, et vous pourrez tout modifier après.",
+    "restyle": "Choisissez un modèle : il change les couleurs et le dessin de la carte. Vos règles et votre récompense restent les mêmes.",
+    "step": "Étape 2 sur 2",
+    "fields": "Activités",
+    "pick": "Touchez un modèle pour le choisir",
+    "use": "Créer ma carte",
+    "apply": "Utiliser ce modèle",
+    "skip": "Passer, je le ferai plus tard",
+    "classic": "Revenir aux tampons classiques",
+    "errors": {
+      "generic": "Une erreur est survenue. Réessayez.",
+      "points": "Les modèles sont pour les cartes à tampons."
+    }
   }
 }

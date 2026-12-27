@@ -28,6 +28,10 @@ test.describe("authentication & onboarding", () => {
       await page.getByText(/boulangerie|bakery/i).click();
       await page.locator("#phone").fill("20 123 456");
       await page.getByRole("button", { name: /créer mon espace|create my workspace/i }).click();
+      // step 2: pick a ready-made card → the first programme exists, with the template's drawing
+      await expect(page).toHaveURL(/\/onboarding\/templates/);
+      await page.locator("[data-template]").first().click();
+      await page.getByRole("button", { name: /créer ma carte|create my card/i }).click();
       await expect(page).toHaveURL(/\/dashboard/);
       await expect(page.locator("main").getByText(/Café E2E/).first()).toBeVisible();
 

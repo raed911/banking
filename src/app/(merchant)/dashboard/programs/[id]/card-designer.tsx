@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ import { partnerThemeVars } from "@/lib/brand/palette";
 import { useBrand } from "@/components/brand/brand-context";
 import { Switch } from "@/components/ui/switch";
 
-type Design = { background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null; stamp_image_path: string | null; background_glow: boolean };
+type Design = { progress_style?: string | null; progress_colors?: unknown; background_color: string; foreground_color: string; label_color: string; accent_color: string; stamp_icon: string; logo_text: string | null; logo_path: string | null; strip_path: string | null; stamp_image_path: string | null; background_glow: boolean };
 
 const COLOR_FIELDS = [["background_color", "background"], ["foreground_color", "foreground"], ["label_color", "label"], ["accent_color", "accent"]] as const;
 
@@ -57,7 +58,7 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
 
   return (
     <ActionForm action={action} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-      {Object.entries(d).map(([k, v]) => <input key={k} type="hidden" name={k} value={typeof v === "boolean" ? String(v) : v ?? ""} />)}
+      {Object.entries(d).map(([k, v]) => <input key={k} type="hidden" name={k} value={typeof v === "boolean" ? String(v) : typeof v === "string" || typeof v === "number" ? v : ""} />)}
       <div className="min-w-0 space-y-6">
         <FormAlert>{state?.error ? tf(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
         <FormAlert tone="success">{state?.ok ? tf("form.saved") : null}</FormAlert>
@@ -174,9 +175,9 @@ export function CardDesigner({ programId, merchantId, merchantName, program, des
       </div>
 
       <div className="lg:sticky lg:top-8">
-        <div className="text-xs font-medium uppercase tracking-[0.14em] text-fg-subtle">{t("preview")}</div>
+        <div className="flex items-center justify-between gap-3"><div className="text-xs font-medium uppercase tracking-[0.14em] text-fg-subtle">{t("preview")}</div>{canEdit && program.type !== "points" && <Link href={`/dashboard/programs/${programId}/templates`} className="rounded-full bg-ink-900 px-3 py-1.5 text-xs font-semibold text-white">{t("templates")}</Link>}</div>
         <div className="bg-grid-ink mt-3 flex justify-center rounded-3xl border border-border bg-gradient-to-b from-surface-muted to-surface p-6 sm:p-10">
-          <WalletCard merchantName={d.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
+          <WalletCard progress={design?.progress_style ? { style: design.progress_style, colors: design.progress_colors } : null} merchantName={d.logo_text || merchantName} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
             balance={program.type === "points" ? 340 : Math.ceil((program.stamps_required ?? 10) * 0.6)} customerName="Leila B." rewardTitle={program.reward_title}
             backgroundColor={d.background_color} foregroundColor={d.foreground_color} labelColor={d.label_color} accentColor={d.accent_color}
             stampIcon={d.stamp_icon} stampImageUrl={publicAssetUrl(d.stamp_image_path)} glow={d.background_glow} milestones={milestones} logoUrl={publicAssetUrl(d.logo_path)} stripUrl={publicAssetUrl(d.strip_path)} serial="VY7K-29QM" />

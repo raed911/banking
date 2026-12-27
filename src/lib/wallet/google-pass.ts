@@ -6,7 +6,7 @@ export type PassContext = {
   appUrl: string;
   merchant: { id: string; name: string; locale: string; maps_url?: string | null; review_url?: string | null; logo_path?: string | null };
   program: { id: string; name: string; type: "stamps" | "points" | "visits"; stamps_required: number | null; reward_title: string | null; terms: string | null; referral_enabled?: boolean };
-  design: { background_color: string; strip_path: string | null; logo_text: string | null; logo_path?: string | null; hero_url?: string | null } | null;
+  design: { background_color: string; strip_path: string | null; logo_text: string | null; logo_path?: string | null; hero_url?: string | null; progress?: boolean } | null;
   locations: GeoLocation[];
   campaign: ActiveLocationCampaign | null;
 };
@@ -50,6 +50,8 @@ export function buildLoyaltyObject(objectId: string, classId: string, ctx: PassC
     accountName: card.customerName.slice(0, 40),
     loyaltyPoints: { label: UNITS[p.type][L], balance: { string: progress } },
     barcode: { type: "QR_CODE", value: `VYS.${card.serial}`, alternateText: card.serial },
+    // a progress drawing is per card: its banner lives on the object, at a URL that changes with the balance (Google caches by URL)
+    ...(ctx.design?.progress && p.type !== "points" && p.stamps_required ? { heroImage: { sourceUri: { uri: `${ctx.appUrl}/api/card-art/${p.id}/${Math.min(Math.max(card.balance, 0), p.stamps_required)}` } } } : {}),
     ...(p.reward_title ? { secondaryLoyaltyPoints: { label: L === "ar" ? "المكافأة" : L === "en" ? "Reward" : "Récompense", balance: { string: p.reward_title.slice(0, 30) } } } : {}),
     linksModuleData: { uris: [
       { id: "card", uri: `${ctx.appUrl}/c/${card.public_token}`, description: L === "ar" ? "بطاقتي" : L === "en" ? "My card" : "Ma carte" },

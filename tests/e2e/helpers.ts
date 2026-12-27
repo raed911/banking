@@ -34,6 +34,8 @@ export async function signInWithBusiness(page: Page, businessName = "Café E2E")
   await page.waitForLoadState("load");
   await page.locator("#name").fill(businessName);
   await page.locator("form button[type=submit]").click();
+  await page.waitForURL(/\/onboarding\/templates/); // step 2: the ready-made cards (skipped here)
+  await page.goto("/dashboard");
   await page.waitForURL(/\/dashboard/);
   return user;
 }

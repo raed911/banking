@@ -930,6 +930,8 @@ export type Database = {
           logo_text: string | null
           merchant_id: string
           program_id: string
+          progress_colors: Json | null
+          progress_style: string | null
           season_ends: string | null
           season_message: string | null
           season_starts: string | null
@@ -939,6 +941,7 @@ export type Database = {
           stamp_icon: string
           stamp_image_path: string | null
           strip_path: string | null
+          template_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -956,6 +959,8 @@ export type Database = {
           logo_text?: string | null
           merchant_id: string
           program_id: string
+          progress_colors?: Json | null
+          progress_style?: string | null
           season_ends?: string | null
           season_message?: string | null
           season_starts?: string | null
@@ -965,6 +970,7 @@ export type Database = {
           stamp_icon?: string
           stamp_image_path?: string | null
           strip_path?: string | null
+          template_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -981,6 +987,8 @@ export type Database = {
           logo_text?: string | null
           merchant_id?: string
           program_id?: string
+          progress_colors?: Json | null
+          progress_style?: string | null
           season_ends?: string | null
           season_message?: string | null
           season_starts?: string | null
@@ -990,6 +998,7 @@ export type Database = {
           stamp_icon?: string
           stamp_image_path?: string | null
           strip_path?: string | null
+          template_id?: string | null
           updated_at?: string
         }
         Relationships: [

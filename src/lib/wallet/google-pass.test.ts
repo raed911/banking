@@ -35,3 +35,16 @@ describe("google loyalty resources", () => {
     expect(o.linksModuleData.uris[0]!.uri).toBe("https://vayro-app.vercel.app/c/tok");
   });
 });
+
+describe("progress drawing on the Google card", () => {
+  it("puts a per-balance banner on the object when the design has a drawing", async () => {
+    const { buildLoyaltyObject } = await import("./google-pass");
+    const base = { appUrl: "https://app.test", merchant: { id: "m1", name: "Café", locale: "fr" }, slug: "cafe", locations: [], campaign: null,
+      program: { id: "p1", name: "Carte", type: "stamps" as const, stamps_required: 8, reward_title: "Un café offert", terms: null } };
+    const card = { serial: "VY1", balance: 12, public_token: "tok", status: "active", customerName: "Leila" };
+    const withArt = buildLoyaltyObject("o1", "c1", { ...base, design: { background_color: "#101828", strip_path: null, logo_text: null, progress: true } } as never, card) as { heroImage?: { sourceUri: { uri: string } } };
+    expect(withArt.heroImage?.sourceUri.uri).toBe("https://app.test/api/card-art/p1/8"); // never past the last step
+    const plain = buildLoyaltyObject("o1", "c1", { ...base, design: { background_color: "#101828", strip_path: null, logo_text: null } } as never, card) as { heroImage?: unknown };
+    expect(plain.heroImage).toBeUndefined();
+  });
+});

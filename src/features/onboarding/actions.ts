@@ -46,7 +46,7 @@ export async function createMerchant(_: ActionState, form: FormData): Promise<Ac
       // signed up through a sales rep's link → the business is that rep's
       else if (merchantId) await attachToSalesRep(merchantId as string);
       if (merchantId) await attachToIgThread(merchantId as string).catch(() => undefined);
-      redirect("/dashboard?welcome=1");
+      redirect("/onboarding/templates"); // step 2: pick a ready-made card
     }
     lastError = error.message.includes("slug_taken") ? "slug_taken" : error.message.includes("merchant_limit_reached") ? "merchant_limit_reached" : "generic";
     if (lastError !== "slug_taken") break;

@@ -38,7 +38,7 @@ export default async function ProgramsPage() {
             return (
               <Link key={p.id} href={`/dashboard/programs/${p.id}`} className="group animate-fade-up rounded-3xl border border-border bg-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg" style={{ animationDelay: `${i * 60}ms` }}>
                 <div className="bg-grid-ink flex justify-center rounded-2xl bg-surface-muted px-4 py-6">
-                  <WalletCard compact className="max-w-[280px] transition-transform duration-500 group-hover:rotate-[-1.5deg] group-hover:scale-[1.02]"
+                  <WalletCard progress={d?.progress_style ? { style: d.progress_style, colors: d.progress_colors } : null} compact className="max-w-[280px] transition-transform duration-500 group-hover:rotate-[-1.5deg] group-hover:scale-[1.02]"
                     merchantName={d?.logo_text || membership.merchant.name} programName={p.name} type={p.type} stampsRequired={p.stamps_required}
                     balance={p.type === "points" ? 120 : Math.ceil((p.stamps_required ?? 10) * 0.6)} backgroundColor={d?.background_color} foregroundColor={d?.foreground_color}
                     labelColor={d?.label_color} accentColor={d?.accent_color} stampIcon={d?.stamp_icon} stampImageUrl={publicAssetUrl(d?.stamp_image_path)} glow={d?.background_glow} logoUrl={publicAssetUrl(d?.logo_path)} stripUrl={publicAssetUrl(d?.strip_path)} />

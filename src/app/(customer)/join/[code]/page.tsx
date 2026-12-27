@@ -62,7 +62,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
         <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{t("title")}</h1>
       </div>
       <div className="relative mt-6 flex justify-center">
-        <WalletCard compact hideBarcode className="max-w-[300px] animate-float" merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type}
+        <WalletCard progress={design?.progress_style ? { style: design.progress_style, colors: design.progress_colors } : null} compact hideBarcode className="max-w-[300px] animate-float" merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type}
           stampsRequired={program.stamps_required} balance={program.welcome_bonus} rewardTitle={program.reward_title}
           backgroundColor={design?.background_color} foregroundColor={design?.foreground_color} labelColor={design?.label_color} accentColor={design?.accent_color}
           stampIcon={design?.stamp_icon} stampImageUrl={publicAssetUrl(design?.stamp_image_path)} glow={design?.background_glow} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)} />

@@ -73,7 +73,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
       </header>
 
       <div className="relative mt-5 flex justify-center">
-        <WalletCard merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
+        <WalletCard progress={design?.progress_style ? { style: design.progress_style, colors: design.progress_colors } : null} merchantName={design?.logo_text || merchant.name} programName={program.name} type={program.type} stampsRequired={program.stamps_required}
           balance={card.balance} customerName={card.customer?.first_name} rewardTitle={program.reward_title} serial={card.serial}
           backgroundColor={design?.background_color} foregroundColor={design?.foreground_color} labelColor={design?.label_color} accentColor={design?.accent_color}
           stampIcon={design?.stamp_icon} stampImageUrl={publicAssetUrl(design?.stamp_image_path)} glow={design?.background_glow} milestones={[...rewards.filter((r) => r.is_milestone).map((r) => r.cost), program.stamps_required ?? 0]} logoUrl={publicAssetUrl(design?.logo_path ?? merchant.logo_path)} stripUrl={publicAssetUrl(design?.strip_path)}

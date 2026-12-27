@@ -11,6 +11,7 @@ import { signingMaterial } from "./apple-cert";
 import { appleWwdrPem } from "./apple-wwdr";
 import { pushPassUpdates } from "./apns";
 import { buildPassJson, packagePass, stampStripSvg, type ApplePassContext } from "./apple-pass";
+import { progressOf, progressStripSvg } from "@/lib/card-templates/styles";
 import { DEFAULT_ICON_PNG_BASE64 } from "./default-icon";
 import { renderMessage, reviewPageUrl } from "@/lib/campaign-message";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
@@ -84,7 +85,7 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const [{ data: m, error: e1 }, { data: p, error: e2 }, { data: rawDesign, error: e3 }, { data: locs, error: e4 }, { data: camps, error: e5 }] = await Promise.all([
     db.from("merchants").select("id, name, locale, timezone, logo_path, maps_url, review_url").eq("id", card.merchant_id).single(),
     db.from("loyalty_programs").select("id, name, type, stamps_required, reward_title, terms, referral_enabled").eq("id", card.program_id).single(),
-    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, stamp_image_path, background_glow, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message").eq("program_id", card.program_id).maybeSingle(),
+    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, stamp_icon, stamp_image_path, background_glow, logo_text, logo_path, strip_path, season_theme, season_starts, season_ends, season_message, progress_style, progress_colors").eq("program_id", card.program_id).maybeSingle(),
     db.from("locations").select("id, name, latitude, longitude, geo_enabled, geo_radius_m, geo_message, is_active").eq("merchant_id", card.merchant_id),
     db.from("location_campaigns").select("id, message, location_ids, program_ids, starts_at, ends_at, status").eq("merchant_id", card.merchant_id).eq("status", "active"),
   ]);
@@ -123,7 +124,10 @@ export async function buildApplePass(cardId: string, creds: AppleCreds) {
   const stamps = p!.type !== "points" && !!p!.stamps_required;
   const stripImage = d?.season ? await seasonImage(d.season, stamps) : await download(d?.strip_path);
   let strip: Buffer | null = null;
-  if (stamps && p!.stamps_required) {
+  const drawing = stamps && !d?.season ? progressOf(d) : null; // a seasonal theme keeps its own banner + stamps
+  if (drawing && p!.stamps_required) {
+    strip = await sharp(Buffer.from(progressStripSvg(drawing.style, p!.stamps_required, card.balance, drawing.palette))).png().toBuffer();
+  } else if (stamps && p!.stamps_required) {
     const bgData = stripImage ? `data:image/png;base64,${(await sharp(stripImage).resize(1125, 369, { fit: "cover" }).png().toBuffer()).toString("base64")}` : undefined;
     const stampPic = await download(d?.stamp_image_path);
     const iconImage = stampPic ? `data:image/png;base64,${(await sharp(stampPic).resize(256, 256, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()).toString("base64")}` : undefined;

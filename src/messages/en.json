@@ -293,7 +293,8 @@
       "stampImageHint": "Square logo (transparent PNG works best), 2 MB max. Replaces the icon.",
       "stampImageUse": "Use my image",
       "glow": "Gradient behind the stamps",
-      "glowHint": "A soft glow, also in Apple Wallet."
+      "glowHint": "A soft glow, also in Apple Wallet.",
+      "templates": "Ready-made templates"
     },
     "rewards": {
       "title": "Rewards",
@@ -4001,5 +4002,21 @@
       "validation": "Check the fields."
     },
     "handRestaurant": "At the restaurant: only the food {food}, paid at pickup. The delivery fee ({fee}) is all yours."
+  },
+  "templates": {
+    "title": "Choose your card",
+    "subtitle": "20 ready-made templates for every business. Pick one: your card is created right away, and you can change everything later.",
+    "restyle": "Pick a template: it changes the card's colours and drawing. Your rules and reward stay the same.",
+    "step": "Step 2 of 2",
+    "fields": "Business types",
+    "pick": "Tap a template to choose it",
+    "use": "Create my card",
+    "apply": "Use this template",
+    "skip": "Skip, I'll do it later",
+    "classic": "Back to classic stamps",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "points": "Templates are for stamp cards."
+    }
   }
 }

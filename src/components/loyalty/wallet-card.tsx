@@ -2,6 +2,8 @@ import { Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STAMP_ICON_SVG } from "@/lib/wallet/stamp-icons";
 import { glowColor } from "@/lib/wallet/glow";
+import { useId } from "react";
+import { isProgressStyle, progressStripSvg, safePalette, withUniqueIds } from "@/lib/card-templates/styles";
 
 /** One stamp icon from the shared catalogue (same artwork as on the Apple Wallet strip). Static, trusted markup. */
 export function StampIcon({ name, className, strokeWidth = 2 }: { name: string; className?: string; strokeWidth?: number }) {
@@ -35,6 +37,8 @@ export interface WalletCardProps {
   className?: string;
   compact?: boolean;
   hideBarcode?: boolean;
+  /** a progress drawing instead of the stamp grid (card_designs.progress_style + progress_colors) */
+  progress?: { style?: string | null; colors?: unknown } | null;
   /** stamp positions (1-based) that unlock a gift on the way */
   milestones?: number[];
 }
@@ -43,10 +47,15 @@ export interface WalletCardProps {
 export function WalletCard({
   merchantName, programName, type, stampsRequired = 10, balance = 0, customerName, rewardTitle,
   backgroundColor = "#101828", foregroundColor = "#FFFFFF", labelColor = "#C6F36B", accentColor = "#C6F36B",
-  logoUrl, stripUrl, stampIcon = "coffee", stampImageUrl, glow, serial, qr, className, compact, hideBarcode, milestones = [],
+  logoUrl, stripUrl, stampIcon = "coffee", stampImageUrl, glow, serial, qr, className, compact, hideBarcode, milestones = [], progress,
 }: WalletCardProps) {
+  const uid = useId();
   const total = Math.max(1, Math.min(stampsRequired ?? 10, 20));
   const filled = Math.min(balance, total);
+  // our own markup: the style comes from a fixed list and every colour is checked to be a hex value
+  const drawing = type !== "points" && progress && isProgressStyle(progress.style)
+    ? withUniqueIds(progressStripSvg(progress.style, total, filled, safePalette({ bg: backgroundColor, fg: foregroundColor, accent: accentColor, label: labelColor }, progress.colors)), uid)
+    : null;
   const unit = type === "points" ? "points" : type === "visits" ? "visites" : "tampons";
 
   return (
@@ -77,7 +86,9 @@ export function WalletCard({
 
       {/* strip / stamps */}
       <div className="relative mt-4">
-        {stripUrl ? (
+        {drawing ? (
+          <div data-progress={progress!.style} aria-label={`${filled} sur ${total}`} className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: drawing }} />
+        ) : stripUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <>
             <img src={stripUrl} alt="" className="h-28 w-full object-cover" />
