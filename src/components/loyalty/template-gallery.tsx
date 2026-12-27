@@ -26,6 +26,7 @@ export function TemplateGallery({ merchantName, initialField, programId = null, 
   const chosen = list.find((x) => x.id === picked) ?? null;
 
   return (
+    <>
     <ActionForm action={action} className="w-full">
       <input type="hidden" name="template" value={picked ?? ""} />
       {next && <input type="hidden" name="next" value={next} />}
@@ -60,11 +61,13 @@ export function TemplateGallery({ merchantName, initialField, programId = null, 
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 text-sm">
             {chosen ? <span className="block truncate font-medium">{ar ? chosen.name.ar : chosen.name.fr}</span> : <span className="text-fg-muted">{t("pick")}</span>}
-            {footer}
           </div>
           <SubmitButton size="lg" variant="accent" disabled={!chosen}>{programId ? t("apply") : t("use")}</SubmitButton>
         </div>
       </div>
     </ActionForm>
+    {/* outside the form above: the footer may hold its own form (back to classic stamps) */}
+    {footer && <div className="mt-4 pb-28 text-center lg:pb-4">{footer}</div>}
+    </>
   );
 }
