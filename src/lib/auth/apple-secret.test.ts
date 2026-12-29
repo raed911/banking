@@ -17,6 +17,15 @@ describe("appleClientSecret", () => {
     expect(expiresAt.toISOString()).toBe("2027-06-27T00:00:00.000Z");
     expect(verify("sha256", Buffer.from(`${h}.${b}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url"))).toBe(true);
   });
+  it("reads a key in Apple's own layout (curve repeated inside), which Safari cannot import as PKCS#8", async () => {
+    const jwk = privateKey.export({ format: "jwk" }) as { d: string; x: string; y: string };
+    const oid = "2a8648ce3d030107";
+    const hex = `308193020100301306072a8648ce3d020106082a8648ce3d030107047930770201010420${Buffer.from(jwk.d, "base64url").toString("hex")}a00a0608${oid}a14403420004${Buffer.from(jwk.x, "base64url").toString("hex")}${Buffer.from(jwk.y, "base64url").toString("hex")}`;
+    const apple = `-----BEGIN PRIVATE KEY-----\n${Buffer.from(hex, "hex").toString("base64").replace(/(.{64})/g, "$1\n")}\n-----END PRIVATE KEY-----`;
+    const { secret } = await appleClientSecret({ p8: apple, ...ids });
+    const [h = "", b = "", s = ""] = secret.split(".");
+    expect(verify("sha256", Buffer.from(`${h}.${b}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url"))).toBe(true);
+  });
   it("never lets the secret live longer than Apple allows", async () => {
     const { secret } = await appleClientSecret({ p8, ...ids, days: 400 });
     const b = part(secret.split(".")[1] ?? "");
