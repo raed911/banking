@@ -2985,7 +2985,10 @@
         "addTitle": "Add a forgotten day",
         "add": "Add",
         "added": "Day added",
-        "payCalc": "Earned by attendance {salary} TND − advances {advances} TND. You can adjust the amount (bonus, deduction…)."
+        "payCalc": "Earned by attendance {salary} TND − advances {advances} TND. You can adjust the amount (bonus, deduction…).",
+        "homeTitle": "Staff attendance",
+        "manage": "Manage",
+        "homeEmpty": "Add your employees and turn on “Pay by attendance” to record their arrivals and departures here."
       }
     },
     "sales": {

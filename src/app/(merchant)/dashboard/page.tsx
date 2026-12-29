@@ -11,7 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatNumber } from "@/lib/utils";
 import { PeriodPicker } from "@/components/dashboard/period-picker";
 import { addDaysIso, resolvePeriod } from "@/lib/period";
-import { localDay } from "@/lib/appointments/time";
+import { localDay, localTime } from "@/lib/appointments/time";
+import { PointageCard, type PointageWorker } from "@/components/dashboard/pointage-card";
 
 type Overview = {
   days: number; customers_total: number; customers_new: number; customers_new_prev: number; cards_active: number; wallet_passes: number;
@@ -28,7 +29,20 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const t = await getTranslations("dash.overview");
   const supabase = await createClient();
   const { data: mer } = await supabase.from("merchants").select("timezone").eq("id", merchantId).single();
-  const today = localDay(new Date(), mer?.timezone ?? "Africa/Tunis");
+  const tz = mer?.timezone ?? "Africa/Tunis";
+  const today = localDay(new Date(), tz);
+  // attendance on the first page: the owner clocks workers in and out without leaving it
+  let workers: PointageWorker[] | null = null;
+  if (membership.role.key === "owner") {
+    const [{ data: staff }, { data: open }] = await Promise.all([
+      supabase.from("finance_staff").select("id, full_name, job_title, start_date, end_date").eq("merchant_id", merchantId).eq("pointage", true).order("full_name"),
+      supabase.from("finance_attendance").select("staff_id, clock_in").eq("merchant_id", merchantId).is("clock_out", null),
+    ]);
+    workers = (staff ?? []).filter((s) => s.start_date <= today && (!s.end_date || s.end_date >= today)).map((s) => {
+      const o = (open ?? []).find((x) => x.staff_id === s.id);
+      return { id: s.id, name: s.full_name, job: s.job_title, since: o ? localTime(new Date(o.clock_in), tz) : null };
+    });
+  }
   const period = resolvePeriod(await searchParams, today, "month");
   const [{ data }, { data: profile }] = await Promise.all([
     supabase.rpc("merchant_overview_range", { p_merchant_id: merchantId, p_from: period.from, p_to: period.to, p_chart_from: period.period === "day" ? addDaysIso(period.anchor, -6) : undefined }),
@@ -70,6 +84,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <span className="flex items-center gap-1">{t("review")}<ArrowRight className="size-4 rtl:rotate-180" /></span>
         </Link>
       )}
+
+      {workers && <PointageCard workers={workers} />}
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard highlight label={t("customers")} value={formatNumber(o.customers_total)} delta={delta(o.customers_new, o.customers_new_prev)} deltaLabel={`+${o.customers_new} ${t("newCustomers")}`} icon={<Users />} />

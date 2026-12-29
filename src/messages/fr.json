@@ -2985,7 +2985,10 @@
         "addTitle": "Ajouter une journée oubliée",
         "add": "Ajouter",
         "added": "Journée ajoutée",
-        "payCalc": "Gagné selon le pointage {salary} TND − avances {advances} TND. Vous pouvez ajuster le montant (prime, retenue…)."
+        "payCalc": "Gagné selon le pointage {salary} TND − avances {advances} TND. Vous pouvez ajuster le montant (prime, retenue…).",
+        "homeTitle": "Pointage des employés",
+        "manage": "Gérer",
+        "homeEmpty": "Ajoutez vos employés et activez « Payer selon le pointage » pour noter ici leurs entrées et sorties."
       }
     },
     "sales": {

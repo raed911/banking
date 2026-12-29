@@ -132,6 +132,7 @@ export async function clockStaff(staffId: string, action: "in" | "out"): Promise
     if (error) return { error: "generic" };
   }
   revalidatePath("/dashboard/finance/staff");
+  revalidatePath("/dashboard");
   return { ok: true };
 }
 
