@@ -2553,6 +2553,23 @@
       "appSecret": "App Secret de l'application « Vayro studio »",
       "appSecretHint": "Chez Meta : App settings → Basic → App secret. Nécessaire pour recevoir les messages à l'instant (Webhook).",
       "connect": "Connexion de la réception et diagnostic"
+    },
+    "appleSignIn": {
+      "title": "Connexion avec Apple",
+      "desc": "Transforme la clé .p8 d'Apple en code secret pour Supabase. Le fichier reste sur votre appareil : il n'est jamais envoyé.",
+      "file": "Fichier AuthKey (.p8)",
+      "fileHint": "Le fichier téléchargé depuis Apple Developer, dans Keys.",
+      "choose": "Choisir le fichier",
+      "make": "Créer le code secret",
+      "badKey": "Ce fichier n'est pas une clé .p8 valide.",
+      "badIds": "Vérifiez le Team ID, le Key ID et le Services ID.",
+      "ready": "Code secret prêt. Valable jusqu'au {date} : il faudra en recréer un avant cette date.",
+      "copy": "Copier le code secret",
+      "copied": "Code copié",
+      "copyFailed": "Copie impossible. Réessayez.",
+      "step1": "Dans Supabase : Authentication → Sign In / Providers → Apple, activez « Enable Sign in with Apple ».",
+      "step2": "Dans « Client IDs », écrivez : {id}",
+      "step3": "Dans « Secret Key (for OAuth) », collez le code copié, puis Save."
     }
   },
   "auto": {

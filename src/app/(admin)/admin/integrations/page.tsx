@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AppleWalletForm, GoogleWalletForm, ResendForm } from "@/components/integrations/wallet-forms";
+import { AppleSignInSecret } from "@/components/integrations/apple-signin-secret";
 import { AnthropicForm, InstagramVayroForm, MetaAppForm } from "@/components/integrations/ai-forms";
 import { appOrigin } from "@/lib/request";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,7 +14,7 @@ export default async function AdminIntegrations() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("platformTitle")} description={t("platformSubtitle")} />
-      <div className="grid gap-6 xl:grid-cols-2"><GoogleWalletForm state={google} scope={{ kind: "platform" }} /><AppleWalletForm state={apple} scope={{ kind: "platform" }} /><ResendForm state={resend} /><MetaAppForm state={meta} origin={await appOrigin()} /><AnthropicForm state={anthropic} /><InstagramVayroForm state={igVayro} /></div>
+      <div className="grid gap-6 xl:grid-cols-2"><GoogleWalletForm state={google} scope={{ kind: "platform" }} /><AppleWalletForm state={apple} scope={{ kind: "platform" }} /><ResendForm state={resend} /><MetaAppForm state={meta} origin={await appOrigin()} /><AnthropicForm state={anthropic} /><InstagramVayroForm state={igVayro} /><AppleSignInSecret defaults={{ teamId: "ATP9UG29MN", keyId: "RV4Y6P35K4", servicesId: "company.vayrocard.web" }} /></div>
     </div>
   );
 }
