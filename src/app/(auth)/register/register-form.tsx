@@ -1,4 +1,6 @@
 "use client";
+import { SocialButtons } from "@/components/auth/social-buttons";
+import type { SocialProvider } from "@/lib/auth/providers";
 import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState } from "react";
@@ -11,7 +13,7 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { FormAlert } from "@/components/forms/form-alert";
 
-export function RegisterForm({ next }: { next?: string }) {
+export function RegisterForm({ next, providers = [] }: { next?: string; providers?: SocialProvider[] }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(signUp, null);
 
@@ -21,7 +23,8 @@ export function RegisterForm({ next }: { next?: string }) {
     <div className="animate-fade-up">
       <h1 className="text-3xl font-semibold tracking-[-0.03em]">{t("registerTitle")}</h1>
       <p className="mt-2 text-fg-muted">{t("registerSubtitle")}</p>
-      <ActionForm action={action} className="mt-8 space-y-4">
+      <SocialButtons providers={providers} next={next} />
+      <ActionForm action={action} className={providers.length ? "mt-5 space-y-4" : "mt-8 space-y-4"}>
         <input type="hidden" name="next" value={next ?? ""} />
         <FormAlert>{state?.error ? t(`errors.${state.error}` as "errors.generic") : null}</FormAlert>
         <Field label={t("fullName")} htmlFor="fullName">

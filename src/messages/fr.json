@@ -72,7 +72,10 @@
     "sendCode": "Recevoir un code",
     "resetCodeTitle": "Nouveau mot de passe",
     "resetCodeBody": "Si un compte existe pour {email}, un code à 6 chiffres vient d'y être envoyé (valable 10 minutes). Entrez-le avec votre nouveau mot de passe.",
-    "resetCodeSubmit": "Changer le mot de passe"
+    "resetCodeSubmit": "Changer le mot de passe",
+    "withGoogle": "Continuer avec Google",
+    "withApple": "Continuer avec Apple",
+    "orEmail": "ou par e-mail"
   },
   "onboarding": {
     "title": "Parlez-nous de votre commerce",

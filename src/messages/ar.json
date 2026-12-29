@@ -72,7 +72,10 @@
     "sendCode": "استلام رمز",
     "resetCodeTitle": "كلمة سر جديدة",
     "resetCodeBody": "إذا كان هناك حساب لـ {email}، فقد أُرسل إليه رمز من 6 أرقام (صالح 10 دقائق). أدخله مع كلمة السر الجديدة.",
-    "resetCodeSubmit": "تغيير كلمة السر"
+    "resetCodeSubmit": "تغيير كلمة السر",
+    "withGoogle": "المتابعة بحساب Google",
+    "withApple": "المتابعة بحساب Apple",
+    "orEmail": "أو بالبريد الإلكتروني"
   },
   "onboarding": {
     "title": "أخبرنا عن نشاطك التجاري",

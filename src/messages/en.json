@@ -72,7 +72,10 @@
     "sendCode": "Get a code",
     "resetCodeTitle": "New password",
     "resetCodeBody": "If an account exists for {email}, a 6-digit code was just sent there (valid 10 minutes). Enter it with your new password.",
-    "resetCodeSubmit": "Change password"
+    "resetCodeSubmit": "Change password",
+    "withGoogle": "Continue with Google",
+    "withApple": "Continue with Apple",
+    "orEmail": "or with email"
   },
   "onboarding": {
     "title": "Tell us about your business",

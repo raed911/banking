@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { enabledSocialProviders } from "@/lib/auth/providers";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata() {
@@ -7,5 +8,5 @@ export async function generateMetadata() {
 }
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  return <RegisterForm next={(await searchParams).next} />;
+  return <RegisterForm next={(await searchParams).next} providers={await enabledSocialProviders()} />;
 }
