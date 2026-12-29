@@ -1804,9 +1804,58 @@ export type Database = {
           },
         ]
       }
+      finance_attendance: {
+        Row: {
+          clock_in: string
+          clock_out: string | null
+          created_at: string
+          id: string
+          merchant_id: string
+          staff_id: string
+          work_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          clock_in: string
+          clock_out?: string | null
+          created_at?: string
+          id?: string
+          merchant_id: string
+          staff_id: string
+          work_date: string
+        }
+        Update: {
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string
+          id?: string
+          merchant_id?: string
+          staff_id?: string
+          work_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_attendance_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_attendance_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "finance_staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_staff: {
         Row: {
           created_at: string
+          daily_hours: number
+          pointage: boolean
+          rest_weekday: number | null
           end_date: string | null
           full_name: string
           id: string
@@ -1822,6 +1871,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          daily_hours?: number
+          pointage?: boolean
+          rest_weekday?: number | null
           end_date?: string | null
           full_name: string
           id?: string
@@ -1836,6 +1888,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          daily_hours?: number
+          pointage?: boolean
+          rest_weekday?: number | null
           end_date?: string | null
           full_name?: string
           id?: string

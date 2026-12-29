@@ -2933,7 +2933,12 @@
         "save": "Save",
         "amount": "Amount (TND)",
         "date": "Date",
-        "method": "Payment"
+        "method": "Payment",
+        "pointage": "Pay by attendance",
+        "pointageHint": "You record arrival and departure: VAYRO counts the hours and what you owe. The rest day is paid in full.",
+        "dailyHours": "Hours per day",
+        "restDay": "Paid rest day",
+        "noRest": "None"
       },
       "errors": {
         "generic": "Something went wrong.",
@@ -2943,7 +2948,44 @@
         "already_paid": "This month's salary is already paid.",
         "not_employed": "This employee wasn't working that month.",
         "nothing_to_pay": "Nothing to pay.",
-        "forbidden": "Not allowed."
+        "forbidden": "Not allowed.",
+        "already_in": "This employee is already clocked in.",
+        "not_in": "This employee is not clocked in.",
+        "future_day": "That day has not come yet."
+      },
+      "weekday": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "point": {
+        "in": "Clock in",
+        "out": "Clock out",
+        "present": "Present since {time}",
+        "absent": "Not clocked in",
+        "inToast": "Arrival recorded",
+        "outToast": "Departure recorded",
+        "forgotten": "Departure forgotten on another day: clock out, then correct it in the details.",
+        "hours": "Hours",
+        "days": "{n} day(s)",
+        "rate": "Rate",
+        "perHour": "TND / hour",
+        "rest": "Paid rest",
+        "restDays": "{n} day(s)",
+        "earned": "Earned",
+        "details": "Day by day",
+        "title": "Attendance of {name}",
+        "none": "No day this month.",
+        "running": "running",
+        "deleteConfirm": "Delete this day?",
+        "addTitle": "Add a forgotten day",
+        "add": "Add",
+        "added": "Day added",
+        "payCalc": "Earned by attendance {salary} TND − advances {advances} TND. You can adjust the amount (bonus, deduction…)."
       }
     },
     "sales": {

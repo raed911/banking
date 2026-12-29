@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireOwner } from "@/lib/auth/owner";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/action";
+import { addDays, localDay, localToUtc } from "@/lib/appointments/time";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, METHODS } from "./constants";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -91,6 +92,7 @@ export async function deleteRecurring(id: string) {
 const staffSchema = z.object({
   full_name: z.string().trim().min(1).max(120), job_title: opt(80), phone: opt(30), salary: tnd.or(z.literal("0").transform(() => 0)),
   pay_day: z.coerce.number().int().min(1).max(28), start_date: day, end_date: day.optional().or(z.literal("")), notes: opt(500),
+  pointage: z.literal("on").optional(), daily_hours: z.coerce.number().min(1).max(24).optional(), rest_weekday: z.enum(["", "0", "1", "2", "3", "4", "5", "6"]).optional(),
 });
 
 export async function saveStaff(staffId: string | null, _: ActionState, form: FormData): Promise<ActionState> {
@@ -100,7 +102,8 @@ export async function saveStaff(staffId: string | null, _: ActionState, form: Fo
   const v = p.data;
   if (v.end_date && v.end_date < v.start_date) return { error: "invalid_dates" };
   const row = { full_name: v.full_name, job_title: v.job_title || null, phone: v.phone || null, monthly_salary_millimes: Math.round(v.salary * 1000), pay_day: v.pay_day,
-    start_date: v.start_date, end_date: v.end_date || null, notes: v.notes || null };
+    start_date: v.start_date, end_date: v.end_date || null, notes: v.notes || null,
+    pointage: v.pointage === "on", daily_hours: v.daily_hours ?? 8, rest_weekday: v.rest_weekday ? Number(v.rest_weekday) : null };
   const supabase = await createClient();
   const { error } = staffId
     ? await supabase.from("finance_staff").update(row).eq("id", z.uuid().parse(staffId))
@@ -108,6 +111,54 @@ export async function saveStaff(staffId: string | null, _: ActionState, form: Fo
   if (error) return { error: "generic" };
   revalidatePath("/dashboard/finance/staff");
   return { ok: true };
+}
+
+/** The owner clocks a worker in or out, now. */
+export async function clockStaff(staffId: string, action: "in" | "out"): Promise<ActionState> {
+  const { merchantId } = await requireOwner();
+  const id = z.uuid().parse(staffId);
+  const supabase = await createClient();
+  const now = new Date();
+  if (action === "in") {
+    const { data: mer } = await supabase.from("merchants").select("timezone").eq("id", merchantId).single();
+    const { error } = await supabase.from("finance_attendance").insert({ merchant_id: merchantId, staff_id: id, work_date: localDay(now, mer?.timezone ?? "Africa/Tunis"), clock_in: now.toISOString() });
+    if (error) return { error: error.code === "23505" ? "already_in" : "generic" };
+  } else {
+    const { data: open } = await supabase.from("finance_attendance").select("id, clock_in").eq("staff_id", id).is("clock_out", null).maybeSingle();
+    if (!open) return { error: "not_in" };
+    // a shift left open for more than a day is closed at 24 h: the owner then corrects it by hand
+    const out = Math.min(now.getTime(), Date.parse(open.clock_in) + 24 * 3600_000);
+    const { error } = await supabase.from("finance_attendance").update({ clock_out: new Date(out).toISOString() }).eq("id", open.id);
+    if (error) return { error: "generic" };
+  }
+  revalidatePath("/dashboard/finance/staff");
+  return { ok: true };
+}
+
+const shiftSchema = z.object({ work_date: day, time_in: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), time_out: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) });
+/** A forgotten day added by hand (leaving before the arrival time means the next morning). */
+export async function addShift(staffId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const { merchantId } = await requireOwner();
+  const p = shiftSchema.safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "validation" };
+  const supabase = await createClient();
+  const { data: mer } = await supabase.from("merchants").select("timezone").eq("id", merchantId).single();
+  const tz = mer?.timezone ?? "Africa/Tunis";
+  if (p.data.work_date > localDay(new Date(), tz)) return { error: "future_day" };
+  const cin = localToUtc(p.data.work_date, p.data.time_in, tz);
+  let cout = localToUtc(p.data.work_date, p.data.time_out, tz);
+  if (cout <= cin) cout = localToUtc(addDays(p.data.work_date, 1), p.data.time_out, tz);
+  const { error } = await supabase.from("finance_attendance").insert({ merchant_id: merchantId, staff_id: z.uuid().parse(staffId), work_date: p.data.work_date, clock_in: cin.toISOString(), clock_out: cout.toISOString() });
+  if (error) return { error: "generic" };
+  revalidatePath("/dashboard/finance/staff");
+  return { ok: true };
+}
+
+export async function deleteShift(shiftId: string) {
+  await requireOwner();
+  const supabase = await createClient();
+  await supabase.from("finance_attendance").delete().eq("id", z.uuid().parse(shiftId));
+  revalidatePath("/dashboard/finance/staff");
 }
 
 export async function deleteStaff(staffId: string) {
