@@ -19,7 +19,7 @@ import { reviewAutomationSchema, reviewLinkSchema } from "@/features/reviews/sch
 import { isOnboardingHandoff, tunisDayStart, type IgMessage, type ThreadMedia } from "@/lib/ig-sales/core";
 import { IgGraphError, igCreds, sendIgText } from "@/lib/ig-sales/server";
 import {
-  APPLY_STUCK_MS, CONCIERGE_FLAG, OWNER_TOKEN, PHOTOS_MAX, autoApplyAllowed, autoQueueDecision, colourWishes, conciergeDmDecision, isConciergeFlag,
+  APPLY_STUCK_MS, CONCIERGE_FLAG, OWNER_TOKEN, PHOTOS_MAX, autoApplyAllowed, autoQueueDecision, soleProgramOfType, colourWishes, conciergeDmDecision, isConciergeFlag,
   isMerchantProgram, mapsLinkIn, ownerJoinLink, parseDesign, parseInputs, parseLocation, renderConciergeDm, setupFolder, testPushDecision,
   type DesignCheck, type SetupDesign, type SetupInputs, type SetupLocation,
 } from "./core";
@@ -639,7 +639,11 @@ async function checkDesigned(db: Db, conciergeAuto: boolean, left: () => number)
     if (left() < 15_000) break;
     const note = async (state: "applied" | "manual", reason: string, error?: string) => {
       await db.from("account_setup_runs").update({ auto: json({ state, reason, at: new Date().toISOString() }), ...(error ? { error: error.slice(0, 500) } : {}) }).eq("id", run.id);
-      if (state === "manual") out.manual++;
+      if (state === "manual") {
+        out.manual++;
+        // nobody is told otherwise, and the shop is waiting for the card the assistant promised
+        if (run.thread_id) await flagForRaed(db, run.thread_id, `la carte est dessinée mais attend votre validation (${reason}) : Assistant Instagram, Cartes à préparer`);
+      }
     };
     const bounce = async (error: string) => {
       const { data } = await db.from("account_setup_runs").update({ status: "queued", error: error.slice(0, 500) }).eq("id", run.id).eq("status", "designed").select("id").maybeSingle();
@@ -652,11 +656,13 @@ async function checkDesigned(db: Db, conciergeAuto: boolean, left: () => number)
     const assets = await ensureAssets(db, run, check.design).catch((): RunAssets => ({ logoPath: null, stampPath: null, stripPath: null, problems: ["assets_failed"], notes: [] }));
     if (assets.problems.length) { await bounce(`invalid images: ${assets.problems.join(", ")}`); continue; }
     if (!conciergeAuto) { await note("manual", "concierge_off"); continue; }
-    const allowed = autoApplyAllowed({ status: f.merchant.status, customers: f.customers, cards: f.cards, merchantPrograms: f.merchantPrograms.length }, check);
+    // the programme the sign-up steps made, when it is the only one and of the same type: the design goes on it
+    const sole = soleProgramOfType(f.merchantPrograms, check.design.card_type);
+    const allowed = autoApplyAllowed({ status: f.merchant.status, customers: f.customers, cards: f.cards, merchantPrograms: sole ? 0 : f.merchantPrograms.length }, check);
     if (!allowed.ok) { await note("manual", allowed.reason); continue; }
-    const r = await applyRun(run.id, { actor: { id: null, type: "system" } });
+    const r = await applyRun(run.id, { actor: { id: null, type: "system" }, ...(sole ? { programId: sole } : {}) });
     if (!r.ok) { await note("manual", "apply_failed", `auto apply failed: ${[r.error, ...(r.details ?? [])].join(", ")}`); continue; }
-    await note("applied", "new_merchant");
+    await note("applied", sole ? "own_program" : "new_merchant");
     out.applied++;
   }
   return out;

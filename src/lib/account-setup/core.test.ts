@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/features/programs/schemas";
 import {
-  DEFAULT_FOLLOWUP, DM_MAX, INK, JOIN_LINK_TOKEN, OWNER_TOKEN, QUEUE_SETTLE_MS, TEST_PUSH_DELAY_MS, autoApplyAllowed, autoQueueDecision, colourWishes,
+  DEFAULT_FOLLOWUP, DM_MAX, INK, JOIN_LINK_TOKEN, OWNER_TOKEN, QUEUE_SETTLE_MS, TEST_PUSH_DELAY_MS, autoApplyAllowed, autoQueueDecision, soleProgramOfType, colourWishes,
   conciergeDmDecision, fixPalette, houseStyleIssues, isConciergeFlag, isMerchantProgram, mapsLinkIn, offerWarnings, ownerCardMatches, ownerJoinLink,
   parseDesign, parseLocation, renderConciergeDm, setupFolder, testPushDecision, type DmGuard,
 } from "./core";
@@ -224,6 +224,11 @@ describe("auto-apply", () => {
     expect(autoApplyAllowed({ ...fresh, cards: 1 }, { warnings: [] })).toEqual({ ok: false, reason: "has_cards" });
     expect(autoApplyAllowed({ ...fresh, merchantPrograms: 1 }, { warnings: [] })).toEqual({ ok: false, reason: "has_program" });
     expect(autoApplyAllowed(fresh, { warnings: ["card.amount"] })).toEqual({ ok: false, reason: "offer_warning" });
+    // the single programme of the sign-up steps takes the design when the type is the same
+    expect(soleProgramOfType([{ id: "p1", type: "stamps" }], "stamps")).toBe("p1");
+    expect(soleProgramOfType([{ id: "p1", type: "stamps" }], "points")).toBeNull();
+    expect(soleProgramOfType([{ id: "p1", type: "stamps" }, { id: "p2", type: "stamps" }], "stamps")).toBeNull();
+    expect(soleProgramOfType([], "stamps")).toBeNull();
   });
   it("a programme the concierge made and nobody touched is not the merchant's own", () => {
     const at = iso(HOUR);

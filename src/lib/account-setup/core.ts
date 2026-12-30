@@ -310,6 +310,15 @@ export function autoApplyAllowed(m: MerchantState, check: { warnings: string[] }
 }
 
 /**
+ * A new account usually already has the one programme the sign-up steps made. When it is the only one and of the
+ * card type the design asks for, the cron may put the design on it (its type and rules stay): its id, else null.
+ */
+export function soleProgramOfType(own: { id: string; type: string }[], cardType: string): string | null {
+  const only = own.length === 1 ? own[0] : undefined;
+  return only && only.type === cardType ? only.id : null;
+}
+
+/**
  * A programme counts as the merchant's own unless the concierge created it and nobody changed it since
  * (its row and its card design untouched after that apply). Archived programmes do not count.
  */
