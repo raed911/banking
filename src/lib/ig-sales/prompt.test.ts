@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { salesFacts, salesSystemPrompt, transcript } from "./prompt";
+import { commentSystemPrompt, salesFacts, salesSystemPrompt, transcript } from "./prompt";
 
 const facts = salesFacts({
   prices: [
@@ -60,5 +60,13 @@ describe("transcript", () => {
       { id: "2", text: "Ahla", fromId: "9", fromUs: true, at: "2026-12-17T10:01:00.000Z" },
     ]);
     expect(s.indexOf("CUSTOMER: salam")).toBeLessThan(s.indexOf("VAYRO (us): Ahla"));
+  });
+});
+
+describe("comment prompt", () => {
+  it("treats both reel keywords as interest", () => {
+    const p = commentSystemPrompt("FACTS");
+    expect(p).toContain('"Vayro"');
+    expect(p).toContain('"tampon"');
   });
 });
