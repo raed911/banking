@@ -37,6 +37,16 @@ export function buildLoyaltyClass(classId: string, ctx: PassContext) {
   };
 }
 
+/**
+ * The class of the merchant's own enrolment pass (lib/wallet/enroll-pass). A customer's card belongs to one person, and the
+ * programme's class says so; this pass is for the owner and the staff, so it lives in a class several people may hold:
+ * the card's look, and nothing about places, campaigns or terms (those speak to customers).
+ */
+export function buildEnrollClass(classId: string, ctx: PassContext) {
+  const base = buildLoyaltyClass(classId, { ...ctx, program: { ...ctx.program, terms: null }, design: ctx.design ? { ...ctx.design, strip_path: null, hero_url: null } : null, locations: [], campaign: null });
+  return { ...base, multipleDevicesAndHoldersAllowedStatus: "MULTIPLE_HOLDERS" };
+}
+
 export function buildLoyaltyObject(objectId: string, classId: string, ctx: PassContext, card: { serial: string; balance: number; public_token: string; status: string; customerName: string; referralUrl?: string | null }) {
   const L = lang(ctx.merchant.locale);
   const p = ctx.program;

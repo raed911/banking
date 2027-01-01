@@ -261,3 +261,36 @@ stamp pictures, logo, name, reward), never one design for everybody. The plain Q
 - The PDF is written by hand (`pdf.ts`: one page, one JPEG, no library). White-label partners: the footer
   carries the partner's name, nothing from VAYRO. The wallet badges in `public/brand/wallet/` are the
   official artwork, unmodified, rasterised to PNG (an SVG drawn on a canvas is where browsers differ most).
+
+## 13. The merchant's own pass (enrolment QR in the Wallet)
+
+Next to the poster, each active sign-up link has « Sur mon téléphone »: the merchant adds to the Wallet of
+their **own** phone the programme's card **without stamps**, whose QR code is the enrolment link. They show
+it, the customer scans it with the camera, lands on `/join/<code>` and signs up. Same colours, name, logo
+and strip photo as the customers' cards; the strip says « SCANNEZ-MOI » instead of showing stamps.
+
+- **Static pass, by design.** No `webServiceURL`, no push, and **no row in `wallet_passes`**: it is not a
+  customer's card, so it is never counted with the passes in customers' wallets (the dashboard and admin
+  figures read that table). Serial `join-<code>` (Apple) and object `<issuer>.vayro_enroll_<code>` (Google):
+  adding it again replaces it, which is how it takes a new card design. It carries the card's own colours
+  even while a seasonal theme is on (a pass that never updates would keep the season for good).
+- Pure builders in `src/lib/wallet/enroll-pass.ts` (`buildEnrollPassJson`, `buildEnrollObject`, the words of
+  the front in the merchant's language); the strip is drawn by `renderEnrollStrip` (Satori, Latin letters
+  only: Arabic accounts get the French strip, their fields are in Arabic). `loadEnrollLink` in
+  `apple-sync.ts` applies the same rule as the sign-up page: link, programme and business all active.
+- Routes, public like the other `/api/wallet/*` ones and keyed by the link's code (everything on the pass is
+  already public: the link and the look of the card): `apple/enroll/<code>` (signed `.pkpass`),
+  `google/enroll/<code>` (publishes the object, then redirects to Google's save page),
+  `enroll-image/<code>?v=<hash of what it shows>` (the strip: Google's hero image and the dashboard preview) and
+  `enroll/<code>`, the address behind the QR shown on a computer, which sends the phone that scans it to
+  its own Wallet. Rate-limited per IP; failures are logged to `system_logs` and the merchant is sent back
+  to the tab with a message.
+- Google keeps a customer's card to one person (`ONE_USER_ALL_DEVICES` on the programme's class). This pass
+  is for the owner **and** the staff, so it lives in a class of its own, `<programme class>_enroll`, with
+  `MULTIPLE_HOLDERS` (`buildEnrollClass`): the card's look, nothing about places, campaigns or terms.
+  Publishing it again updates it on every Android phone that holds it. The Google resources are checked
+  against Google's published schema; the call itself needs real credentials and is not covered by a test.
+- The dialog (`enroll-pass-dialog.tsx`) shows the pass as it will look, with the real strip, and offers
+  only what the device can use: Apple Wallet on Apple devices, Google Wallet elsewhere, a QR on a computer.
+- Not done on purpose: updating iPhone passes already added when the design changes, and voiding the pass when
+  the link is switched off (its QR then opens the sign-up page's "link unavailable" message).

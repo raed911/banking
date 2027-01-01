@@ -10,6 +10,9 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { publicAssetUrl } from "@/lib/storage";
 import { ARABIC_COUNTRIES, afficheOffer } from "@/lib/affiche/copy";
+import { walletAvailability } from "@/lib/integrations";
+import { enrollFront, enrollImageVersion } from "@/lib/wallet/enroll-pass";
+import { FormAlert } from "@/components/forms/form-alert";
 import { ProgramForm } from "../program-form";
 import { STATUS_TONE } from "@/features/programs/constants";
 import { CardDesigner } from "./card-designer";
@@ -20,9 +23,10 @@ import { ProgramStatusActions } from "./status-actions";
 
 const TABS = ["design", "rewards", "enroll", "settings"] as const;
 
-export default async function ProgramPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function ProgramPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; wallet?: string }> }) {
   const { id } = await params;
   const tab = (TABS as readonly string[]).includes((await searchParams).tab ?? "") ? ((await searchParams).tab as (typeof TABS)[number]) : "design";
+  const walletError = (await searchParams).wallet === "error"; // a Wallet pass could not be made (see /api/wallet/*/enroll)
   const { merchantId, membership, permissions } = await requireMerchant();
   const publicBase = await baseUrlForMerchant(merchantId);
   const t = await getTranslations("programs");
@@ -35,8 +39,11 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
     supabase.from("card_designs").select("*").eq("program_id", id).maybeSingle(),
     supabase.from("rewards").select("*").eq("program_id", id).order("cost"),
     supabase.from("enrollment_links").select("*").eq("program_id", id).order("created_at"),
-    supabase.from("merchants").select("country").eq("id", merchantId).maybeSingle(),
+    supabase.from("merchants").select("country, locale").eq("id", merchantId).maybeSingle(),
   ]);
+  const offer = afficheOffer({ type: program.type, stampsRequired: program.stamps_required, rewardTitle: program.reward_title, rewards: rewards ?? [] });
+  // the merchant's own Wallet pass (enrolment QR, no stamps): only while the programme runs, since its links work only then
+  const wallets = tab === "enroll" && program.status === "active" ? await walletAvailability(merchantId) : null;
   const milestones = [...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0];
 
   return (
@@ -76,17 +83,24 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
           </div>
         )}
         {tab === "rewards" && <RewardsManager programId={id} type={program.type} rewards={rewards ?? []} canEdit={can(permissions, "rewards.manage")} />}
+        {tab === "enroll" && walletError && <FormAlert className="mb-4">{t("enroll.passError")}</FormAlert>}
         {tab === "enroll" && (
           <EnrollmentManager programId={id} appUrl={publicBase} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name}
             // the counter poster takes everything from the programme and its card: each business gets its own, nothing to fill in
             affiche={{
               cardName: design?.logo_text || membership.merchant.name, type: program.type, stampsRequired: program.stamps_required,
-              offer: afficheOffer({ type: program.type, stampsRequired: program.stamps_required, rewardTitle: program.reward_title, rewards: rewards ?? [] }),
+              offer,
               colors: { bg: design?.background_color, fg: design?.foreground_color, label: design?.label_color, accent: design?.accent_color },
               stampIcon: design?.stamp_icon ?? "coffee", glow: !!design?.background_glow, milestones,
               logoUrl: publicAssetUrl(design?.logo_path ?? membership.merchant.logo_path), stripUrl: publicAssetUrl(design?.strip_path), stampImageUrl: publicAssetUrl(design?.stamp_image_path),
               progress: design?.progress_style ? { style: design.progress_style, colors: design.progress_colors } : null,
               arabic: ARABIC_COUNTRIES.has((place?.country ?? "").toUpperCase()),
+            }}
+            enrollPass={wallets && {
+              wallets, front: enrollFront(place?.locale ?? "fr", program.type, offer), cardName: design?.logo_text || membership.merchant.name,
+              stripVersion: enrollImageVersion(design ?? null, place?.locale ?? "fr"),
+              logoUrl: publicAssetUrl(design?.logo_path ?? membership.merchant.logo_path),
+              colors: { bg: design?.background_color ?? "#101828", fg: design?.foreground_color ?? "#FFFFFF", label: design?.label_color ?? "#C6F36B" },
             }} />
         )}
         {tab === "settings" && (manage ? <ProgramForm merchantName={membership.merchant.name} program={program} /> : null)}

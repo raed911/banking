@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
+import { buildEnrollClass, buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
 
 const ctx: PassContext = {
   appUrl: "https://vayro-app.vercel.app",
@@ -26,6 +26,19 @@ describe("google loyalty resources", () => {
     expect(buildLoyaltyClass("338.vayro_x", withBoth).programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/p/logo-card.png`);
     const cardOnly = { ...ctx, design: { ...ctx.design!, logo_path: "m1/p/logo-card.png" } };
     expect(buildLoyaltyClass("338.vayro_x", cardOnly).programLogo.sourceUri.uri).toBe(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/m1/p/logo-card.png`);
+  });
+  it("the merchant's own enrolment pass gets a class several people may hold, with the card's look and nothing for customers", () => {
+    const full: PassContext = { ...ctx, merchant: { ...ctx.merchant, logo_path: "m1/logo-abc.png" }, program: { ...ctx.program, terms: "Une carte par personne." },
+      design: { background_color: "#F5EFE3", strip_path: "m1/p/strip-1.jpg", logo_text: "Atelier", hero_url: "https://x/season.png" },
+      campaign: { id: "c1", message: "Bonjour", location_ids: ["l"], program_ids: null, starts_at: "2027-01-01T00:00:00Z", ends_at: "2027-02-01T00:00:00Z" } };
+    // the customers' class keeps one holder per card, its banner, its places and its terms
+    const customers = buildLoyaltyClass("338.vayro_x", full);
+    expect(customers.multipleDevicesAndHoldersAllowedStatus).toBe("ONE_USER_ALL_DEVICES");
+    expect(customers.heroImage).toBeDefined();
+    const c = buildEnrollClass("338.vayro_x_enroll", full);
+    expect(c).toMatchObject({ id: "338.vayro_x_enroll", issuerName: "Atelier", programName: "Carte café", hexBackgroundColor: "#F5EFE3", reviewStatus: "UNDER_REVIEW", multipleDevicesAndHoldersAllowedStatus: "MULTIPLE_HOLDERS" });
+    expect(c.programLogo.sourceUri.uri).toBe(customers.programLogo.sourceUri.uri);
+    for (const k of ["heroImage", "merchantLocations", "messages", "textModulesData"]) expect(c).not.toHaveProperty(k);
   });
   it("object shows progress, a static staff-only barcode and the card link", () => {
     const o = buildLoyaltyObject("338.vayro_card_ABCDEFGH23", "338.vayro_x", ctx, { serial: "ABCDEFGH23", balance: 7, public_token: "tok", status: "active", customerName: "Leila" });

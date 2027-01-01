@@ -356,7 +356,14 @@
       "posterShare": "Send or save",
       "posterHint": "Prints on A4, A5 or A6.",
       "posterHintShare": "“Send or save” lets you send it to your print shop or keep it in your photos.",
-      "posterError": "The poster could not be created. Try again."
+      "posterError": "The poster could not be created. Try again.",
+      "pass": "On my phone",
+      "passTitle": "The sign-up QR in your phone",
+      "passDesc": "Add this card to your Wallet. When a customer comes in, show it: they scan the QR code and get their loyalty card.",
+      "passQr": "On a computer? Scan this code with your phone to add the card there.",
+      "passNote": "This card is yours: it has no stamps. If you change the card design, add it again to update it.",
+      "passSoon": "Wallet is not enabled for your account yet.",
+      "passError": "The card could not be added to the Wallet. Try again in a moment."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

@@ -5,10 +5,11 @@ import { effectiveCredentials } from "@/lib/integrations";
 import { currentCampaign } from "./relevance";
 import { addObjectMessage, googleIds, upsert, type GoogleCreds } from "./google";
 import { buildOfferClass, buildOfferObject } from "./coupon-pass";
-import { loadGiftCard, loadIssuedCoupon } from "./apple-sync";
+import { loadGiftCard, loadIssuedCoupon, type EnrollPassData } from "./apple-sync";
+import { buildEnrollObject, enrollImageVersion, enrollObjectId } from "./enroll-pass";
 import { buildGiftOfferClass, buildGiftOfferObject, giftOfferIds } from "./gift-pass";
 import { baseUrlForMerchant } from "@/lib/brand";
-import { buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
+import { buildEnrollClass, buildLoyaltyClass, buildLoyaltyObject, type PassContext } from "./google-pass";
 import { programJoinCode, referralUrl } from "@/lib/loyalty/referral";
 import { seasonBanner, withSeason } from "./seasons";
 
@@ -140,4 +141,29 @@ export async function syncGoogleGift(giftId: string, creds?: GoogleCreds | null)
 export async function refreshGoogleGiftIfIssued(giftId: string) {
   const { data } = await createAdminClient().from("wallet_passes").select("id").eq("gift_card_id", giftId).eq("platform", "google").is("removed_at", null).maybeSingle();
   if (data) await syncGoogleGift(giftId);
+}
+
+// ───────────── The merchant's own enrolment pass (its QR is the enrolment link; a class of its own, several holders) ─────────────
+
+/**
+ * Publishes the pass's own class (several holders: the owner and the staff), then the enrolment object, one per link.
+ * Publishing again updates the pass on every phone that already holds it. Nothing is recorded in wallet_passes.
+ */
+export async function syncGoogleEnrollPass(x: EnrollPassData, creds?: GoogleCreds | null) {
+  creds ??= await googleCredsFor(x.merchant.id);
+  if (!creds) throw new Error("google_not_configured");
+  const d = x.design;
+  // the card's own colours and logo (no seasonal theme, like the Apple pass)
+  const ctx: PassContext = {
+    appUrl: x.base,
+    merchant: { id: x.merchant.id, name: x.merchant.name, locale: x.merchant.locale, logo_path: x.merchant.logo_path },
+    program: { id: x.program.id, name: x.program.name, type: x.program.type, stamps_required: x.program.stamps_required, reward_title: x.program.reward_title, terms: null },
+    design: d ? { background_color: d.background_color, strip_path: null, logo_text: d.logo_text, logo_path: d.logo_path } : null,
+    locations: [], campaign: null,
+  };
+  const classId = `${googleIds(creds.issuerId, x.merchant.slug, x.program.id).classId}_enroll`;
+  const objectId = enrollObjectId(creds.issuerId, x.link.code);
+  await upsert(creds, "loyaltyClass", classId, buildEnrollClass(classId, ctx));
+  await upsert(creds, "loyaltyObject", objectId, buildEnrollObject(objectId, classId, { appUrl: x.base, locale: x.merchant.locale, type: x.program.type, offer: x.offer, imageVersion: enrollImageVersion(x.design, x.merchant.locale) }, x.link));
+  return { objectId, creds };
 }

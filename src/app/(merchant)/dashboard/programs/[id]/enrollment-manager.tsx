@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
-import { Copy, Download, Link2, Plus, Printer } from "lucide-react";
+import { Copy, Download, Link2, Plus, Printer, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { createLink, toggleLink } from "@/features/programs/actions";
 import { Badge } from "@/components/ui/badge";
@@ -16,15 +16,10 @@ import { Switch } from "@/components/ui/switch";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { cn } from "@/lib/utils";
 import { AfficheDialog, type AfficheProgram } from "./affiche-dialog";
+import { EnrollPassDialog, type EnrollPassInfo } from "./enroll-pass-dialog";
+import { Qr } from "./qr";
 
 type Link = { id: string; name: string; code: string; is_active: boolean; uses: number; require_phone: boolean; require_email: boolean; collect_birthday: boolean };
-
-function Qr({ url, className }: { url: string; className?: string }) {
-  const [svg, setSvg] = useState("");
-  useEffect(() => { QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#101828", light: "#FFFFFF" } }).then(setSvg); }, [url]);
-  // svg is generated locally by the qrcode library from our own URL
-  return <div className={cn("aspect-square [&_svg]:size-full", className)} dangerouslySetInnerHTML={{ __html: svg }} />;
-}
 
 function NewLinkForm({ programId, onDone }: { programId: string; onDone: () => void }) {
   const t = useTranslations("programs");
@@ -44,13 +39,16 @@ function NewLinkForm({ programId, onDone }: { programId: string; onDone: () => v
   );
 }
 
-export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName, affiche }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string; affiche: AfficheProgram }) {
+/** `enrollPass` is null while the programme is not active: its links do not work then, so there is nothing to put in a Wallet. */
+export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName, affiche, enrollPass }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string; affiche: AfficheProgram; enrollPass: EnrollPassInfo | null }) {
   const t = useTranslations("programs.enroll");
   const tStatus = useTranslations("programs.status");
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   // the link whose counter poster is open (kept while the dialog closes, so its content does not jump)
   const [poster, setPoster] = useState<{ link: Link | null; open: boolean }>({ link: null, open: false });
+  // the link whose Wallet pass (the merchant's own, to show to customers) is open
+  const [pass, setPass] = useState<{ link: Link | null; open: boolean }>({ link: null, open: false });
   const urlFor = (code: string) => `${appUrl}/join/${code}`;
   const slug = merchantName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "carte";
 
@@ -82,6 +80,7 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   <Button size="sm" onClick={() => setPoster({ link: l, open: true })} data-testid="affiche-open"><Printer />{t("poster")}</Button>
+                  {enrollPass && l.is_active && <Button size="sm" variant="secondary" onClick={() => setPass({ link: l, open: true })} data-testid="enroll-pass-open"><Smartphone />{t("pass")}</Button>}
                   <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(urlFor(l.code)).then(() => toast.success(t("copied")))}><Copy />{t("copy")}</Button>
                   <Button size="sm" variant="secondary" onClick={() => download(l)} data-testid="qr-only"><Download />{t("qrOnly")}</Button>
                   {canEdit && <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(() => toggleLink(programId, l.id, !l.is_active))}>{l.is_active ? t("disable") : t("enable")}</Button>}
@@ -96,6 +95,7 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
       </Dialog>
       <AfficheDialog open={poster.open} onOpenChange={(o) => setPoster((p) => ({ ...p, open: o }))} url={poster.link ? urlFor(poster.link.code) : ""}
         fileBase={`affiche-${slug}${poster.link ? `-${poster.link.code}` : ""}`} merchantName={merchantName} program={affiche} />
+      {enrollPass && <EnrollPassDialog open={pass.open} onOpenChange={(o) => setPass((p) => ({ ...p, open: o }))} link={pass.link} joinUrl={pass.link ? urlFor(pass.link.code) : ""} info={enrollPass} />}
     </div>
   );
 }

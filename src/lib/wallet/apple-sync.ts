@@ -19,10 +19,12 @@ import { passAppointment } from "@/lib/appointments/notify";
 import { passInstallment } from "@/lib/installments/notify";
 import { baseUrlForMerchant } from "@/lib/brand";
 import { buildCouponPassJson, resolveCouponDesign, couponBadge, couponHeadline, couponsBackField, couponSubtitle, type CouponKind, type IssuedStatus } from "./coupon-pass";
-import { renderCouponStrip } from "./coupon-image";
+import { renderCouponStrip, renderEnrollStrip } from "./coupon-image";
 import { seasonBanner, seasonMessage, withSeason, type SeasonId } from "./seasons";
 import { buildGiftPassJson, giftHeadline, resolveGiftDesign } from "./gift-pass";
 import { giftEffectiveStatus, type GiftStatus } from "@/lib/gift-cards/format";
+import { afficheOffer } from "@/lib/affiche/copy";
+import { buildEnrollPassJson, enrollStripCopy } from "./enroll-pass";
 
 const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://vayro-app.vercel.app";
 
@@ -326,4 +328,64 @@ export async function ensureAppleGiftPass(g: { id: string; merchant_id: string; 
 export async function refreshAppleGiftIfIssued(giftId: string) {
   const { data } = await createAdminClient().from("wallet_passes").select("id").eq("gift_card_id", giftId).eq("platform", "apple").is("removed_at", null).maybeSingle();
   if (data) await notifyApplePasses([data.id]);
+}
+
+// ───────────── The merchant's own enrolment pass (the programme's card without stamps; its QR is the enrolment link) ─────────────
+
+/** An enrolment link that works right now, with what its pass shows. Null when the link, its programme or the business is off. */
+export async function loadEnrollLink(code: string) {
+  if (!/^[a-z0-9]{6,16}$/.test(code)) return null;
+  const db = createAdminClient();
+  const { data: link, error } = await db.from("enrollment_links")
+    .select("id, code, name, is_active, expires_at, merchant_id, program:loyalty_programs(id, name, type, status, stamps_required, reward_title), merchant:merchants(id, name, slug, locale, status, logo_path)")
+    .eq("code", code).maybeSingle();
+  if (error) throw new Error(`enroll_link_query_failed: ${error.message}`);
+  if (!link || !link.is_active || !link.program || !link.merchant || link.program.status !== "active" || link.merchant.status !== "active") return null;
+  if (link.expires_at && new Date(link.expires_at) < new Date()) return null;
+  // the card's own colours, not a seasonal theme: this pass is built once and would keep the season for good
+  const [{ data: design, error: e1 }, { data: rewards, error: e2 }, base] = await Promise.all([
+    db.from("card_designs").select("background_color, foreground_color, label_color, accent_color, logo_text, logo_path, strip_path").eq("program_id", link.program.id).maybeSingle(),
+    db.from("rewards").select("name, cost, is_active").eq("program_id", link.program.id),
+    baseUrlForMerchant(link.merchant_id),
+  ]);
+  if (e1 ?? e2) throw new Error(`enroll_pass_query_failed: ${(e1 ?? e2)!.message}`);
+  return {
+    link: { id: link.id, code: link.code, name: link.name, joinUrl: `${base}/join/${link.code}` },
+    merchant: link.merchant, program: link.program, design, base,
+    offer: afficheOffer({ type: link.program.type, stampsRequired: link.program.stamps_required, rewardTitle: link.program.reward_title, rewards: rewards ?? [] }),
+  };
+}
+export type EnrollPassData = NonNullable<Awaited<ReturnType<typeof loadEnrollLink>>>;
+
+export async function enrollStripPng(x: EnrollPassData, height = 369) {
+  const d = x.design;
+  const photo = await download(d?.strip_path);
+  return renderEnrollStrip({
+    ...enrollStripCopy(x.merchant.locale), height,
+    background: d?.background_color ?? "#101828", foreground: d?.foreground_color ?? "#FFFFFF", accent: d?.accent_color ?? d?.label_color ?? "#C6F36B",
+    backgroundImage: photo ? `data:image/jpeg;base64,${(await sharp(photo).resize(1125, height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()).toString("base64")}` : null,
+  });
+}
+
+/** The signed .pkpass. Nothing is recorded: the pass is not a customer's card and never asks for updates. */
+export async function buildAppleEnrollPass(x: EnrollPassData, creds: AppleCreds) {
+  const d = x.design;
+  const passJson = buildEnrollPassJson({ passTypeIdentifier: creds.passTypeIdentifier, teamIdentifier: creds.teamId, merchant: x.merchant, program: x.program, design: d, offer: x.offer }, x.link);
+  const bg = d?.background_color ?? "#101828";
+  const files: Record<string, Buffer> = { "pass.json": Buffer.from(JSON.stringify(passJson)) };
+  const logo = await download(d?.logo_path ?? x.merchant.logo_path);
+  const iconSrc = logo ?? Buffer.from(DEFAULT_ICON_PNG_BASE64, "base64");
+  for (const [suffix, size] of [["", 29], ["@2x", 58], ["@3x", 87]] as const) {
+    files[`icon${suffix}.png`] = await sharp(iconSrc).resize(size, size, { fit: "contain", background: bg }).flatten({ background: bg }).png().toBuffer();
+  }
+  if (logo) {
+    for (const [suffix, w, h] of [["", 160, 50], ["@2x", 320, 100], ["@3x", 480, 150]] as const) {
+      files[`logo${suffix}.png`] = await sharp(logo).resize(w, h, { fit: "inside" }).png().toBuffer();
+    }
+  }
+  const strip = await enrollStripPng(x);
+  files["strip@3x.png"] = strip;
+  files["strip@2x.png"] = await sharp(strip).resize(750, 246).png().toBuffer();
+  files["strip.png"] = await sharp(strip).resize(375, 123).png().toBuffer();
+  return packagePass(files, { certPem: creds.certPem, keyPem: creds.keyPem }, await appleWwdrPem());
 }

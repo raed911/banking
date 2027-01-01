@@ -33,6 +33,7 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
     await page.locator("form button[type=submit]").last().click();
     await page.waitForURL(/programs\/[0-9a-f-]{36}/);
     await page.goto(page.url().split("?")[0] + "?tab=enroll");
+    const enrollTab = page.url();
     const joinPath = (await page.locator("text=/\\/join\\/[a-z0-9]{8}/").first().textContent())!.match(/\/join\/[a-z0-9]{8}/)![0];
 
     // 2) certificate assistant: VAYRO generates the CSR, "Apple" signs it, the .cer is imported
@@ -118,6 +119,63 @@ test("Apple Wallet: certificate assistant → pass download → device registrat
     expect(row?.installed_at).toBeTruthy();
     expect(row?.removed_at).toBeTruthy();
     expect((await request.post(`${ws}/log`, { data: { logs: ["e2e log line"] } })).status()).toBe(200);
+
+    // 4b) the merchant's own pass ("Sur mon téléphone"): the card without stamps, whose QR is the enrolment link
+    const code = joinPath.split("/").pop()!;
+    const ownerPhone = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 }, isMobile: true, storageState: await page.context().storageState() });
+    const mine = await ownerPhone.newPage();
+    await mine.goto(enrollTab);
+    await mine.getByTestId("enroll-pass-open").first().click();
+    const preview = mine.getByTestId("enroll-pass-preview");
+    await expect(preview).toContainText(/5 (tampons|stamps) = Café offert/);
+    await expect(preview).toContainText("Comptoir");
+    await expect.poll(() => mine.getByTestId("enroll-pass-strip").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1125);
+    const addMine = mine.getByTestId("enroll-pass-apple");
+    await expect(addMine).toBeVisible();
+    await expect(mine.getByTestId("enroll-pass-google")).toHaveCount(0);
+    await expect(mine.getByTestId("enroll-pass-qr")).toHaveCount(0);
+    if (process.env.SHOT_DIR) await mine.screenshot({ path: `${process.env.SHOT_DIR}/enroll-pass-iphone.png` });
+    const mres = await mine.request.get((await addMine.getAttribute("href"))!);
+    expect(mres.status()).toBe(200);
+    expect(mres.headers()["content-type"]).toBe("application/vnd.apple.pkpass");
+    const mfiles = unzip(Buffer.from(await mres.body()));
+    for (const f of ["pass.json", "manifest.json", "signature", "icon.png", "icon@2x.png", "icon@3x.png", "strip.png", "strip@2x.png", "strip@3x.png"]) expect(mfiles.has(f), f).toBe(true);
+    // Apple refuses a pass whose manifest misses a file
+    expect(Object.keys(JSON.parse(mfiles.get("manifest.json")!.toString())).sort()).toEqual([...mfiles.keys()].filter((f) => f !== "manifest.json" && f !== "signature").sort());
+    const mpass = JSON.parse(mfiles.get("pass.json")!.toString());
+    expect(mpass).toMatchObject({ passTypeIdentifier: "pass.app.vayro.e2e", teamIdentifier: "E2ETEAM123", organizationName: "Café Apple", serialNumber: `join-${code}` });
+    expect(mpass.barcodes[0].format).toBe("PKBarcodeFormatQR");
+    expect(mpass.barcodes[0].message).toMatch(new RegExp(`^https?://[^/]+${joinPath}$`));
+    expect(mpass.storeCard.headerFields).toEqual([{ key: "kind", label: expect.stringMatching(/^(Inscription|Sign-up)$/), value: "Comptoir" }]);
+    expect(mpass.storeCard.primaryFields).toEqual([]);
+    expect(mpass.webServiceURL).toBeUndefined();
+    // the QR on the pass is the sign-up page a customer's camera opens
+    const newcomer = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 }, isMobile: true });
+    const scanned = await newcomer.newPage();
+    await scanned.goto(new URL(mpass.barcodes[0].message).pathname);
+    await expect(scanned.locator("#first_name")).toBeVisible();
+    await newcomer.close();
+    // it is not a customer's card: nothing is recorded with the Wallet passes
+    const { count: recorded } = await admin().from("wallet_passes").select("id", { count: "exact", head: true }).eq("serial_number", `join-${code}`);
+    expect(recorded).toBe(0);
+    // on a computer the dialog shows a QR for the phone, which is sent to its own Wallet
+    const desk = await page.context().newPage(); // `page` stays on the scanner for the next step
+    await desk.goto(enrollTab);
+    await desk.getByTestId("enroll-pass-open").first().click();
+    await expect(desk.getByTestId("enroll-pass-qr")).toBeVisible();
+    await expect(desk.getByTestId("enroll-pass-apple")).toHaveCount(0);
+    await desk.close();
+    const toApple = await mine.request.get(`/api/wallet/enroll/${code}`, { maxRedirects: 0 });
+    expect(toApple.status()).toBe(302);
+    expect(toApple.headers().location).toMatch(new RegExp(`/api/wallet/apple/enroll/${code}$`));
+    const toGoogle = await request.get(`/api/wallet/enroll/${code}`, { maxRedirects: 0, headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36" } });
+    expect(toGoogle.headers().location).toMatch(new RegExp(`/api/wallet/google/enroll/${code}$`));
+    // a link that is switched off gives no pass and no strip
+    await admin().from("enrollment_links").update({ is_active: false }).eq("code", code);
+    expect((await mine.request.get(`/api/wallet/apple/enroll/${code}`)).status()).toBe(404);
+    expect((await mine.request.get(`/api/wallet/enroll-image/${code}`)).status()).toBe(404);
+    await admin().from("enrollment_links").update({ is_active: true }).eq("code", code);
+    await ownerPhone.close();
 
     // 5) Wallet coupon: staff gives a coupon at the scanner → its own pass (style "coupon") → used once → voided
     const { data: mem } = await admin().from("merchant_members").select("merchant_id").eq("user_id", owner.id).single();

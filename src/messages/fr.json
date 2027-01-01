@@ -356,7 +356,14 @@
       "posterShare": "Envoyer ou enregistrer",
       "posterHint": "S'imprime en A4, A5 ou A6.",
       "posterHintShare": "« Envoyer ou enregistrer » permet de l'envoyer à l'imprimeur ou de le garder dans vos photos.",
-      "posterError": "L'affiche n'a pas pu être créée. Réessayez."
+      "posterError": "L'affiche n'a pas pu être créée. Réessayez.",
+      "pass": "Sur mon téléphone",
+      "passTitle": "Le QR d'inscription dans votre téléphone",
+      "passDesc": "Ajoutez cette carte à votre Wallet. Quand un client arrive, montrez-la : il scanne le QR code et reçoit sa carte de fidélité.",
+      "passQr": "Sur ordinateur ? Scannez ce code avec votre téléphone pour y ajouter la carte.",
+      "passNote": "Cette carte est la vôtre : elle n'a pas de tampons. Si vous changez le design de la carte, ajoutez-la de nouveau pour la mettre à jour.",
+      "passSoon": "Le Wallet n'est pas encore activé pour votre compte.",
+      "passError": "La carte n'a pas pu être ajoutée au Wallet. Réessayez dans un instant."
     },
     "errors": {
       "generic": "Une erreur est survenue. Réessayez.",
