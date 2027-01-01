@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { isPlatformAdmin, requireMerchant } from "@/lib/auth/session";
+import { requireMerchant } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -38,9 +38,6 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
     supabase.from("merchants").select("country").eq("id", merchantId).maybeSingle(),
   ]);
   const milestones = [...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0];
-  // The counter poster is in preview: only VAYRO staff see it, in any business they open, until its design is chosen.
-  // To release it to every merchant, replace this line by `const poster = tab === "enroll"`.
-  const poster = tab === "enroll" && (await isPlatformAdmin());
 
   return (
     <div className="space-y-6">
@@ -81,8 +78,8 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
         {tab === "rewards" && <RewardsManager programId={id} type={program.type} rewards={rewards ?? []} canEdit={can(permissions, "rewards.manage")} />}
         {tab === "enroll" && (
           <EnrollmentManager programId={id} appUrl={publicBase} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name}
-            // the counter poster takes everything from the programme and its card: nothing to fill in
-            affiche={!poster ? null : {
+            // the counter poster takes everything from the programme and its card: each business gets its own, nothing to fill in
+            affiche={{
               cardName: design?.logo_text || membership.merchant.name, type: program.type, stampsRequired: program.stamps_required,
               offer: afficheOffer({ type: program.type, stampsRequired: program.stamps_required, rewardTitle: program.reward_title, rewards: rewards ?? [] }),
               colors: { bg: design?.background_color, fg: design?.foreground_color, label: design?.label_color, accent: design?.accent_color },

@@ -44,7 +44,7 @@ function NewLinkForm({ programId, onDone }: { programId: string; onDone: () => v
   );
 }
 
-export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName, affiche }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string; affiche: AfficheProgram | null }) {
+export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName, affiche }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string; affiche: AfficheProgram }) {
   const t = useTranslations("programs.enroll");
   const tStatus = useTranslations("programs.status");
   const [open, setOpen] = useState(false);
@@ -81,9 +81,9 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
                   <Badge>{t("uses", { count: l.uses })}</Badge>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                  {affiche && <Button size="sm" onClick={() => setPoster({ link: l, open: true })} data-testid="affiche-open"><Printer />{t("poster")}</Button>}
+                  <Button size="sm" onClick={() => setPoster({ link: l, open: true })} data-testid="affiche-open"><Printer />{t("poster")}</Button>
                   <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(urlFor(l.code)).then(() => toast.success(t("copied")))}><Copy />{t("copy")}</Button>
-                  <Button size="sm" variant="secondary" onClick={() => download(l)} data-testid="qr-only"><Download />{affiche ? t("qrOnly") : "PNG"}</Button>
+                  <Button size="sm" variant="secondary" onClick={() => download(l)} data-testid="qr-only"><Download />{t("qrOnly")}</Button>
                   {canEdit && <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(() => toggleLink(programId, l.id, !l.is_active))}>{l.is_active ? t("disable") : t("enable")}</Button>}
                 </div>
               </div>
@@ -94,10 +94,8 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title={t("newLink")}><NewLinkForm programId={programId} onDone={() => setOpen(false)} /></DialogContent>
       </Dialog>
-      {affiche && (
-        <AfficheDialog open={poster.open} onOpenChange={(o) => setPoster((p) => ({ ...p, open: o }))} url={poster.link ? urlFor(poster.link.code) : ""}
-          fileBase={`affiche-${slug}${poster.link ? `-${poster.link.code}` : ""}`} merchantName={merchantName} program={affiche} />
-      )}
+      <AfficheDialog open={poster.open} onOpenChange={(o) => setPoster((p) => ({ ...p, open: o }))} url={poster.link ? urlFor(poster.link.code) : ""}
+        fileBase={`affiche-${slug}${poster.link ? `-${poster.link.code}` : ""}`} merchantName={merchantName} program={affiche} />
     </div>
   );
 }

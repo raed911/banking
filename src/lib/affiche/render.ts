@@ -11,7 +11,8 @@ import { AFFICHE_ARABIC, AFFICHE_COPY, type AfficheCopy, type AfficheLang, type 
 import { afficheTheme, contrast, rgba, type AfficheTheme, type CardColorsInput } from "./theme";
 
 export const AFFICHE_W = 1000, AFFICHE_H = 1414;
-export const AFFICHE_MODELS = ["clair", "carte", "promo"] as const;
+/** « carte » comes first and is the default: it is built around the merchant's own card (its colours, its drawing, its logo), so no two businesses get the same poster. */
+export const AFFICHE_MODELS = ["carte", "clair", "promo"] as const;
 export type AfficheModel = (typeof AFFICHE_MODELS)[number];
 /** Pixel widths of the exports: the image (A5 at 300 dpi) and the print file (A4 at 300 dpi). */
 export const AFFICHE_IMAGE_WIDTH = 1748, AFFICHE_PRINT_WIDTH = 2480;

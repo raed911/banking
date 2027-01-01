@@ -242,14 +242,15 @@ Implementation:
 
 The enrolment tab of a programme gives, per sign-up link, a printable poster ("affiche") for the counter:
 the QR code, the offer ("10 tampons = un café offert"), three steps and the Apple / Google Wallet badges.
-**In preview:** only VAYRO staff (platform-admin accounts) see the button, in any business they open, until the
-design is chosen; merchants keep the plain QR download. The gate is one line in `programs/[id]/page.tsx`.
+Every business gets its own: the poster is made from the merchant's card (colours, template drawing, strip,
+stamp pictures, logo, name, reward), never one design for everybody. The plain QR download stays next to it.
 
 - Drawn **in the browser on a canvas** (`src/lib/affiche/render.ts`), in a 1000 × 1414 space (ISO A ratio):
   the same drawing serves the preview, the image (A5 at 300 dpi) and the A4 PDF. No server round-trip, no
   headless browser, and it works on iPhone Safari (no canvas filters, rounded rectangles and letter-spacing
   have fallbacks).
-- Three models (`AFFICHE_MODELS`): « clair », « carte » (the card itself on the poster) and « promo ».
+- Three models (`AFFICHE_MODELS`): « carte » (the card itself on a poster in the card's colours; first and default),
+  « clair » (white, ink-saving) and « promo ».
   With a single model in the list the picker disappears.
 - Nothing to fill in: colours, name, logo, stamp icon, banner or progress drawing come from the card
   design; the offer comes from the programme (`afficheOffer` in `copy.ts`). `theme.ts` turns any card palette

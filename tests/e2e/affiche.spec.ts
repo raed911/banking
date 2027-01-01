@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { admin, deleteUserAndMerchants, signInWithBusiness } from "./helpers";
+import { deleteUserAndMerchants, signInWithBusiness } from "./helpers";
 
 /** Width and height of a PNG, read from its header. */
 function pngSize(bytes: Buffer) {
@@ -31,7 +31,7 @@ async function download(page: Page, testId: string) {
   return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
 }
 
-test("the enrolment tab gives a counter poster to print, as an image and as a PDF (staff preview)", async ({ page }) => {
+test("the enrolment tab gives a counter poster to print, as an image and as a PDF", async ({ page }) => {
   test.setTimeout(120_000);
   // one business name per project: the two run at the same time
   const business = test.info().project.name === "mobile" ? "Comptoir Affiche" : "Café Affiche", slug = business === "Café Affiche" ? "cafe-affiche" : "comptoir-affiche";
@@ -49,29 +49,24 @@ test("the enrolment tab gives a counter poster to print, as an image and as a PD
 
     await page.goto(page.url().split("?")[0] + "?tab=enroll");
     const code = (await page.locator("text=/\\/join\\/[a-z0-9]{8}/").first().innerText()).match(/join\/([a-z0-9]{8})/)![1]!;
-    // in preview: a business does not see the poster yet, its sign-up tab is as before
-    await expect(page.getByTestId("qr-only").first()).toHaveText("PNG");
-    await expect(page.getByTestId("affiche-open")).toHaveCount(0);
-    // VAYRO staff do (deleted with the user at the end)
-    await admin().from("platform_admins").insert({ user_id: user.id, role: "admin" });
-    await page.reload();
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/affiche-${test.info().project.name}-tab.png` });
     await page.getByTestId("affiche-open").first().click();
 
     // the poster is drawn in the browser at print size (A5 at 300 dpi)
     const preview = page.getByTestId("affiche-preview");
-    await expect(preview).toHaveAttribute("data-ready", "clair", { timeout: 30_000 });
+    // the first model is the one built around the business's own card
+    await expect(preview).toHaveAttribute("data-ready", "carte", { timeout: 30_000 });
     expect(await preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1748, 2472]);
-    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/affiche-${test.info().project.name}-clair.png` });
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/affiche-${test.info().project.name}-carte.png` });
 
     // another model, then without the Arabic line: each choice redraws the poster
-    await page.getByTestId("affiche-model-carte").click();
-    await expect(preview).toHaveAttribute("data-ready", "carte", { timeout: 30_000 });
+    await page.getByTestId("affiche-model-clair").click();
+    await expect(preview).toHaveAttribute("data-ready", "clair", { timeout: 30_000 });
     const withArabic = await preview.getAttribute("src");
     await page.getByTestId("affiche-arabic").click();
     await expect(preview).not.toHaveAttribute("src", withArabic!, { timeout: 30_000 });
-    await expect(preview).toHaveAttribute("data-ready", "carte");
-    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/affiche-${test.info().project.name}-carte.png` });
+    await expect(preview).toHaveAttribute("data-ready", "clair");
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/affiche-${test.info().project.name}-clair.png` });
 
     const image = await download(page, "affiche-image");
     expect(image.name).toBe(`affiche-${slug}-${code}.png`);
