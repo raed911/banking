@@ -10,11 +10,12 @@ function keys(obj: unknown, prefix = ""): string[] {
 
 describe("translations", () => {
   it("French, English and Arabic have exactly the same keys", () => {
-    const f = new Set(keys(fr));
-    expect(keys(en).filter((k) => !f.has(k))).toEqual([]);
-    expect(keys(ar).filter((k) => !f.has(k))).toEqual([]);
-    expect([...f].filter((k) => !keys(en).includes(k))).toEqual([]);
-    expect([...f].filter((k) => !keys(ar).includes(k))).toEqual([]);
+    // each file is flattened once: with thousands of keys, flattening inside the loops took seconds and timed out on a slow machine
+    const f = new Set(keys(fr)), e = new Set(keys(en)), a = new Set(keys(ar));
+    expect([...e].filter((k) => !f.has(k))).toEqual([]);
+    expect([...a].filter((k) => !f.has(k))).toEqual([]);
+    expect([...f].filter((k) => !e.has(k))).toEqual([]);
+    expect([...f].filter((k) => !a.has(k))).toEqual([]);
   });
   it("no key contains a dot (next-intl treats dots as nesting)", () => {
     const bad: string[] = [];
