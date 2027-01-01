@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
-import { Copy, Download, Link2, Plus } from "lucide-react";
+import { Copy, Download, Link2, Plus, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { createLink, toggleLink } from "@/features/programs/actions";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { cn } from "@/lib/utils";
+import { AfficheDialog, type AfficheProgram } from "./affiche-dialog";
 
 type Link = { id: string; name: string; code: string; is_active: boolean; uses: number; require_phone: boolean; require_email: boolean; collect_birthday: boolean };
 
@@ -43,18 +44,21 @@ function NewLinkForm({ programId, onDone }: { programId: string; onDone: () => v
   );
 }
 
-export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string }) {
+export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantName, affiche }: { programId: string; appUrl: string; links: Link[]; canEdit: boolean; merchantName: string; affiche: AfficheProgram | null }) {
   const t = useTranslations("programs.enroll");
   const tStatus = useTranslations("programs.status");
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  // the link whose counter poster is open (kept while the dialog closes, so its content does not jump)
+  const [poster, setPoster] = useState<{ link: Link | null; open: boolean }>({ link: null, open: false });
   const urlFor = (code: string) => `${appUrl}/join/${code}`;
+  const slug = merchantName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "carte";
 
   async function download(link: Link) {
     const data = await QRCode.toDataURL(urlFor(link.code), { width: 1200, margin: 2, color: { dark: "#101828", light: "#FFFFFF" } });
     const a = document.createElement("a");
     a.href = data;
-    a.download = `vayro-${merchantName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${link.code}.png`;
+    a.download = `qr-${slug}-${link.code}.png`;
     a.click();
   }
 
@@ -77,8 +81,9 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
                   <Badge>{t("uses", { count: l.uses })}</Badge>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                  {affiche && <Button size="sm" onClick={() => setPoster({ link: l, open: true })} data-testid="affiche-open"><Printer />{t("poster")}</Button>}
                   <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(urlFor(l.code)).then(() => toast.success(t("copied")))}><Copy />{t("copy")}</Button>
-                  <Button size="sm" variant="secondary" onClick={() => download(l)}><Download />PNG</Button>
+                  <Button size="sm" variant="secondary" onClick={() => download(l)} data-testid="qr-only"><Download />{affiche ? t("qrOnly") : "PNG"}</Button>
                   {canEdit && <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(() => toggleLink(programId, l.id, !l.is_active))}>{l.is_active ? t("disable") : t("enable")}</Button>}
                 </div>
               </div>
@@ -89,6 +94,10 @@ export function EnrollmentManager({ programId, appUrl, links, canEdit, merchantN
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title={t("newLink")}><NewLinkForm programId={programId} onDone={() => setOpen(false)} /></DialogContent>
       </Dialog>
+      {affiche && (
+        <AfficheDialog open={poster.open} onOpenChange={(o) => setPoster((p) => ({ ...p, open: o }))} url={poster.link ? urlFor(poster.link.code) : ""}
+          fileBase={`affiche-${slug}${poster.link ? `-${poster.link.code}` : ""}`} merchantName={merchantName} program={affiche} />
+      )}
     </div>
   );
 }

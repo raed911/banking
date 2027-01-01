@@ -338,7 +338,25 @@
       "disable": "Désactiver",
       "enable": "Activer",
       "inactive": "Désactivé",
-      "create": "Créer le lien"
+      "create": "Créer le lien",
+      "poster": "Affiche",
+      "qrOnly": "QR seul",
+      "posterTitle": "Affiche pour votre comptoir",
+      "posterDesc": "Imprimez-la et posez-la près de la caisse : vos clients scannent le QR code et reçoivent leur carte.",
+      "posterModel": "Modèle",
+      "posterModels": {
+        "clair": "Clair",
+        "carte": "Carte",
+        "promo": "Promo"
+      },
+      "posterLanguage": "Langue de l'affiche",
+      "posterArabic": "Ajouter une ligne en arabe",
+      "posterImage": "Télécharger l'image",
+      "posterPdf": "PDF à imprimer (A4)",
+      "posterShare": "Envoyer ou enregistrer",
+      "posterHint": "S'imprime en A4, A5 ou A6.",
+      "posterHintShare": "« Envoyer ou enregistrer » permet de l'envoyer à l'imprimeur ou de le garder dans vos photos.",
+      "posterError": "L'affiche n'a pas pu être créée. Réessayez."
     },
     "errors": {
       "generic": "Une erreur est survenue. Réessayez.",

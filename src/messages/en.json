@@ -338,7 +338,25 @@
       "disable": "Disable",
       "enable": "Enable",
       "inactive": "Disabled",
-      "create": "Create link"
+      "create": "Create link",
+      "poster": "Poster",
+      "qrOnly": "QR only",
+      "posterTitle": "Poster for your counter",
+      "posterDesc": "Print it and place it near the till: customers scan the QR code and get their card.",
+      "posterModel": "Design",
+      "posterModels": {
+        "clair": "Light",
+        "carte": "Card",
+        "promo": "Promo"
+      },
+      "posterLanguage": "Poster language",
+      "posterArabic": "Add a line in Arabic",
+      "posterImage": "Download image",
+      "posterPdf": "Print-ready PDF (A4)",
+      "posterShare": "Send or save",
+      "posterHint": "Prints on A4, A5 or A6.",
+      "posterHintShare": "“Send or save” lets you send it to your print shop or keep it in your photos.",
+      "posterError": "The poster could not be created. Try again."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

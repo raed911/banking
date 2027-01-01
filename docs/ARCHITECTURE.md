@@ -237,3 +237,26 @@ Implementation:
   window vs. the previous window of equal length, distinct customers, linked coupon redemptions.
 - Map: Leaflet + OpenStreetMap standard tiles (CARTO now requires an API key) and Nominatim search on explicit user action. For high
   volume, switch to a keyed provider (MapTiler/Mapbox) — only the tile URL changes.
+
+## 12. Counter poster (enrolment QR)
+
+The enrolment tab of a programme gives, per sign-up link, a printable poster ("affiche") for the counter:
+the QR code, the offer ("10 tampons = un café offert"), three steps and the Apple / Google Wallet badges.
+**In preview:** only VAYRO staff (platform-admin accounts) see the button, in any business they open, until the
+design is chosen; merchants keep the plain QR download. The gate is one line in `programs/[id]/page.tsx`.
+
+- Drawn **in the browser on a canvas** (`src/lib/affiche/render.ts`), in a 1000 × 1414 space (ISO A ratio):
+  the same drawing serves the preview, the image (A5 at 300 dpi) and the A4 PDF. No server round-trip, no
+  headless browser, and it works on iPhone Safari (no canvas filters, rounded rectangles and letter-spacing
+  have fallbacks).
+- Three models (`AFFICHE_MODELS`): « clair », « carte » (the card itself on the poster) and « promo ».
+  With a single model in the list the picker disappears.
+- Nothing to fill in: colours, name, logo, stamp icon, banner or progress drawing come from the card
+  design; the offer comes from the programme (`afficheOffer` in `copy.ts`). `theme.ts` turns any card palette
+  into poster colours that stay readable (unit-tested over a grid of palettes); the QR code is only printed
+  in the card's dark colour when its contrast with white is at least 9:1.
+- QR code: error level Q, modules snapped to whole device pixels, quiet zone of four modules or more.
+  The e2e test scans the downloaded image and the PDF with the app's own scanner library.
+- The PDF is written by hand (`pdf.ts`: one page, one JPEG, no library). White-label partners: the footer
+  carries the partner's name, nothing from VAYRO. The wallet badges in `public/brand/wallet/` are the
+  official artwork, unmodified, rasterised to PNG (an SVG drawn on a canvas is where browsers differ most).

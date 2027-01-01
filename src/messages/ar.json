@@ -338,7 +338,25 @@
       "disable": "تعطيل",
       "enable": "تفعيل",
       "inactive": "معطّل",
-      "create": "إنشاء الرابط"
+      "create": "إنشاء الرابط",
+      "poster": "ملصق",
+      "qrOnly": "الرمز فقط",
+      "posterTitle": "ملصق يوضع عند الصندوق",
+      "posterDesc": "اطبعه وضعه قرب الصندوق: يمسح عملاؤك رمز QR ويحصلون على بطاقتهم.",
+      "posterModel": "النموذج",
+      "posterModels": {
+        "clair": "فاتح",
+        "carte": "البطاقة",
+        "promo": "ترويجي"
+      },
+      "posterLanguage": "لغة الملصق",
+      "posterArabic": "إضافة سطر بالعربية",
+      "posterImage": "تنزيل الصورة",
+      "posterPdf": "ملف PDF للطباعة (A4)",
+      "posterShare": "إرسال أو حفظ",
+      "posterHint": "يُطبع بقياس A4 أو A5 أو A6.",
+      "posterHintShare": "زر «إرسال أو حفظ» يتيح إرساله إلى المطبعة أو حفظه في صورك.",
+      "posterError": "تعذّر إنشاء الملصق. حاول مرة أخرى."
     },
     "errors": {
       "generic": "حدث خطأ. حاول مرة أخرى.",

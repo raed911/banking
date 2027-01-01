@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { requireMerchant } from "@/lib/auth/session";
+import { isPlatformAdmin, requireMerchant } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { publicAssetUrl } from "@/lib/storage";
+import { ARABIC_COUNTRIES, afficheOffer } from "@/lib/affiche/copy";
 import { ProgramForm } from "../program-form";
 import { STATUS_TONE } from "@/features/programs/constants";
 import { CardDesigner } from "./card-designer";
@@ -29,11 +31,16 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
   if (!program) notFound();
   const manage = can(permissions, "programs.manage");
 
-  const [{ data: design }, { data: rewards }, { data: links }] = await Promise.all([
+  const [{ data: design }, { data: rewards }, { data: links }, { data: place }] = await Promise.all([
     supabase.from("card_designs").select("*").eq("program_id", id).maybeSingle(),
     supabase.from("rewards").select("*").eq("program_id", id).order("cost"),
     supabase.from("enrollment_links").select("*").eq("program_id", id).order("created_at"),
+    supabase.from("merchants").select("country").eq("id", merchantId).maybeSingle(),
   ]);
+  const milestones = [...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0];
+  // The counter poster is in preview: only VAYRO staff see it, in any business they open, until its design is chosen.
+  // To release it to every merchant, replace this line by `const poster = tab === "enroll"`.
+  const poster = tab === "enroll" && (await isPlatformAdmin());
 
   return (
     <div className="space-y-6">
@@ -64,7 +71,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
           <div className="space-y-6">
           <CardDesigner programId={id} merchantId={merchantId} merchantName={membership.merchant.name} canEdit={manage}
             program={{ name: program.name, type: program.type, stamps_required: program.stamps_required, reward_title: program.reward_title }}
-            design={design ?? null} milestones={[...(rewards ?? []).filter((r) => r.is_milestone && r.is_active).map((r) => r.cost), program.stamps_required ?? 0]} />
+            design={design ?? null} milestones={milestones} />
           <SeasonPicker programId={id} canEdit={manage} locale={membership.merchant.locale} merchantName={membership.merchant.name}
             program={{ name: program.name, type: program.type, stamps_required: program.stamps_required, reward_title: program.reward_title }}
             design={design ? { logo_text: design.logo_text, logo_path: design.logo_path ?? membership.merchant.logo_path, stamp_icon: design.stamp_icon, stamp_image_path: design.stamp_image_path } : null}
@@ -72,7 +79,19 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
           </div>
         )}
         {tab === "rewards" && <RewardsManager programId={id} type={program.type} rewards={rewards ?? []} canEdit={can(permissions, "rewards.manage")} />}
-        {tab === "enroll" && <EnrollmentManager programId={id} appUrl={publicBase} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name} />}
+        {tab === "enroll" && (
+          <EnrollmentManager programId={id} appUrl={publicBase} links={links ?? []} canEdit={manage} merchantName={membership.merchant.name}
+            // the counter poster takes everything from the programme and its card: nothing to fill in
+            affiche={!poster ? null : {
+              cardName: design?.logo_text || membership.merchant.name, type: program.type, stampsRequired: program.stamps_required,
+              offer: afficheOffer({ type: program.type, stampsRequired: program.stamps_required, rewardTitle: program.reward_title, rewards: rewards ?? [] }),
+              colors: { bg: design?.background_color, fg: design?.foreground_color, label: design?.label_color, accent: design?.accent_color },
+              stampIcon: design?.stamp_icon ?? "coffee", glow: !!design?.background_glow, milestones,
+              logoUrl: publicAssetUrl(design?.logo_path ?? membership.merchant.logo_path), stripUrl: publicAssetUrl(design?.strip_path), stampImageUrl: publicAssetUrl(design?.stamp_image_path),
+              progress: design?.progress_style ? { style: design.progress_style, colors: design.progress_colors } : null,
+              arabic: ARABIC_COUNTRIES.has((place?.country ?? "").toUpperCase()),
+            }} />
+        )}
         {tab === "settings" && (manage ? <ProgramForm merchantName={membership.merchant.name} program={program} /> : null)}
       </div>
     </div>
